@@ -868,12 +868,12 @@ function landingHTML(){
   }
   h+='</section>';
 
-  h+='<section class="band hold-standalone"><div class="wrap block"><p class="kicker" style="color:var(--gold)">Standalone service · Included with Heartaura</p>'
-    +'<h2 class="serif sec">Never Sit On Hold Again — on its own, or as part of Heartaura</h2>'
-    +'<p class="sub">Buy it as a standalone hold-waiting service for the calls nobody wants to make, or get it included as a feature of your Heartaura household plan — same Aura, same warm transfer, one less queue in your life.</p>'
+  h+='<section class="band hold-standalone"><div class="wrap block"><p class="kicker" style="color:var(--gold)">The Heartaura hook · Included with Heartaura</p>'
+    +'<h2 class="serif sec">Never Sit On Hold Again — the reason families join Heartaura</h2>'
+    +'<p class="sub">Come for the hold-waiting, stay for the household that runs itself. Never Sit On Hold Again is part of Heartaura — advertised up front, included in your plan, no separate checkout and no separate hold-service fee.</p>'
     +'<div class="grid3">'
-    + [["Standalone","Just the hold service: Aura calls Social Security, IRS, insurance, airlines, and utilities, waits, and transfers a human to you.","Pricing placeholder — founding standalone rate to be announced; join the founding list below to lock it in."],
-       ["Included with Heartaura","Every Heartaura household plan includes Never Sit On Hold Again alongside Date Radar, bills, paperwork, and the Weekly Brief.","Included — no separate hold-service fee on Household, Wealth, or Advisor plans."],
+    + [["The hook","Aura calls Social Security, IRS, insurance, airlines, and utilities, waits on hold, and warm-transfers a human to you — the call nobody wants to make, handled.","Included with Heartaura — pricing placeholder for founding plans below."],
+       ["Included with Heartaura","Every Heartaura household plan includes Never Sit On Hold Again alongside Date Radar, bills, paperwork, and the Weekly Brief.","Included — Household, Wealth, and Advisor plans, one checkout."],
        ["How it stays safe","Aura identifies as your AI assistant, never impersonates you, and never gives passwords, PINs, SSNs, or codes. Identity checks happen with you, after the warm transfer.","You approve every call before Aura dials."]]
       .map(function(c){return '<article class="card"><h3 class="serif">'+esc(c[0])+'</h3><p>'+esc(c[1])+'</p><p class="price-note">'+esc(c[2])+'</p></article>';}).join("")
     +'</div><div class="btnrow"><button type="button" class="btn-gold" data-action="open-dash" data-tab="hold">Try Never on Hold in the demo →</button></div>'
