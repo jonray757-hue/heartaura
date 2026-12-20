@@ -304,6 +304,13 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .openitems{list-style:none;margin:.75rem 0 0;padding:0;font-size:.875rem}
 .openitems li{margin-top:.5rem}
 .cap{text-transform:capitalize}
+.confirm-overlay{position:fixed;inset:0;z-index:50;background:rgba(3,6,12,.72);display:grid;place-items:center;padding:1rem}
+.confirm-box{width:100%;max-width:24rem;border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1.25rem;box-shadow:0 25px 50px rgba(0,0,0,.45)}
+.confirm-box h2{font-size:1.25rem;margin:0}
+.confirm-box p{margin:.5rem 0 0;color:var(--dim);font-size:.875rem}
+.confirm-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.btn-danger{border-radius:999px;background:var(--danger);padding:.5rem 1rem;font-size:.875rem;font-weight:700;color:#2a120d}
+.edit-note{font-size:.875rem;font-weight:700;color:var(--gold);margin:1rem 0 0}
 </style>
 </head>
 <body>
@@ -446,7 +453,12 @@ var ui = {
   dateFilter:"all", dateEditing:null, dateMsg:"", dateForm:{title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""},
   paperFilter:"all", paperEditing:null, paperMsg:"", preparingId:null, paperForm:{title:"",kind:"form",dueDate:"",amount:"",details:""},
   hhFilter:"all", hhEditing:null, hhMsg:"", hhForm:{title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""},
-  peopleMsg:"", vaultMsg:"",
+  peopleMsg:"", vaultMsg:"", confirmDelete:null,
+  personEditing:null, personForm:{name:"",role:"family",relation:"",contact:"",notes:""},
+  docEditing:null, docForm:{title:"",category:"estate",status:"missing",notes:""},
+  leakEditing:null, leakForm:{name:"",cost:"",kind:"subscription",renewal:""},
+  htEditing:null, htForm:{title:"",dueDate:"",details:"",category:"other"},
+  customEditingKey:null, customForm:{name:"",date:""},
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0
 };
@@ -614,6 +626,13 @@ function dateRow(d, compact){
     +'<div class="r"><div class="cd" style="color:'+(d.status==="done"?"var(--dim)":urgencyColor(days))+'">'+(d.status==="done"?"Done":countdownLabel(days))+'</div>'
     +(d.valueAtStake!=null?'<div class="serif">'+fmtMoney(d.valueAtStake)+' at stake</div>':'')+'</div></div>';
 }
+function dateControls(d){
+  return '<div class="rowbtns">'
+    +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(d.title)+'" data-action="date-edit" data-id="'+d.id+'">Edit '+esc(d.title)+'</button>'
+    +'<button type="button" class="btn-ghost" aria-label="'+(d.status==="done"?"Watch again: ":"Mark done: ")+esc(d.title)+'" data-action="date-status" data-id="'+d.id+'">'+(d.status==="done"?"Watch again":"Mark done")+'</button>'
+    +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(d.title)+'" data-action="date-remove" data-id="'+d.id+'">Remove</button>'
+    +'</div>';
+}
 function dashboardHTML(){
   var tabs=[["overview","Overview"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
@@ -716,7 +735,7 @@ function overviewHTML(){
   var next=watching.slice(0,5);
   h+='<section aria-label="Next on the radar"><h2 class="serif dsec">Next on the radar</h2>';
   if(!next.length) h+='<p class="muted" style="margin-top:.5rem">Nothing tracked yet. Start with a template pack below, or add the date you are most afraid of missing.</p>';
-  else h+='<ul class="listbox">'+next.map(function(d){return '<li>'+dateRow(d,true)+'</li>';}).join("")+'</ul>';
+  else h+='<ul class="listbox">'+next.map(function(d){return '<li>'+dateRow(d,true)+dateControls(d)+'</li>';}).join("")+'</ul>';
   h+='</section>';
 
   h+='<section aria-label="Life event templates"><h2 class="serif dsec">Life-event template packs</h2>'
@@ -750,11 +769,7 @@ function datesHTML(){
     +'</div>';
   if(!rows.length) h+='<p class="muted" style="margin-top:1rem">No dates here yet. Add one — annuity surrender, CD maturity, conversion deadline, passport, anything with a clock on it.</p>';
   else h+='<ul class="listbox" style="margin-top:1rem">'+rows.map(function(d){
-    return '<li>'+dateRow(d,false)+'<div class="rowbtns">'
-      +'<button type="button" class="btn-ghost" data-action="date-edit" data-id="'+d.id+'">Edit '+esc(d.title)+'</button>'
-      +'<button type="button" class="btn-ghost" data-action="date-status" data-id="'+d.id+'">'+(d.status==="done"?"Watch again":"Mark done")+'</button>'
-      +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(d.title)+'" data-action="date-remove" data-id="'+d.id+'">Remove</button>'
-      +'</div></li>';
+    return '<li>'+dateRow(d,false)+dateControls(d)+'</li>';
   }).join("")+'</ul>';
   h+='</section><section aria-label="Add a date" class="panel"><h2 class="serif">'+(ui.dateEditing?"Edit date":"Add a date to the radar")+'</h2>'
     +'<div class="chips" style="margin-top:.75rem;gap:.375rem">'
@@ -805,10 +820,11 @@ function paperworkHTML(){
     }
     s+='<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">';
     if(p.status==="inbox") s+='<button type="button" class="btn-navy" '+(ui.preparingId===p.id?"disabled":"")+' data-action="paper-prepare" data-id="'+p.id+'">'+(ui.preparingId===p.id?"Heartaura is preparing…":"Prepare "+esc(p.title))+'</button>';
-    if(p.status==="prepared") s+='<button type="button" class="btn-navy" data-action="paper-status" data-id="'+p.id+'" data-v="approved">Approve</button>'
-      +'<button type="button" class="btn-ghost" '+(ui.preparingId===p.id?"disabled":"")+' data-action="paper-prepare" data-id="'+p.id+'">'+(ui.preparingId===p.id?"Re-preparing…":"Re-prepare")+'</button>';
-    if(p.status==="approved") s+='<button type="button" class="btn-navy" data-action="paper-status" data-id="'+p.id+'" data-v="done">Mark complete</button>';
-    s+='<button type="button" class="btn-ghost" data-action="paper-edit" data-id="'+p.id+'">Edit</button>'
+    if(p.status==="prepared") s+='<button type="button" class="btn-navy" aria-label="Approve '+esc(p.title)+'" data-action="paper-status" data-id="'+p.id+'" data-v="approved">Approve</button>'
+      +'<button type="button" class="btn-ghost" aria-label="Re-prepare '+esc(p.title)+'" '+(ui.preparingId===p.id?"disabled":"")+' data-action="paper-prepare" data-id="'+p.id+'">'+(ui.preparingId===p.id?"Re-preparing…":"Re-prepare")+'</button>';
+    if(p.status==="approved") s+='<button type="button" class="btn-navy" aria-label="Mark complete: '+esc(p.title)+'" data-action="paper-status" data-id="'+p.id+'" data-v="done">Mark complete</button>';
+    if(p.status==="done") s+='<button type="button" class="btn-ghost" aria-label="Reopen '+esc(p.title)+'" data-action="paper-status" data-id="'+p.id+'" data-v="approved">Reopen</button>';
+    s+='<button type="button" class="btn-ghost" aria-label="Edit '+esc(p.title)+'" data-action="paper-edit" data-id="'+p.id+'">Edit</button>'
       +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(p.title)+'" data-action="paper-remove" data-id="'+p.id+'">Remove</button>'
       +'</div></article>';
     return s;
@@ -893,7 +909,7 @@ function householdHTML(){
     + areaDef.kinds.map(function(k){return '<option value="'+k.id+'"'+(f.kind===k.id?" selected":"")+'>'+esc(k.label)+'</option>';}).join("")
     +'</select></div></div>'
     +'<div class="f2"><div><label class="lab" for="hh-due">Due / needed by</label><input id="hh-due" type="date" class="inp" value="'+esc(f.dueDate)+'"></div>'
-    +'<div><label class="lab" for="hh-amount">Amount / budget ($)</label><input id="hh-amount" type="number" min="0" class="inp" value="'+esc(f.amount)+'" placeholder="180"></div></div>'
+    +'<div><label class="lab" for="hh-amount">Amount / budget ($)</label><input id="hh-amount" type="number" step="0.01" min="0" class="inp" value="'+esc(f.amount)+'" placeholder="180"></div></div>'
     +'<div><label class="lab" for="hh-recurrence">Repeats</label><select id="hh-recurrence" class="inp cap">'
     + ["once","weekly","monthly","quarterly","yearly"].map(function(r){return '<option value="'+r+'"'+(f.recurrence===r?" selected":"")+'>'+r+'</option>';}).join("")
     +'</select></div>'
@@ -1038,10 +1054,18 @@ function holidaysHTML(){
         +(xt.length?' <span style="color:var(--gold)">'+xt.filter(function(t){return t.status==="done";}).length+'/'+xt.length+'</span>':'')
         +'</button>';}).join("")
     +'</div><form class="inline-form" data-form="custom-holiday">'
-    +'<div><label class="lab" for="custom-holiday-name">Your own holiday or big day</label>'
-    +'<input id="custom-holiday-name" class="inp" placeholder="Family reunion · Anniversary · Graduation"></div>'
-    +'<div><label class="lab" for="custom-holiday-date">Date</label><input id="custom-holiday-date" type="date" class="inp"></div>'
-    +'<button type="submit" class="btn-ghost">Add to countdown</button></form></section>'
+    +'<div><label class="lab" for="custom-holiday-name">'+(ui.customEditingKey?"Edit your holiday or big day":"Your own holiday or big day")+'</label>'
+    +'<input id="custom-holiday-name" class="inp" value="'+esc(ui.customForm.name)+'" placeholder="Family reunion · Anniversary · Graduation"></div>'
+    +'<div><label class="lab" for="custom-holiday-date">Date</label><input id="custom-holiday-date" type="date" class="inp" value="'+esc(ui.customForm.date)+'"></div>'
+    +'<button type="submit" class="btn-ghost">'+(ui.customEditingKey?"Save changes":"Add to countdown")+'</button>'
+    +(ui.customEditingKey?'<button type="button" class="btn-ghost" data-action="custom-holiday-cancel">Cancel edit</button>':'')
+    +'</form>'
+    +(ui.customHolidays.some(function(c){return c.key===holiday.key;})
+      ?'<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">'
+        +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(holiday.name)+'" data-action="custom-holiday-edit" data-key="'+esc(holiday.key)+'">Edit '+esc(holiday.name)+'</button>'
+        +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(holiday.name)+'" data-action="custom-holiday-remove" data-key="'+esc(holiday.key)+'">Remove '+esc(holiday.name)+'</button></div>'
+      :'')
+    +'</section>'
     +'<section aria-label="'+esc(holiday.name)+' checklist" class="panel" style="height:auto">'
     +'<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem">'
     +'<h2 class="serif big">'+esc(holiday.name)+' checklist</h2>'
@@ -1061,20 +1085,33 @@ function holidaysHTML(){
     return '<div class="hgroup"><h3>'+esc(g.label)+'</h3><ul class="htasks">'
       + g.rows.map(function(t){
         var due=daysUntil(t.dueDate);
-        return '<li><button type="button" aria-pressed="'+(t.status==="done")+'" aria-label="'+(t.status==="done"?"Reopen ":"Mark done: ")+esc(t.title)+'" class="tick'+(t.status==="done"?" done":"")+'" data-action="holiday-toggle" data-id="'+t.id+'">✓</button>'
+        return '<li><button type="button" aria-pressed="'+(t.status==="done")+'" aria-label="'+(t.status==="done"?"Reopen (check circle) ":"Mark done (check circle): ")+esc(t.title)+'" class="tick'+(t.status==="done"?" done":"")+'" data-action="holiday-toggle" data-id="'+t.id+'">✓</button>'
           +'<div class="htask-main"><div class="t'+(t.status==="done"?" done-t":"")+'">'+esc(t.title)+'</div>'
           +(t.details?'<div class="d">'+esc(t.details)+'</div>':'')
-          +'<div class="c">'+esc(HOLIDAY_CATEGORY_LABELS[t.category]||t.category)+' · '+(t.source==="ai"?"Added by Heartaura":"Added by you")+'</div></div>'
+          +'<div class="c">'+esc(HOLIDAY_CATEGORY_LABELS[t.category]||t.category)+' · '+(t.source==="ai"?"Added by Heartaura":"Added by you")+'</div>'
+          +'<div class="rowbtns" style="margin-top:.5rem;padding-bottom:0">'
+          +'<button type="button" class="btn-ghost" aria-label="'+(t.status==="done"?"Reopen ":"Mark done: ")+esc(t.title)+'" data-action="holiday-toggle" data-id="'+t.id+'">'+(t.status==="done"?"Reopen":"Mark done")+'</button>'
+          +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(t.title)+'" data-action="holiday-edit" data-id="'+t.id+'">Edit</button>'
+          +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(t.title)+'" data-action="holiday-remove" data-id="'+t.id+'">Remove</button>'
+          +'</div></div>'
           +'<div class="htask-r"><div class="cd" style="color:'+(t.status==="done"?"var(--dim)":urgencyColor(due))+'">'+(t.status==="done"?"Done":countdownLabel(due))+'</div>'
-          +'<div class="by">by '+fmtDate(t.dueDate)+'</div>'
-          +'<button type="button" class="remove-link" aria-label="Remove '+esc(t.title)+'" data-action="holiday-remove" data-id="'+t.id+'">Remove</button></div></li>';
+          +'<div class="by">by '+fmtDate(t.dueDate)+'</div></div></li>';
       }).join("")+'</ul></div>';
   }).join("");
   h+='<form class="inline-form addtask" data-form="holiday-task" data-key="'+esc(holiday.key)+'" data-name="'+esc(holiday.name)+'" data-date="'+holiday.date+'">'
-    +'<div class="grow"><label class="lab" for="holiday-task-title">Add your own to-do</label>'
-    +'<input id="holiday-task-title" class="inp" placeholder="Pick up Grandma at the airport"></div>'
-    +'<div><label class="lab" for="holiday-task-due">Deadline</label><input id="holiday-task-due" type="date" class="inp" max="'+holiday.date+'"></div>'
-    +'<button type="submit" class="btn-navy">Add to-do</button></form>'
+    +'<div class="grow"><label class="lab" for="holiday-task-title">'+(ui.htEditing?"Edit to-do":"Add your own to-do")+'</label>'
+    +'<input id="holiday-task-title" class="inp" value="'+esc(ui.htForm.title)+'" placeholder="Pick up Grandma at the airport"></div>'
+    +'<div><label class="lab" for="holiday-task-due">Deadline</label><input id="holiday-task-due" type="date" class="inp" max="'+holiday.date+'" value="'+esc(ui.htForm.dueDate)+'"></div>'
+    +(ui.htEditing
+      ?'<div class="grow"><label class="lab" for="holiday-task-details">Details</label>'
+        +'<input id="holiday-task-details" class="inp" value="'+esc(ui.htForm.details)+'" placeholder="What Heartaura should know"></div>'
+        +'<div><label class="lab" for="holiday-task-category">Category</label><select id="holiday-task-category" class="inp">'
+        + Object.keys(HOLIDAY_CATEGORY_LABELS).map(function(c){return '<option value="'+c+'"'+(ui.htForm.category===c?" selected":"")+'>'+HOLIDAY_CATEGORY_LABELS[c]+'</option>';}).join("")
+        +'</select></div>'
+      :'')
+    +'<button type="submit" class="btn-navy">'+(ui.htEditing?"Save changes":"Add to-do")+'</button>'
+    +(ui.htEditing?'<button type="button" class="btn-ghost" data-action="holiday-task-cancel">Cancel edit</button>':'')
+    +'</form>'
     +(ui.holidayMsg?'<p role="status" class="msg">'+esc(ui.holidayMsg)+'</p>':'')
     +'</section></div>';
   return h;
@@ -1229,18 +1266,22 @@ function peopleHTML(){
       +(p.relation?'<p class="muted">'+esc(p.relation)+'</p>':'')
       +(p.contact?'<p class="muted">'+esc(p.contact)+'</p>':'')
       +(p.notes?'<p style="margin:.25rem 0 0;font-size:.875rem">'+esc(p.notes)+'</p>':'')
-      +'<button type="button" class="btn-ghost" style="margin-top:.75rem" aria-label="Remove '+esc(p.name)+'" data-action="person-remove" data-id="'+p.id+'">Remove</button></li>';
+      +'<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">'
+      +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(p.name)+'" data-action="person-edit" data-id="'+p.id+'">Edit</button>'
+      +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(p.name)+'" data-action="person-remove" data-id="'+p.id+'">Remove</button>'
+      +'</div></li>';
   }).join("")+'</ul>';
-  h+='</section><section aria-label="Add to life graph" class="panel"><h2 class="serif">Add to the life graph</h2>'
+  h+='</section><section aria-label="Add to life graph" class="panel"><h2 class="serif">'+(ui.personEditing?"Edit person":"Add to the life graph")+'</h2>'
     +'<form class="f" data-form="person">'
-    +'<div><label class="lab" for="person-name">Name</label><input id="person-name" class="inp" placeholder="Alex Rivera"></div>'
+    +'<div><label class="lab" for="person-name">Name</label><input id="person-name" class="inp" value="'+esc(ui.personForm.name)+'" placeholder="Alex Rivera"></div>'
     +'<div><label class="lab" for="person-role">Role</label><select id="person-role" class="inp">'
-    + Object.keys(ROLE_LABELS).map(function(id){return '<option value="'+id+'"'+(id==="family"?" selected":"")+'>'+ROLE_LABELS[id]+'</option>';}).join("")
+    + Object.keys(ROLE_LABELS).map(function(id){return '<option value="'+id+'"'+(id===ui.personForm.role?" selected":"")+'>'+ROLE_LABELS[id]+'</option>';}).join("")
     +'</select></div>'
-    +'<div><label class="lab" for="person-relation">Relation / firm</label><input id="person-relation" class="inp" placeholder="Sister · Rivera Tax Group"></div>'
-    +'<div><label class="lab" for="person-contact">Email or phone</label><input id="person-contact" class="inp" placeholder="alex@example.com"></div>'
-    +'<div><label class="lab" for="person-notes">What Heartaura coordinates with them</label><input id="person-notes" class="inp" placeholder="Tax windows, RMDs, estimates"></div>'
-    +'<div><button type="submit" class="btn-navy">Add to life graph</button></div>'
+    +'<div><label class="lab" for="person-relation">Relation / firm</label><input id="person-relation" class="inp" value="'+esc(ui.personForm.relation)+'" placeholder="Sister · Rivera Tax Group"></div>'
+    +'<div><label class="lab" for="person-contact">Email or phone</label><input id="person-contact" class="inp" value="'+esc(ui.personForm.contact)+'" placeholder="alex@example.com"></div>'
+    +'<div><label class="lab" for="person-notes">What Heartaura coordinates with them</label><input id="person-notes" class="inp" value="'+esc(ui.personForm.notes)+'" placeholder="Tax windows, RMDs, estimates"></div>'
+    +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.personEditing?"Save changes":"Add to life graph")+'</button>'
+    +(ui.personEditing?'<button type="button" class="btn-ghost" data-action="person-cancel">Cancel edit</button>':'')+'</div>'
     +(ui.peopleMsg?'<p role="status" class="msg" style="margin-top:0">'+esc(ui.peopleMsg)+'</p>':'')
     +'</form></section></div>';
   return h;
@@ -1261,19 +1302,31 @@ function vaultHTML(){
     +'</div><ul class="doclist">'
     + docs.map(function(d){
       return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(d.title)+'</div>'
-        +'<div class="muted cap">'+esc(d.category)+(d.lastReviewed?' · reviewed '+fmtDate(d.lastReviewed):'')+'</div></div>'
+        +'<div class="muted cap">'+esc(d.category)+(d.lastReviewed?' · reviewed '+fmtDate(d.lastReviewed):'')+'</div>'
+        +(d.notes?'<div class="muted">'+esc(d.notes)+'</div>':'')+'</div>'
         +'<div class="seg">'
         + ["have","review","missing"].map(function(s){
           return '<button type="button" aria-pressed="'+(d.status===s)+'" aria-label="Mark '+esc(d.title)+' '+s+'" class="'+(d.status===s?"on":"")+'" data-action="doc-status" data-id="'+d.id+'" data-v="'+s+'">'+s+'</button>';}).join("")
-        +'<button type="button" aria-label="Remove '+esc(d.title)+'" data-action="doc-remove" data-id="'+d.id+'">✕</button>'
+        +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(d.title)+'" data-action="doc-edit" data-id="'+d.id+'">Edit</button>'
+        +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(d.title)+'" data-action="doc-remove" data-id="'+d.id+'">Remove</button>'
         +'</div></li>';
     }).join("")+'</ul>'
+    +(ui.docEditing?'<p class="edit-note">Edit document</p>':'')
     +'<form data-form="document" style="display:flex;flex-direction:column;gap:.5rem;margin-top:1rem">'
-    +'<label class="sr-only" for="doc-title">Document name</label><input id="doc-title" class="inp" placeholder="Add a document…">'
-    +'<div style="display:flex;gap:.5rem"><label class="sr-only" for="doc-cat">Document category</label>'
+    +'<label class="sr-only" for="doc-title">Document name</label><input id="doc-title" class="inp" value="'+esc(ui.docForm.title)+'" placeholder="Add a document…">'
+    +(ui.docEditing
+      ?'<div style="display:flex;gap:.5rem"><label class="sr-only" for="doc-status">Document status</label>'
+        +'<select id="doc-status" class="inp cap" style="width:auto">'
+        + ["have","review","missing"].map(function(s){return '<option value="'+s+'"'+(ui.docForm.status===s?" selected":"")+'>'+s+'</option>';}).join("")
+        +'</select><label class="sr-only" for="doc-notes">Document notes</label>'
+        +'<input id="doc-notes" class="inp" value="'+esc(ui.docForm.notes)+'" placeholder="Where it lives, who holds it…"></div>'
+      :'')
+    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><label class="sr-only" for="doc-cat">Document category</label>'
     +'<select id="doc-cat" class="inp cap" style="width:auto">'
-    + ["estate","insurance","property","tax","identity","medical"].map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("")
-    +'</select><button type="submit" class="btn-navy">Add document</button></div></form></section>'
+    + ["estate","insurance","property","tax","identity","medical"].map(function(c){return '<option value="'+c+'"'+(ui.docForm.category===c?" selected":"")+'>'+c+'</option>';}).join("")
+    +'</select><button type="submit" class="btn-navy">'+(ui.docEditing?"Save changes":"Add document")+'</button>'
+    +(ui.docEditing?'<button type="button" class="btn-ghost" data-action="doc-cancel">Cancel edit</button>':'')
+    +'</div></form></section>'
     +'<section aria-label="Money leaks" class="panel" style="height:auto"><h2 class="serif big">Money leaks</h2>'
     +'<p class="muted" style="margin-top:.25rem">Subscriptions, warranties, and fees on autopilot: <strong style="color:var(--text)">'+fmtCents(activeC)+'/month</strong> ('+fmtCents(activeC*12)+'/year). Scan a receipt and Heartaura keeps each price exact.'
     +(savedC>0?' Stopped so far: <strong style="color:var(--sage)">'+fmtCents(savedC)+'/month</strong>.':'')+'</p>'
@@ -1283,20 +1336,23 @@ function vaultHTML(){
         +'<div class="muted cap">'+esc(l.kind)+' · '+(l.monthlyCostCents!=null?fmtCents(l.monthlyCostCents):"$"+l.monthlyCost.toLocaleString())+'/mo'
         +(l.renewalDate?' · renews '+fmtDate(l.renewalDate):'')+' · '+esc(l.status)+'</div></div>'
         +'<div class="seg" style="gap:.375rem">'
-        +(l.status!=="cancelled"?'<button type="button" class="btn-ghost" data-action="leak-status" data-id="'+l.id+'" data-v="cancelled">Cancelled it</button>':'')
-        +(l.status==="active"?'<button type="button" class="btn-ghost" data-action="leak-status" data-id="'+l.id+'" data-v="kept">Worth keeping</button>':'')
-        +(l.status!=="active"?'<button type="button" class="btn-ghost" data-action="leak-status" data-id="'+l.id+'" data-v="active">Reopen</button>':'')
-        +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(l.name)+'" data-action="leak-remove" data-id="'+l.id+'">✕</button>'
+        +(l.status!=="cancelled"?'<button type="button" class="btn-ghost" aria-label="Cancelled it: '+esc(l.name)+'" data-action="leak-status" data-id="'+l.id+'" data-v="cancelled">Cancelled it</button>':'')
+        +(l.status==="active"?'<button type="button" class="btn-ghost" aria-label="Worth keeping: '+esc(l.name)+'" data-action="leak-status" data-id="'+l.id+'" data-v="kept">Worth keeping</button>':'')
+        +(l.status!=="active"?'<button type="button" class="btn-ghost" aria-label="Reopen '+esc(l.name)+'" data-action="leak-status" data-id="'+l.id+'" data-v="active">Reopen</button>':'')
+        +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(l.name)+'" data-action="leak-edit" data-id="'+l.id+'">Edit</button>'
+        +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(l.name)+'" data-action="leak-remove" data-id="'+l.id+'">Remove</button>'
         +'</div></li>';
     }).join("")+'</ul>'
     +(leaks.length===0?'<p class="muted" style="margin-top:.75rem">Add the subscriptions and warranties you suspect are quietly charging you.</p>':'')
+    +(ui.leakEditing?'<p class="edit-note">Edit money leak</p>':'')
     +'<form class="f" data-form="leak">'
-    +'<div class="f2"><div><label class="lab" for="leak-name">Name</label><input id="leak-name" class="inp" placeholder="Streaming bundle"></div>'
-    +'<div><label class="lab" for="leak-cost">Cost / month ($)</label><input id="leak-cost" type="number" min="0" class="inp" placeholder="29"></div></div>'
+    +'<div class="f2"><div><label class="lab" for="leak-name">Name</label><input id="leak-name" class="inp" value="'+esc(ui.leakForm.name)+'" placeholder="Streaming bundle"></div>'
+    +'<div><label class="lab" for="leak-cost">Cost / month ($)</label><input id="leak-cost" type="number" step="0.01" min="0" class="inp" value="'+esc(ui.leakForm.cost)+'" placeholder="29"></div></div>'
     +'<div class="f2"><div><label class="lab" for="leak-kind">Type</label><select id="leak-kind" class="inp cap">'
-    + ["subscription","warranty","fee","insurance","other"].map(function(k){return '<option value="'+k+'">'+k+'</option>';}).join("")
-    +'</select></div><div><label class="lab" for="leak-renewal">Renewal date</label><input id="leak-renewal" type="date" class="inp"></div></div>'
-    +'<div><button type="submit" class="btn-navy">Track this leak</button></div></form>'
+    + ["subscription","warranty","fee","insurance","other"].map(function(k){return '<option value="'+k+'"'+(ui.leakForm.kind===k?" selected":"")+'>'+k+'</option>';}).join("")
+    +'</select></div><div><label class="lab" for="leak-renewal">Renewal date</label><input id="leak-renewal" type="date" class="inp" value="'+esc(ui.leakForm.renewal)+'"></div></div>'
+    +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.leakEditing?"Save changes":"Track this leak")+'</button>'
+    +(ui.leakEditing?'<button type="button" class="btn-ghost" data-action="leak-cancel">Cancel edit</button>':'')+'</div></form>'
     +(ui.vaultMsg?'<p role="status" class="msg">'+esc(ui.vaultMsg)+'</p>':'')
     +'</section></div>';
   return h;
@@ -1310,16 +1366,39 @@ function advisorHTML(){
   return '<div class="stack"><section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
     +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you.</p>'
     +(advisors.length?'<p class="coord">Coordinating with: '+esc(advisors.map(function(a){return a.name+" ("+ROLE_LABELS[a.role]+")";}).join(" · "))+'</p>':'')
+    + advisors.map(function(a){
+      return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem">'
+        +'<span style="font-weight:600">'+esc(a.name)+' <span style="color:rgba(255,255,255,.7);font-weight:400">('+esc(ROLE_LABELS[a.role])+')</span></span>'
+        +'<span style="display:flex;gap:.5rem">'
+        +'<button type="button" class="btn-ghostw-sm" aria-label="Edit '+esc(a.name)+'" data-action="person-edit" data-id="'+a.id+'">Edit</button>'
+        +'<button type="button" class="btn-ghostw-sm" aria-label="Remove '+esc(a.name)+'" data-action="person-remove" data-id="'+a.id+'">Remove</button>'
+        +'</span></div>';
+    }).join("")
     +'</section><div class="vault-grid" style="margin-top:0">'
     +'<section aria-label="Capital dates for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Timed money'+(total?' · '+fmtMoney(total)+' at stake':'')+'</h3>'
     +(capital.length===0
       ?'<p class="muted" style="margin-top:.5rem">Capital, tax, and insurance dates from your radar appear here for your advisor team.</p>'
-      :'<ul class="listbox" style="border:0;padding:0;margin-top:.5rem;background:transparent">'+capital.map(function(d){return '<li>'+dateRow(d,false)+'</li>';}).join("")+'</ul>')
+      :'<ul class="listbox" style="border:0;padding:0;margin-top:.5rem;background:transparent">'+capital.map(function(d){return '<li>'+dateRow(d,false)+dateControls(d)+'</li>';}).join("")+'</ul>')
     +'</section><section aria-label="Open items for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Open items</h3>'
     +'<ul class="openitems">'
     +'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>'
     +'<li><strong>'+missing.length+'</strong> vault '+(missing.length===1?"document":"documents")+' to complete'+(missing.length?': '+esc(missing.slice(0,3).map(function(d){return d.title;}).join("; ")):'')+'</li>'
     +'<li><strong>'+state.people.length+'</strong> people and entities in the life graph</li></ul>'
+    +(awaiting.length?'<p class="muted" style="margin-top:1rem;font-weight:700">Paperwork in motion</p><ul class="doclist">'
+      + awaiting.map(function(p){
+        return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(p.title)+'</div>'
+          +'<div class="muted cap">'+esc(p.status)+(p.dueDate?' · due '+fmtDate(p.dueDate):'')+'</div></div>'
+          +'<div class="seg"><button type="button" class="btn-ghost" aria-label="Edit '+esc(p.title)+'" data-action="paper-edit" data-id="'+p.id+'">Edit</button>'
+          +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(p.title)+'" data-action="paper-remove" data-id="'+p.id+'">Remove</button></div></li>';
+      }).join("")+'</ul>':'')
+    +(missing.length?'<p class="muted" style="margin-top:1rem;font-weight:700">Vault documents to complete</p><ul class="doclist">'
+      + missing.map(function(d){
+        return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(d.title)+'</div>'
+          +'<div class="muted cap">'+esc(d.category)+' · '+esc(d.status)+'</div></div>'
+          +'<div class="seg"><button type="button" class="btn-ghost" aria-label="Mark '+esc(d.title)+' have" data-action="doc-status" data-id="'+d.id+'" data-v="have">Mark have</button>'
+          +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(d.title)+'" data-action="doc-edit" data-id="'+d.id+'">Edit</button>'
+          +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(d.title)+'" data-action="doc-remove" data-id="'+d.id+'">Remove</button></div></li>';
+      }).join("")+'</ul>':'')
     +'<p class="muted" style="margin-top:1rem">Advisor plan ($199/mo) gives each client household its own radar and paperwork queue under the advisor\'s brand — deadline alerts land before clients miss.</p>'
     +'</section></div></div>';
 }
@@ -1461,7 +1540,17 @@ function render(keepScroll){
     +'<button type="button" class="pill '+(state.view==="landing"?"on":"off")+'" data-action="view" data-v="landing">Overview</button>'
     +'<button type="button" class="pill '+(state.view==="dashboard"?"dash-on":"dash-off")+'" data-action="view" data-v="dashboard">Dashboard</button>'
     +'</nav></div></header>';
-  document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML());
+  var confirmHtml="";
+  if(ui.confirmDelete){
+    confirmHtml='<div class="confirm-overlay"><div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">'
+      +'<h2 class="serif" id="confirm-title">'+esc(ui.confirmDelete.title)+'</h2>'
+      +'<p id="confirm-desc">'+esc(ui.confirmDelete.desc)+'</p>'
+      +'<div class="confirm-btns"><button type="button" class="btn-danger" data-action="confirm-delete">'+esc(ui.confirmDelete.confirmLabel)+'</button>'
+      +'<button type="button" class="btn-ghost" id="confirm-cancel" data-action="confirm-cancel">Cancel</button></div>'
+      +'</div></div>';
+  }
+  document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML())+confirmHtml;
+  if(ui.confirmDelete){ var cb=document.getElementById("confirm-cancel"); if(cb) cb.focus(); }
   if(keepScroll) window.scrollTo(0,y);
   tickClocks();
 }
@@ -1473,6 +1562,11 @@ function captureForms(){
   if(document.getElementById("hh-title")) ui.hhForm={title:val("hh-title"),area:val("hh-area"),kind:val("hh-kind"),dueDate:val("hh-due"),amount:val("hh-amount"),recurrence:val("hh-recurrence"),details:val("hh-details")};
   if(document.getElementById("holiday-notes")) ui.holidayNotes=val("holiday-notes");
   if(document.getElementById("pack-anchor")) ui.packAnchor=val("pack-anchor")||ui.packAnchor;
+  if(document.getElementById("person-name")) ui.personForm={name:val("person-name"),role:val("person-role"),relation:val("person-relation"),contact:val("person-contact"),notes:val("person-notes")};
+  if(document.getElementById("doc-title")) ui.docForm={title:val("doc-title"),category:val("doc-cat"),status:val("doc-status")||ui.docForm.status,notes:document.getElementById("doc-notes")?val("doc-notes"):ui.docForm.notes};
+  if(document.getElementById("leak-name")) ui.leakForm={name:val("leak-name"),cost:val("leak-cost"),kind:val("leak-kind"),renewal:val("leak-renewal")};
+  if(document.getElementById("holiday-task-title")) ui.htForm={title:val("holiday-task-title"),dueDate:val("holiday-task-due"),details:document.getElementById("holiday-task-details")?val("holiday-task-details"):ui.htForm.details,category:document.getElementById("holiday-task-category")?val("holiday-task-category"):ui.htForm.category};
+  if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
 function captureDraft(){
   var d=ui.receiptDrafts[0];
@@ -1496,13 +1590,81 @@ function blankReceiptDraft(image){
     image:image||null,keepImage:false,applyUpdates:true};
 }
 
+function focusForm(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+  el.focus({preventScroll:true});
+}
+function askDelete(kind,id,title,desc,confirmLabel,key){
+  ui.confirmDelete={kind:kind,id:id,key:key||null,title:title,
+    desc:desc||"This removes it from your dashboard. This can't be undone.",
+    confirmLabel:confirmLabel||"Remove"};
+  render(true);
+}
+function executeDelete(c){
+  var id=c.id;
+  if(c.kind==="date"){
+    state.dates=state.dates.filter(function(x){return x.id!==id;});
+    if(ui.dateEditing&&ui.dateEditing.id===id){ ui.dateEditing=null; ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""}; }
+    logAudit("Date #"+id+" removed from radar."); ui.dateMsg="Date removed.";
+  } else if(c.kind==="paper"){
+    state.paperwork=state.paperwork.filter(function(x){return x.id!==id;});
+    if(ui.paperEditing&&ui.paperEditing.id===id){ ui.paperEditing=null; ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""}; }
+    logAudit("Paperwork item #"+id+" removed."); ui.paperMsg="Paperwork removed.";
+  } else if(c.kind==="household"){
+    state.household=state.household.filter(function(x){return x.id!==id;});
+    if(ui.hhEditing&&ui.hhEditing.id===id){ ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""}; }
+    logAudit("Household item #"+id+" removed."); ui.hhMsg="Household item removed.";
+  } else if(c.kind==="holiday-task"){
+    state.holidayTasks=state.holidayTasks.filter(function(x){return x.id!==id;});
+    if(ui.htEditing&&ui.htEditing.id===id){ ui.htEditing=null; ui.htForm={title:"",dueDate:"",details:"",category:"other"}; }
+    ui.holidayMsg="To-do removed.";
+  } else if(c.kind==="custom-holiday"){
+    ui.customHolidays=ui.customHolidays.filter(function(x){return x.key!==c.key;});
+    state.holidayTasks=state.holidayTasks.filter(function(x){return x.holidayKey!==c.key;});
+    if(ui.holidayKey===c.key) ui.holidayKey=null;
+    if(ui.customEditingKey===c.key){ ui.customEditingKey=null; ui.customForm={name:"",date:""}; }
+    if(ui.htEditing&&ui.htEditing.holidayKey===c.key){ ui.htEditing=null; ui.htForm={title:"",dueDate:"",details:"",category:"other"}; }
+    ui.holidayMsg="Holiday and its checklist removed.";
+  } else if(c.kind==="receipt"){
+    state.receipts=state.receipts.filter(function(x){return x.id!==id;});
+    ui.receiptDrafts=ui.receiptDrafts.filter(function(d){return d.editingId!==id;});
+    logAudit("Receipt deleted."); ui.receiptMsg="Receipt deleted.";
+  } else if(c.kind==="receipt-photo"){
+    var rp=state.receipts.filter(function(x){return x.id===id;})[0];
+    if(rp){ rp.hasImage=false; rp.imageUrl=null; }
+    ui.receiptMsg="Receipt photo deleted. The numbers stay in your vault.";
+  } else if(c.kind==="person"){
+    state.people=state.people.filter(function(x){return x.id!==id;});
+    if(ui.personEditing&&ui.personEditing.id===id){ ui.personEditing=null; ui.personForm={name:"",role:"family",relation:"",contact:"",notes:""}; }
+    logAudit("Life graph: person #"+id+" removed."); ui.peopleMsg="Removed from your life graph.";
+  } else if(c.kind==="document"){
+    state.documents=state.documents.filter(function(x){return x.id!==id;});
+    if(ui.docEditing&&ui.docEditing.id===id){ ui.docEditing=null; ui.docForm={title:"",category:"estate",status:"missing",notes:""}; }
+    logAudit("Vault: document #"+id+" removed."); ui.vaultMsg="Document removed from the vault checklist.";
+  } else if(c.kind==="leak"){
+    state.leaks=state.leaks.filter(function(x){return x.id!==id;});
+    if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
+    logAudit("Money leak #"+id+" removed."); ui.vaultMsg="Money leak removed.";
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&ui.confirmDelete){ ui.confirmDelete=null; render(true); }
+});
 document.addEventListener("click",function(e){
   var el=e.target.closest("[data-action]");
   if(!el) return;
   var action=el.getAttribute("data-action");
   var id=Number(el.getAttribute("data-id"));
   captureForms(); captureDraft();
-  if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
+  if(action==="confirm-cancel"){ ui.confirmDelete=null; render(true); }
+  else if(action==="confirm-delete"){
+    if(ui.confirmDelete) executeDelete(ui.confirmDelete);
+    ui.confirmDelete=null; render(true);
+  }
+  else if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
   else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
   else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
@@ -1534,7 +1696,8 @@ document.addEventListener("click",function(e){
   else if(action==="date-edit"){
     var d=state.dates.filter(function(x){return x.id===id;})[0];
     if(d){ ui.dateEditing=d; ui.dateForm={title:d.title,category:d.category,dueDate:d.dueDate,
-      value:d.valueAtStake!=null?String(d.valueAtStake):"",owner:d.owner,notes:d.notes}; render(true); }
+      value:d.valueAtStake!=null?String(d.valueAtStake):"",owner:d.owner,notes:d.notes};
+      state.view="dashboard"; state.tab="dates"; render(true); focusForm("date-title"); }
   }
   else if(action==="date-cancel"){ ui.dateEditing=null; ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""}; render(true); }
   else if(action==="date-status"){
@@ -1542,8 +1705,8 @@ document.addEventListener("click",function(e){
     if(dd){ dd.status=dd.status==="done"?"watching":"done"; logAudit("Date #"+id+" marked "+dd.status+"."); render(true); }
   }
   else if(action==="date-remove"){
-    state.dates=state.dates.filter(function(x){return x.id!==id;});
-    logAudit("Date #"+id+" removed from radar."); render(true);
+    var dr=state.dates.filter(function(x){return x.id===id;})[0];
+    askDelete("date",id,'Remove "'+(dr?dr.title:"this date")+'"?');
   }
   else if(action==="paper-filter"){ ui.paperFilter=el.getAttribute("data-v"); render(true); }
   else if(action==="paper-prepare"){
@@ -1558,12 +1721,13 @@ document.addEventListener("click",function(e){
   else if(action==="paper-edit"){
     var pe=state.paperwork.filter(function(x){return x.id===id;})[0];
     if(pe){ ui.paperEditing=pe; ui.paperForm={title:pe.title,kind:pe.kind,dueDate:pe.dueDate||"",
-      amount:pe.amount!=null?String(pe.amount):"",details:pe.details}; render(true); }
+      amount:pe.amount!=null?String(pe.amount):"",details:pe.details};
+      state.view="dashboard"; state.tab="paperwork"; render(true); focusForm("paper-title"); }
   }
   else if(action==="paper-cancel"){ ui.paperEditing=null; ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""}; render(true); }
   else if(action==="paper-remove"){
-    state.paperwork=state.paperwork.filter(function(x){return x.id!==id;});
-    logAudit("Paperwork item #"+id+" removed."); render(true);
+    var pr=state.paperwork.filter(function(x){return x.id===id;})[0];
+    askDelete("paper",id,'Remove "'+(pr?pr.title:"this paperwork")+'"?');
   }
   else if(action==="hh-filter"){ ui.hhFilter=el.getAttribute("data-v"); render(true); }
   else if(action==="hh-area-card"){
@@ -1582,7 +1746,8 @@ document.addEventListener("click",function(e){
   else if(action==="hh-edit"){
     var x=state.household.filter(function(h){return h.id===id;})[0];
     if(x){ ui.hhEditing=x; ui.hhForm={title:x.title,area:x.area,kind:x.kind,dueDate:x.dueDate||"",
-      amount:x.amount!=null?String(x.amount):"",recurrence:x.recurrence,details:x.details}; render(true); }
+      amount:x.amountCents!=null?centsToInput(x.amountCents):(x.amount!=null?String(x.amount):""),recurrence:x.recurrence,details:x.details};
+      render(true); focusForm("hh-title"); }
   }
   else if(action==="hh-cancel"){ ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""}; render(true); }
   else if(action==="hh-status"){
@@ -1602,7 +1767,10 @@ document.addEventListener("click",function(e){
       render(true);
     }
   }
-  else if(action==="hh-remove"){ state.household=state.household.filter(function(h){return h.id!==id;}); render(true); }
+  else if(action==="hh-remove"){
+    var hr=state.household.filter(function(h){return h.id===id;})[0];
+    askDelete("household",id,'Remove "'+(hr?hr.title:"this item")+'"?');
+  }
   else if(action==="holiday-pick"){ ui.holidayKey=el.getAttribute("data-key"); ui.holidayMsg=""; render(true); }
   else if(action==="holiday-start"){
     var upcoming=upcomingHolidays(8);
@@ -1622,7 +1790,27 @@ document.addEventListener("click",function(e){
     var t=state.holidayTasks.filter(function(x){return x.id===id;})[0];
     if(t){ t.status=t.status==="done"?"open":"done"; render(true); }
   }
-  else if(action==="holiday-remove"){ state.holidayTasks=state.holidayTasks.filter(function(x){return x.id!==id;}); render(true); }
+  else if(action==="holiday-edit"){
+    var ht=state.holidayTasks.filter(function(x){return x.id===id;})[0];
+    if(ht){ ui.htEditing=ht; ui.htForm={title:ht.title,dueDate:ht.dueDate,details:ht.details||"",category:ht.category};
+      ui.holidayKey=ht.holidayKey; render(true); focusForm("holiday-task-title"); }
+  }
+  else if(action==="holiday-task-cancel"){ ui.htEditing=null; ui.htForm={title:"",dueDate:"",details:"",category:"other"}; render(true); }
+  else if(action==="holiday-remove"){
+    var htr=state.holidayTasks.filter(function(x){return x.id===id;})[0];
+    askDelete("holiday-task",id,'Remove "'+(htr?htr.title:"this to-do")+'"?');
+  }
+  else if(action==="custom-holiday-edit"){
+    var ch=ui.customHolidays.filter(function(c){return c.key===el.getAttribute("data-key");})[0];
+    if(ch){ ui.customEditingKey=ch.key; ui.customForm={name:ch.name,date:ch.date}; ui.holidayKey=ch.key;
+      render(true); focusForm("custom-holiday-name"); }
+  }
+  else if(action==="custom-holiday-cancel"){ ui.customEditingKey=null; ui.customForm={name:"",date:""}; render(true); }
+  else if(action==="custom-holiday-remove"){
+    var chr=ui.customHolidays.filter(function(c){return c.key===el.getAttribute("data-key");})[0];
+    askDelete("custom-holiday",null,'Remove "'+(chr?chr.name:"this holiday")+'"?',
+      "This removes the holiday and every checklist task on it. This can't be undone.","Remove",el.getAttribute("data-key"));
+  }
   else if(action==="receipt-blank"){ ui.receiptDrafts.push(blankReceiptDraft(null)); ui.receiptMsg=""; render(true); }
   else if(action==="receipt-discard"){ ui.receiptDrafts.shift(); render(true); }
   else if(action==="receipt-item-add"){ if(ui.receiptDrafts[0]) ui.receiptDrafts[0].items.push({name:"",amount:""}); render(true); }
@@ -1639,18 +1827,28 @@ document.addEventListener("click",function(e){
       items:rc.items.map(function(i){return {name:i.name,amount:centsToInput(i.amountCents)};}),
       isSubscription:rc.isSubscription,renewalDate:rc.renewalDate||"",warrantyEndDate:rc.warrantyEndDate||"",
       returnDeadline:rc.returnDeadline||"",notes:rc.notes,image:null,keepImage:false,applyUpdates:false});
-    render(true);
+    render(true); focusForm("rc-merchant");
   }
   else if(action==="receipt-delete"){
-    state.receipts=state.receipts.filter(function(r){return r.id!==id;});
-    logAudit("Receipt deleted."); render(true);
+    var rr=state.receipts.filter(function(r){return r.id===id;})[0];
+    askDelete("receipt",id,'Delete "'+(rr?rr.merchant:"this")+'" receipt?',
+      "This removes the receipt from your vault. Bills, leaks, and dates it already updated stay as they are. This can't be undone.","Delete receipt");
   }
   else if(action==="receipt-delete-photo"){
     var rp=state.receipts.filter(function(r){return r.id===id;})[0];
-    if(rp){ rp.hasImage=false; rp.imageUrl=null; }
-    render(true);
+    askDelete("receipt-photo",id,'Delete the photo for "'+(rp?rp.merchant:"this")+'" receipt?',
+      "The receipt and its numbers stay in your vault — only the photo goes. This can't be undone.","Delete photo");
   }
-  else if(action==="person-remove"){ state.people=state.people.filter(function(p){return p.id!==id;}); render(true); }
+  else if(action==="person-edit"){
+    var pn=state.people.filter(function(p){return p.id===id;})[0];
+    if(pn){ ui.personEditing=pn; ui.personForm={name:pn.name,role:pn.role,relation:pn.relation||"",contact:pn.contact||"",notes:pn.notes||""};
+      state.view="dashboard"; state.tab="people"; render(true); focusForm("person-name"); }
+  }
+  else if(action==="person-cancel"){ ui.personEditing=null; ui.personForm={name:"",role:"family",relation:"",contact:"",notes:""}; render(true); }
+  else if(action==="person-remove"){
+    var pnr=state.people.filter(function(p){return p.id===id;})[0];
+    askDelete("person",id,'Remove "'+(pnr?pnr.name:"this person")+'" from the life graph?');
+  }
   else if(action==="doc-suggest"){
     state.documents.push({id:nid(),title:el.getAttribute("data-title"),category:el.getAttribute("data-cat"),status:"missing",lastReviewed:null,notes:""});
     logAudit("Vault: "+el.getAttribute("data-title")+" marked missing."); render(true);
@@ -1659,12 +1857,32 @@ document.addEventListener("click",function(e){
     var doc=state.documents.filter(function(d){return d.id===id;})[0];
     if(doc){ doc.status=el.getAttribute("data-v"); doc.lastReviewed=doc.status==="have"?todayIso():null; render(true); }
   }
-  else if(action==="doc-remove"){ state.documents=state.documents.filter(function(d){return d.id!==id;}); render(true); }
+  else if(action==="doc-edit"){
+    var dc=state.documents.filter(function(d){return d.id===id;})[0];
+    if(dc){ ui.docEditing=dc; ui.docForm={title:dc.title,category:dc.category,status:dc.status,notes:dc.notes||""};
+      state.view="dashboard"; state.tab="vault"; render(true); focusForm("doc-title"); }
+  }
+  else if(action==="doc-cancel"){ ui.docEditing=null; ui.docForm={title:"",category:"estate",status:"missing",notes:""}; render(true); }
+  else if(action==="doc-remove"){
+    var dcr=state.documents.filter(function(d){return d.id===id;})[0];
+    askDelete("document",id,'Remove "'+(dcr?dcr.title:"this document")+'" from the vault checklist?');
+  }
   else if(action==="leak-status"){
     var lk=state.leaks.filter(function(l){return l.id===id;})[0];
     if(lk){ lk.status=el.getAttribute("data-v"); logAudit("Money leak #"+id+" marked "+lk.status+"."); render(true); }
   }
-  else if(action==="leak-remove"){ state.leaks=state.leaks.filter(function(l){return l.id!==id;}); render(true); }
+  else if(action==="leak-edit"){
+    var lk2=state.leaks.filter(function(l){return l.id===id;})[0];
+    if(lk2){ ui.leakEditing=lk2; ui.leakForm={name:lk2.name,
+      cost:lk2.monthlyCostCents!=null?centsToInput(lk2.monthlyCostCents):String(lk2.monthlyCost),
+      kind:lk2.kind,renewal:lk2.renewalDate||""};
+      state.view="dashboard"; state.tab="vault"; render(true); focusForm("leak-name"); }
+  }
+  else if(action==="leak-cancel"){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; render(true); }
+  else if(action==="leak-remove"){
+    var lkr=state.leaks.filter(function(l){return l.id===id;})[0];
+    askDelete("leak",id,'Remove "'+(lkr?lkr.name:"this leak")+'" from money leaks?');
+  }
 });
 
 document.addEventListener("submit",function(e){
@@ -1709,31 +1927,56 @@ document.addEventListener("submit",function(e){
     var hf=ui.hhForm;
     if(!hf.title.trim()){ ui.hhMsg="Name it first — a bill, a list, a plan, a task."; render(true); return; }
     var hp={title:hf.title.trim(),area:hf.area,kind:hf.kind,dueDate:hf.dueDate||null,
-      amount:hf.amount?Math.round(Number(hf.amount)):null,recurrence:hf.recurrence,details:hf.details.trim()};
+      amount:hf.amount?Math.round(Number(hf.amount)*100)/100:null,
+      amountCents:hf.amount?Math.round(Number(hf.amount)*100):null,
+      recurrence:hf.recurrence,details:hf.details.trim()};
     if(ui.hhEditing){ Object.assign(ui.hhEditing,hp); logAudit("Household updated: "+hp.title); ui.hhMsg="Household item updated."; }
-    else { state.household.push(Object.assign({id:nid(),amountCents:null,status:"open"},hp));
+    else { state.household.push(Object.assign({id:nid(),status:"open"},hp));
       logAudit("Household ("+hp.area+"): "+hp.title+" added.");
       ui.hhMsg="On the board. Heartaura will surface it in the weekly brief."; }
     ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""};
     render(true);
   }
   else if(kind==="custom-holiday"){
-    var name=val("custom-holiday-name").trim(), date=val("custom-holiday-date");
+    var name=ui.customForm.name.trim(), date=ui.customForm.date;
     if(!name||!date){ ui.holidayMsg="Name your holiday and pick its date — a family reunion counts."; render(true); return; }
+    if(ui.customEditingKey){
+      var cdef=ui.customHolidays.filter(function(c){return c.key===ui.customEditingKey;})[0];
+      if(cdef){
+        cdef.name=name; cdef.date=date;
+        state.holidayTasks.forEach(function(t){ if(t.holidayKey===cdef.key){ t.holidayName=name; t.holidayDate=date; } });
+        ui.holidayKey=cdef.key;
+        ui.holidayMsg=name+" updated on the countdown.";
+      }
+      ui.customEditingKey=null; ui.customForm={name:"",date:""};
+      render(true); return;
+    }
     var def={key:"custom-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+date,name:name,date:date};
     ui.customHolidays=ui.customHolidays.filter(function(c){return c.key!==def.key;});
     ui.customHolidays.push(def);
     ui.holidayKey=def.key;
+    ui.customForm={name:"",date:""};
     ui.holidayMsg=def.name+" is on the countdown. Start its checklist below.";
     render(true);
   }
   else if(kind==="holiday-task"){
-    var title=val("holiday-task-title").trim();
+    var title=ui.htForm.title.trim();
     if(!title){ ui.holidayMsg="Name the to-do first."; render(true); return; }
+    if(ui.htEditing){
+      ui.htEditing.title=title;
+      ui.htEditing.details=ui.htForm.details.trim();
+      ui.htEditing.category=ui.htForm.category;
+      ui.htEditing.dueDate=ui.htForm.dueDate||ui.htEditing.holidayDate;
+      logAudit("Holiday to-do updated: "+title);
+      ui.htEditing=null; ui.htForm={title:"",dueDate:"",details:"",category:"other"};
+      ui.holidayMsg="To-do updated.";
+      render(true); return;
+    }
     state.holidayTasks.push({id:nid(),holidayKey:form.getAttribute("data-key"),
       holidayName:form.getAttribute("data-name"),holidayDate:form.getAttribute("data-date"),
       title:title,details:"",category:"other",
-      dueDate:val("holiday-task-due")||form.getAttribute("data-date"),status:"open",source:"user"});
+      dueDate:ui.htForm.dueDate||form.getAttribute("data-date"),status:"open",source:"user"});
+    ui.htForm={title:"",dueDate:"",details:"",category:"other"};
     ui.holidayMsg="Added to your checklist.";
     render(true);
   }
@@ -1778,36 +2021,64 @@ document.addEventListener("submit",function(e){
     render(true);
   }
   else if(kind==="person"){
-    var pname=val("person-name").trim();
+    var pname=ui.personForm.name.trim();
     if(!pname){ ui.peopleMsg="Add a name first."; render(true); return; }
-    var role=val("person-role");
-    state.people.push({id:nid(),name:pname,role:role,relation:val("person-relation").trim(),
-      contact:val("person-contact").trim(),notes:val("person-notes").trim()});
-    logAudit("Life graph: "+pname+" added as "+role+".");
-    ui.peopleMsg="Added to your life graph.";
+    var ppayload={name:pname,role:ui.personForm.role,relation:ui.personForm.relation.trim(),
+      contact:ui.personForm.contact.trim(),notes:ui.personForm.notes.trim()};
+    if(ui.personEditing){
+      Object.assign(ui.personEditing,ppayload);
+      logAudit("Life graph: "+pname+" updated.");
+      ui.peopleMsg="Life graph updated.";
+    } else {
+      state.people.push(Object.assign({id:nid()},ppayload));
+      logAudit("Life graph: "+pname+" added as "+ppayload.role+".");
+      ui.peopleMsg="Added to your life graph.";
+    }
+    ui.personEditing=null; ui.personForm={name:"",role:"family",relation:"",contact:"",notes:""};
     render(true);
   }
   else if(kind==="document"){
-    var dtitle=val("doc-title").trim();
+    var dtitle=ui.docForm.title.trim();
     if(!dtitle){ ui.vaultMsg="Name the document first."; render(true); return; }
-    state.documents.push({id:nid(),title:dtitle,category:val("doc-cat"),status:"missing",lastReviewed:null,notes:""});
-    logAudit("Vault: "+dtitle+" marked missing.");
+    if(ui.docEditing){
+      ui.docEditing.title=dtitle;
+      ui.docEditing.category=ui.docForm.category;
+      ui.docEditing.status=ui.docForm.status;
+      ui.docEditing.notes=ui.docForm.notes.trim();
+      ui.docEditing.lastReviewed=ui.docForm.status==="have"?(ui.docEditing.lastReviewed||todayIso()):null;
+      logAudit("Vault: "+dtitle+" updated ("+ui.docForm.status+").");
+      ui.vaultMsg="Document updated.";
+    } else {
+      state.documents.push({id:nid(),title:dtitle,category:ui.docForm.category,status:"missing",lastReviewed:null,notes:""});
+      logAudit("Vault: "+dtitle+" marked missing.");
+      ui.vaultMsg="Added to the vault checklist.";
+    }
+    ui.docEditing=null; ui.docForm={title:"",category:"estate",status:"missing",notes:""};
     render(true);
   }
   else if(kind==="leak"){
-    var lname=val("leak-name").trim();
+    var lname=ui.leakForm.name.trim();
     if(!lname){ ui.vaultMsg="Name the subscription or fee first."; render(true); return; }
-    var cost=Math.round(Number(val("leak-cost"))||0);
-    state.leaks.push({id:nid(),name:lname,monthlyCost:cost,monthlyCostCents:null,kind:val("leak-kind"),
-      status:"active",renewalDate:val("leak-renewal")||null});
-    logAudit("Money leak tracked: "+lname+" at $"+cost+"/mo.");
-    ui.vaultMsg="Leak tracked. Heartaura watches the renewal.";
+    var costCents=inputToCents(ui.leakForm.cost)||0;
+    var lpayload={name:lname,monthlyCost:costCents/100,monthlyCostCents:costCents,
+      kind:ui.leakForm.kind,renewalDate:ui.leakForm.renewal||null};
+    if(ui.leakEditing){
+      Object.assign(ui.leakEditing,lpayload);
+      logAudit("Money leak updated: "+lname+" at "+fmtCents(costCents)+"/mo.");
+      ui.vaultMsg="Money leak updated.";
+    } else {
+      state.leaks.push(Object.assign({id:nid(),status:"active"},lpayload));
+      logAudit("Money leak tracked: "+lname+" at "+fmtCents(costCents)+"/mo.");
+      ui.vaultMsg="Leak tracked. Heartaura watches the renewal.";
+    }
+    ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""};
     render(true);
   }
 });
 
 document.addEventListener("input",function(e){
   if(e.target.id==="dash-search"){
+    captureForms(); captureDraft();
     state.search=e.target.value;
     var pos=e.target.selectionStart;
     render(true);
@@ -1847,6 +2118,27 @@ document.addEventListener("change",function(e){
     render(true);
   }
 });
+/* Deep link: ?view=dashboard or #dashboard opens straight into the dashboard
+   (Command Center embeds dashboard-first). Overview stays the public default.
+   Optional tab: ?view=dashboard&tab=receipts or #dashboard/receipts. */
+function applyDeepLink(){
+  try{
+    var params=new URLSearchParams(window.location.search);
+    var hashParts=(window.location.hash||"").replace(/^#/,"").split("/");
+    if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
+      state.view="dashboard";
+      var tab=params.get("tab")||hashParts[1];
+      if(["overview","holidays","receipts","dates","paperwork","household","people","vault","advisor"].indexOf(tab)>-1)
+        state.tab=tab;
+      return true;
+    }
+  }catch(_){}
+  return false;
+}
+window.addEventListener("hashchange",function(){
+  if(applyDeepLink()){ render(); window.scrollTo(0,0); }
+});
+applyDeepLink();
 render();
 </script>
 </body>
