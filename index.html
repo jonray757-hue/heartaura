@@ -540,6 +540,7 @@ var FEATURES=[
  {id:"connections-import",name:"Connections & Import",tab:"connections",blurb:"Connect email, calendar, money, and document accounts — or import CSV, .ics, and statements today.",cta:"Connect accounts"},
  {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
  {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
+ {id:"finance",name:"Finance — In, Out, What's Left",tab:"finance",blurb:"Simple monthly money: income in, expenses out, what's left — type the numbers or upload a paystub, tax return, or bank statement.",cta:"Open Finance"},
  {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
  {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices locked for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
 ];
@@ -655,7 +656,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -675,7 +676,7 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  legalEditing:null, legalMsg:"", legalShieldOpen:false, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
+  legalEditing:null, legalMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
   clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calFull:false, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
@@ -683,14 +684,14 @@ function logAudit(message){ state.audit.unshift({id:nid(),message:message,create
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
@@ -1081,7 +1082,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"],["legal","Legal"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"],["finance","Finance"],["legal","Legal"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -1126,6 +1127,7 @@ function dashboardHTML(){
   else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p>'
       +auraCallHistoryHTML()+'<iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
+  else if(state.tab==="finance") h+=financeHTML();
   else if(state.tab==="legal") h+=legalHTML();
   return h+'</main>';
 }
@@ -2426,6 +2428,151 @@ function legalHTML(){
    +'</form></section></div>';
   return h;
 }
+
+/* ---------------- Finance — simple: in, out, what's left ---------------- */
+var FIN_FREQ=[["weekly","Weekly"],["biweekly","Every 2 weeks"],["monthly","Monthly"],["quarterly","Every 3 months"],["yearly","Yearly"]];
+function finMonthly(x){ var f={"weekly":52/12,"biweekly":26/12,"monthly":1,"quarterly":1/3,"yearly":1/12}[x.frequency];
+  return (Number(x.amount)||0)*(f==null?1:f); }
+function finFreqLabel(k){ var f=FIN_FREQ.filter(function(x){return x[0]===k;})[0]; return f?f[1]:k; }
+function finTotals(){ var inc=0,exp=0; (state.financeItems||[]).forEach(function(x){
+  if(x.kind==="income") inc+=finMonthly(x); else exp+=finMonthly(x); });
+  return {income:inc,expenses:exp,left:inc-exp}; }
+function finMoney(n){ var neg=n<0; return (neg?"-$":"$")+Math.abs(Math.round(n)).toLocaleString(); }
+function finSummary(t){
+  if(!(state.financeItems||[]).length)
+    return "Nothing here yet — this space is blank and ready. Add one income number and one expense and Aura shows the monthly picture in plain language.";
+  var pct=t.income>0?Math.round(t.expenses/t.income*100):null;
+  var big=(state.financeItems||[]).filter(function(x){return x.kind==="expense";})
+    .sort(function(a,b){return finMonthly(b)-finMonthly(a);})[0];
+  var s="About "+finMoney(t.income)+" comes in each month and about "+finMoney(t.expenses)+" goes out"
+    +(pct!==null?", roughly "+pct+"% of income":"")+", leaving "+finMoney(t.left)+" a month"
+    +(t.left>=0?" for savings, extra debt payments, or breathing room.":". That gap is the number to close first — Aura can watch the biggest bills for price creep.");
+  if(big) s+=" Your biggest expense is "+big.name.replace(/^Example — /,"")+" at about "+finMoney(finMonthly(big))+" a month.";
+  return s;
+}
+function finListHTML(kind,title){
+  var rows=(state.financeItems||[]).filter(function(x){return x.kind===kind;})
+    .sort(function(a,b){return finMonthly(b)-finMonthly(a);});
+  var h='<h3 class="serif" style="margin:1.1rem 0 .25rem">'+title+'</h3>';
+  if(!rows.length) return h+'<p class="muted">None yet — add the first one with the simple form.</p>';
+  return h+'<ul class="listbox">'+rows.map(function(x){
+    return '<li style="padding:.6rem 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem"><div style="min-width:0">'
+     +'<div style="font-weight:600;line-height:1.35">'+esc(x.name)+'</div>'
+     +'<div class="muted">'+finMoney(x.amount)+' · '+esc(finFreqLabel(x.frequency).toLowerCase())+'</div></div>'
+     +'<div style="flex-shrink:0;font-weight:700">'+finMoney(finMonthly(x))+'<span class="muted" style="font-weight:400">/mo</span></div></div>'
+     +'<div class="rowbtns" style="margin-top:.4rem;padding-bottom:0">'
+     +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(x.name)+'" data-action="fin-edit" data-id="'+x.id+'">Edit</button>'
+     +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(x.name)+'" data-action="fin-remove" data-id="'+x.id+'">Remove</button>'
+     +'</div></li>'; }).join("")+'</ul>';
+}
+function finDocHTML(){
+  var h='<section aria-label="Get income from a document" class="panel" style="margin-top:1rem">'
+   +'<h2 class="serif">Optional: get income from a document</h2>'
+   +'<p class="muted">Upload a paystub, tax return, or bank statement and Aura looks for the income number. '
+   +'You check it and confirm before anything saves. In this pilot the file is read in your browser only and never uploaded — secure document storage comes with HeartAura accounts.</p>'
+   +'<div class="btnrow2"><label class="btn-navy" style="cursor:pointer;display:inline-flex;align-items:center">Upload paystub / tax return / statement'
+   +'<input id="fin-doc-file" type="file" accept=".pdf,.csv,.txt,image/*,text/csv" hidden></label></div>';
+  if(ui.finDoc){
+    h+='<p role="status" class="msg" style="margin-top:.75rem">'+esc(ui.finDoc.msg)+'</p>';
+    if(ui.finDoc.candidates.length){
+      h+='<ul class="listbox" style="margin-top:.5rem">'+ui.finDoc.candidates.map(function(c,i){
+        return '<li style="padding:.6rem 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap">'
+         +'<div><strong>'+esc(c.name)+'</strong> <span class="muted">'+finMoney(c.amount)+' · '+esc(finFreqLabel(c.frequency).toLowerCase())+'</span>'
+         +(c.note?'<div class="muted">'+esc(c.note)+'</div>':'')+'</div>'
+         +'<button type="button" class="btn-gold-sm" data-action="fin-use-candidate" data-i="'+i+'">Use this number</button></div></li>';
+      }).join("")+'</ul>'
+      +'<p class="muted" style="margin-top:.5rem">“Use this number” only fills the form. Nothing saves until you tap Add income.</p>';
+    }
+    h+='<div class="btnrow2"><button type="button" class="btn-ghost" data-action="fin-doc-clear">Clear document</button></div>';
+  }
+  return h+'</section>';
+}
+function financeHTML(){
+  var f=ui.financeForm, t=finTotals();
+  var card=function(label,val,sub){ return '<div class="panel" style="flex:1;min-width:150px;text-align:center">'
+    +'<div class="muted" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em">'+label+'</div>'
+    +'<div class="serif" style="font-size:1.9rem;font-weight:700;margin:.2rem 0">'+val+'</div>'
+    +'<div class="muted">'+sub+'</div></div>'; };
+  var h='<div class="split"><section aria-label="Finance">'
+   +'<p class="steps" style="color:var(--gold-bright)">Finance · Simple numbers</p>'
+   +'<h2 class="serif dsec">Money in. Money out. What\'s left.</h2>'
+   +'<div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem">'
+   +card("Income in",finMoney(t.income),"per month")
+   +card("Expenses out",finMoney(t.expenses),"per month")
+   +card("What\'s left",finMoney(t.left),t.left>=0?"per month":"per month — gap to close")
+   +'</div>'
+   +'<p style="margin-top:1rem;line-height:1.65">'+esc(finSummary(t))+'</p>'
+   +(ui.financeMsg?'<p role="status" class="msg">'+esc(ui.financeMsg)+'</p>':'')
+   +finListHTML("income","Income")
+   +finListHTML("expense","Expenses")
+   +finDocHTML()
+   +'</section><section aria-label="Add income or expense" class="panel"><h2 class="serif">'
+   +(ui.financeEditing?"Edit entry":"Add simple numbers")+'</h2>'
+   +'<p class="muted">Name, amount, how often. Aura turns it into a monthly number for you.</p>'
+   +'<form class="f" data-form="finance">'
+   +'<div><label class="lab" for="fin-kind">Income or expense?</label><select id="fin-kind" class="inp">'
+   +'<option value="income"'+(f.kind==="income"?" selected":"")+'>Income — money in</option>'
+   +'<option value="expense"'+(f.kind==="expense"?" selected":"")+'>Expense — money out</option></select></div>'
+   +'<div><label class="lab" for="fin-name">Name</label><input id="fin-name" class="inp" value="'+esc(f.name)+'" placeholder="Paycheck · Rent · Groceries"></div>'
+   +'<div class="f2"><div><label class="lab" for="fin-amount">Amount ($)</label>'
+   +'<input id="fin-amount" class="inp" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(f.amount)+'" placeholder="2400"></div>'
+   +'<div><label class="lab" for="fin-frequency">How often?</label><select id="fin-frequency" class="inp">'
+   +FIN_FREQ.map(function(r){return '<option value="'+r[0]+'"'+(f.frequency===r[0]?" selected":"")+'>'+r[1]+'</option>';}).join("")
+   +'</select></div></div>'
+   +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'
+   +(ui.financeEditing?"Save changes":(f.kind==="expense"?"Add expense":"Add income"))+'</button>'
+   +(ui.financeEditing?'<button type="button" class="btn-ghost" data-action="fin-cancel">Cancel edit</button>':'')+'</div>'
+   +'</form></section></div>';
+  return h;
+}
+/* Income candidates from document text (CSV/text, readable PDF text).
+   Candidates only — the user confirms in the form before anything saves. */
+function finExtractIncome(text,fileName){
+  var clean=String(text||"").replace(/\u0000/g," ");
+  var lines=clean.split(/[\r\n]+/).map(function(l){return l.trim();}).filter(Boolean);
+  var rules=[
+    [/net pay|take[- ]home|net amount|amount paid/i,"Paycheck (take-home)","biweekly"],
+    [/gross pay|gross earnings|total earnings/i,"Paycheck (gross)","biweekly"],
+    [/total income|adjusted gross income|\bagi\b/i,"Income (tax return)","yearly"],
+    [/wages|salary|compensation/i,"Wages / salary","yearly"],
+    [/direct deposit|payroll|paycheck|deposit/i,"Deposit","monthly"],
+    [/social security|pension|retirement income|annuity/i,"Retirement income","monthly"]];
+  var out=[],seen={};
+  lines.forEach(function(line){
+    for(var i=0;i<rules.length;i++){
+      if(!rules[i][0].test(line)) continue;
+      var m=line.match(/\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+\.\d{2}|\d{3,})/g);
+      if(!m) continue;
+      var nums=m.map(function(x){return Number(x.replace(/[$,]/g,""));})
+        .filter(function(n){return n>=50&&n<=2000000;});
+      if(!nums.length) continue;
+      var amt=Math.max.apply(null,nums), key=rules[i][1]+":"+amt;
+      if(seen[key]) continue; seen[key]=1;
+      out.push({name:rules[i][1],amount:amt,frequency:rules[i][2],
+        note:"Found near: "+line.slice(0,90)});
+      break;
+    }
+  });
+  return out.slice(0,5);
+}
+function finHandleDoc(file){
+  var name=file.name, lower=name.toLowerCase();
+  function done(cands,msg){ ui.finDoc={fileName:name,candidates:cands,msg:msg}; render(true); }
+  if(/^image\//.test(file.type||"")||/\.(png|jpe?g|heic|webp)$/.test(lower)){
+    done([],"Aura can't read photos yet in this pilot. Open "+name+", find the income number, and type it in the simple form — name, amount, how often.");
+    return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(){
+    var text=String(reader.result||"");
+    var cands=finExtractIncome(text,name);
+    if(cands.length) done(cands,"Aura found "+cands.length+" possible income number"+(cands.length===1?"":"s")+" in "+name+". Pick one to fill the form, check it, then save.");
+    else done([],"Aura couldn't find a clear income number in "+name+" — scanned or locked PDFs often hide the text. Type the number from the document into the simple form and you're done.");
+  };
+  reader.onerror=function(){ done([],"Aura couldn't read that file. Type the income number into the simple form instead."); };
+  reader.readAsText(file);
+}
+
 function householdHTML(){
   var q=state.search.trim().toLowerCase();
   var rows=state.household.filter(function(x){
@@ -3237,6 +3384,7 @@ function captureForms(){
   if(document.getElementById("provider-name")) ui.providerForm={name:val("provider-name"),kind:val("provider-kind")||"utility"};
   if(document.getElementById("auracall-topic")) ui.auraCallForm={topic:val("auracall-topic"),details:val("auracall-details"),phone:val("auracall-phone"),when:val("auracall-when"),pickTime:val("auracall-pick"),name:val("auracall-name"),consent:document.getElementById("auracall-consent").checked};
   if(document.getElementById("legal-title")) ui.legalForm={person:val("legal-person"),type:val("legal-type"),title:val("legal-title"),date:val("legal-date"),time:val("legal-time"),location:val("legal-location"),caseLabel:val("legal-case"),reminder:val("legal-reminder"),notes:val("legal-notes")};
+  if(document.getElementById("fin-name")) ui.financeForm={kind:val("fin-kind"),name:val("fin-name"),amount:val("fin-amount"),frequency:val("fin-frequency")};
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
 function captureDraft(){
@@ -3278,7 +3426,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];state.legalItems=[];ui.legalEditing=null;ui.legalMsg="";ui.legalShieldOpen=false;ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];state.legalItems=[];state.financeItems=[];ui.financeEditing=null;ui.financeMsg="";ui.finDoc=null;ui.legalEditing=null;ui.legalMsg="";ui.legalShieldOpen=false;ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -3315,6 +3463,10 @@ function executeDelete(c){
     state.dates=state.dates.filter(function(d){return d.legalItemId!==id;});
     if(ui.legalEditing&&ui.legalEditing.id===id){ ui.legalEditing=null; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""}; }
     logAudit("Legal item #"+id+" removed."); ui.legalMsg="Legal item removed.";
+  } else if(c.kind==="finance"){
+    state.financeItems=state.financeItems.filter(function(x){return x.id!==id;});
+    if(ui.financeEditing&&ui.financeEditing.id===id){ ui.financeEditing=null; ui.financeForm={kind:"income",name:"",amount:"",frequency:"monthly"}; }
+    logAudit("Finance entry #"+id+" removed."); ui.financeMsg="Entry removed.";
   } else if(c.kind==="household"){
     state.household=state.household.filter(function(x){return x.id!==id;});
     if(ui.hhEditing&&ui.hhEditing.id===id){ ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""}; }
@@ -3501,7 +3653,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -3574,6 +3726,16 @@ document.addEventListener("click",function(e){
   else if(action==="legal-cancel"){ ui.legalEditing=null; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""}; render(true); }
   else if(action==="legal-remove"){ var lrm=state.legalItems.filter(function(x){return x.id===id;})[0];
     askDelete("legal",id,"Remove "+(lrm?lrm.title:"this legal item")+"?","This removes it from Legal tracking and Date Radar.","Remove item"); }
+  else if(action==="fin-edit"){ var fe=state.financeItems.filter(function(x){return x.id===id;})[0];
+    if(fe){ ui.financeEditing=fe; ui.financeForm={kind:fe.kind,name:fe.name,amount:String(fe.amount),frequency:fe.frequency};
+      state.view="dashboard"; state.tab="finance"; render(true); focusForm("fin-name"); } }
+  else if(action==="fin-cancel"){ ui.financeEditing=null; ui.financeForm={kind:"income",name:"",amount:"",frequency:"monthly"}; render(true); }
+  else if(action==="fin-remove"){ var frm=state.financeItems.filter(function(x){return x.id===id;})[0];
+    askDelete("finance",id,"Remove "+(frm?frm.name:"this entry")+"?","This removes it from Finance. Your monthly totals update right away.","Remove entry"); }
+  else if(action==="fin-use-candidate"){ var ci=Number(el.getAttribute("data-i")); var cand=ui.finDoc&&ui.finDoc.candidates[ci];
+    if(cand){ ui.financeEditing=null; ui.financeForm={kind:"income",name:cand.name,amount:String(cand.amount),frequency:cand.frequency};
+      ui.financeMsg="Loaded from your document — check the number, then tap Add income to save it. Nothing is saved until you do."; render(true); focusForm("fin-amount"); } }
+  else if(action==="fin-doc-clear"){ ui.finDoc=null; render(true); }
   else if(action==="hh-filter"){ ui.hhFilter=el.getAttribute("data-v"); render(true); }
   else if(action==="hh-area-card"){
     var area=el.getAttribute("data-v");
@@ -3868,6 +4030,17 @@ document.addEventListener("submit",function(e){
     else { var newLegal=Object.assign({id:nid(),status:"open"},lp); state.legalItems.push(newLegal); syncLegalToRadar(newLegal);
       logAudit("Legal: "+lp.title+" tracked."); ui.legalMsg="On the Legal tab and Date Radar. Aura is watching it — tracking only, no legal advice."; }
     ui.legalEditing=null; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""};
+    render(true);
+  }
+  else if(kind==="finance"){
+    var ff=ui.financeForm, famt=Number(String(ff.amount).replace(/[$,]/g,""));
+    if(!ff.name.trim()){ ui.financeMsg="Give it a name first — Paycheck, Rent, Groceries."; render(true); return; }
+    if(!famt||famt<=0){ ui.financeMsg="Put the amount in — just the number, like 2400."; render(true); return; }
+    var fp={kind:ff.kind==="expense"?"expense":"income",name:ff.name.trim(),amount:Math.round(famt*100)/100,frequency:ff.frequency||"monthly"};
+    if(ui.financeEditing){ Object.assign(ui.financeEditing,fp); logAudit("Finance updated: "+fp.name); ui.financeMsg="Updated. Totals refreshed."; }
+    else { state.financeItems.push(Object.assign({id:nid()},fp)); logAudit("Finance: "+fp.name+" added ("+fp.kind+").");
+      ui.financeMsg=fp.name+" added. Aura refreshed your monthly picture."; }
+    ui.financeEditing=null; ui.financeForm={kind:fp.kind,name:"",amount:"",frequency:"monthly"};
     render(true);
   }
   else if(kind==="household"){
@@ -4198,7 +4371,7 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
       if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
@@ -4230,6 +4403,11 @@ document.addEventListener("change",function(e){
     reader.readAsText(file);
   }
 });
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="fin-doc-file"&&e.target.files&&e.target.files[0]){
+    var ffile=e.target.files[0]; e.target.value=""; captureForms(); finHandleDoc(ffile);
+  }
+});
 /* Deep link: ?view=dashboard or #dashboard opens straight into the dashboard
    (Command Center embeds dashboard-first). Overview stays the public default.
    Optional tab: ?view=dashboard&tab=receipts or #dashboard/receipts. */
@@ -4241,7 +4419,7 @@ function applyDeepLink(){
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
       state.view="dashboard";
       var tab=params.get("tab")||hashParts[1];
-      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor","legal"].indexOf(tab)>-1)
+      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor","finance","legal"].indexOf(tab)>-1)
         state.tab=tab;
       return true;
     }
@@ -4406,6 +4584,14 @@ function seedDemo(){
     {id:nid(),title:"Invoice #1040 — paid and filed",kind:"invoice",dueDate:addDays(t,-6),amount:975,details:"Example — paid, receipt in the vault.",status:"done"}
   ]};
   state.auraCallRequests=[{id:nid(),topic:"calendar",details:"Example — Mom\u2019s Gmail calendar will not connect",phone:"555-010-2438",when:"today",pickTime:"",name:"Alex Rivera",status:"requested",example:true,createdAt:new Date().toISOString(),consent:{call:true,recordedAt:new Date().toISOString()},brief:"Stuck on Calendar connections — Example"}];
+  state.financeItems=[
+    {id:nid(),kind:"income",name:"Example — Paycheck (take-home)",amount:2400,frequency:"biweekly"},
+    {id:nid(),kind:"income",name:"Example — Side work",amount:400,frequency:"monthly"},
+    {id:nid(),kind:"expense",name:"Example — Rent / mortgage",amount:1850,frequency:"monthly"},
+    {id:nid(),kind:"expense",name:"Example — Groceries",amount:220,frequency:"weekly"},
+    {id:nid(),kind:"expense",name:"Example — Utilities & phones",amount:340,frequency:"monthly"},
+    {id:nid(),kind:"expense",name:"Example — Car insurance",amount:720,frequency:"quarterly"}
+  ];
   state.legalItems=[
     {id:nid(),person:"Alex Rivera",type:"court",title:"Example — family court date",date:addDays(t,18),time:"09:00",location:"Example County Courthouse",caseLabel:"Example case label",reminder:"7",notes:"Example — bring ID and court papers, arrive early.",status:"open"},
     {id:nid(),person:"Jordan Rivera",type:"filing",title:"Example — document filing deadline",date:addDays(t,9),time:"",location:"",caseLabel:"Example filing",reminder:"3",notes:"Example — signed copy to the Vault before filing.",status:"open"}
