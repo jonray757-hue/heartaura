@@ -184,6 +184,8 @@ h2.sec{font-size:1.875rem;margin:0;line-height:1.2}
 .waitform input{width:100%;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);padding:.625rem 1rem;color:#fff}
 .waitform input::placeholder{color:rgba(255,255,255,.4)}
 .waitform button{flex-shrink:0}
+.waitembed{margin-top:2rem;max-width:36rem;background:#fff;border-radius:1rem;overflow:hidden}
+.waitembed iframe{display:block;width:100%;height:430px;border:0}
 .faq details{padding:1rem 0;border-top:1px solid var(--border)}
 .faq details:first-of-type{margin-top:1.5rem}
 .faq summary{cursor:pointer;font-weight:600}
@@ -930,9 +932,14 @@ function landingHTML(){
         +'<h3 class="serif">'+esc(p.name)+'</h3><div class="price">'+(p.regular?'<s style="opacity:.65;margin-right:.4rem">$'+p.regular+'</s>':'')+'<b class="serif">$'+p.price+'</b><span> / month'+(p.regular?' founding':'')+'</span></div>'
         +'<p>'+esc(p.blurb)+'</p><ul>'+p.features.map(function(f){return '<li>✓ '+esc(f)+'</li>';}).join("")+'</ul></button>';
     }).join("")
-    +'</div><form class="waitform" data-form="waitlist"><label class="sr-only" for="waitlist-email">Email for the founding cohort</label>'
-    +'<input id="waitlist-email" type="email" placeholder="you@example.com" autocomplete="email">'
-    +'<button type="submit" class="btn-gold">Claim '+esc(plan.name)+' founding place</button></form>'
+    +'</div>'
+    +(OWNER_MODE
+      ? '<form class="waitform" data-form="waitlist"><label class="sr-only" for="waitlist-email">Email for the founding cohort</label>'
+        +'<input id="waitlist-email" type="email" placeholder="you@example.com" autocomplete="email">'
+        +'<button type="submit" class="btn-gold">Claim '+esc(plan.name)+' founding place</button></form>'
+      : (function(){var lbl={household:"Household $9.99 founding",wealth:"Wealth $19.99 founding",advisor:"Advisor-VPFO $199"}[ui.plan]||ui.plan;
+          var q="heartaura_plan="+encodeURIComponent(lbl)+"&contact.heartaura_plan="+encodeURIComponent(lbl)+"&uE2jUBchYOStRQ7oh3zS="+encodeURIComponent(lbl)+"&utm_source="+encodeURIComponent("HeartAura demo");
+          return '<div class="waitembed"><iframe src="https://link.msgsndr.com/widget/form/OYgsx0NyVnUhDKVa6Rbe?'+q+'" id="inline-OYgsx0NyVnUhDKVa6Rbe" data-layout="{\'id\':\'INLINE\'}" data-trigger-type="alwaysShow" data-activation-type="alwaysActivated" data-deactivation-type="neverDeactivate" data-form-name="HeartAura Founding Waitlist" data-height="430" data-layout-iframe-id="inline-OYgsx0NyVnUhDKVa6Rbe" data-form-id="OYgsx0NyVnUhDKVa6Rbe" title="Claim '+esc(plan.name)+' founding place"></iframe></div>';})())
     +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
     +'</div></section>';
 
@@ -3129,29 +3136,10 @@ document.addEventListener("submit",function(e){
     render(true);
   }
   else if(kind==="waitlist"){
-    var email=val("waitlist-email").trim();
-    if(!email){ ui.waitMsg="Add your email to claim a founding place."; render(true); return; }
-    if(OWNER_MODE){ ui.waitMsg="Owner/client mode — founding waitlist capture runs on the public demo, so nothing was submitted here."; render(true); return; }
-    if(ui.waitSending) return;
-    ui.waitSending=true; ui.waitMsg="Claiming your founding place…"; render(true);
-    var planLabel={household:"Household $9.99 founding",wealth:"Wealth $19.99 founding",advisor:"Advisor-VPFO $199"}[ui.plan]||ui.plan;
-    var payload={formId:"OYgsx0NyVnUhDKVa6Rbe",locationId:"24UgqDfh5TcJs5IPnA25",email:email,
-      "uE2jUBchYOStRQ7oh3zS":planLabel,source:"HeartAura demo"};
-    var body=new FormData(); body.set("formData",JSON.stringify(payload));
-    fetch("https://backend.leadconnectorhq.com/forms/submit",{method:"POST",body:body})
-      .then(function(r){ if(!r.ok) throw new Error("submit "+r.status); return r.json().catch(function(){return {};}); })
-      .then(function(){
-        ui.waitSending=false;
-        if(!state.waitlist.some(function(w){return w.email.toLowerCase()===email.toLowerCase();}))
-          state.waitlist.push({email:email,plan:ui.plan});
-        ui.waitMsg="You are in the founding cohort queue. Aura will write when your household opens.";
-        render(true);
-      })
-      .catch(function(){
-        ui.waitSending=false;
-        ui.waitMsg="That did not go through — please try again, or reply/message Johnny and he will add you himself.";
-        render(true);
-      });
+    /* Demo capture is the official HighLevel widget iframe (custom POST is Cloudflare-blocked).
+       This form only renders in owner/client mode, where nothing is submitted. */
+    ui.waitMsg="Owner/client mode \u2014 founding waitlist capture runs on the public demo, so nothing was submitted here.";
+    render(true);
   }
   else if(kind==="date"){
     var f=ui.dateForm;
@@ -3719,8 +3707,19 @@ function seedDemo(){
 }
 if(DEMO_MODE) seedDemo(); else loadClient();
 
+window.addEventListener("message",function(e){
+  try{
+    if(!/(msgsndr\.com|leadconnectorhq\.com)$/.test(new URL(e.origin).hostname)) return;
+    var d=typeof e.data==="string"?e.data:JSON.stringify(e.data||{});
+    if(/form.?submit|submitted|success/i.test(d) && DEMO_MODE){
+      ui.waitMsg="You are in the founding cohort queue. Aura will write when your household opens.";
+      render(true);
+    }
+  }catch(_){}
+});
 applyDeepLink();
 render();
 </script>
+<script src="https://link.msgsndr.com/js/form_embed.js"></script>
 </body>
 </html>
