@@ -424,6 +424,24 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .cal-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.25rem;vertical-align:middle}
 .cal-mini-title{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.cal-mini-title{display:none}.cal-cell{min-height:2.2rem}}
+/* Family Calendar compact people rows */
+.cal-people{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
+.cal-person-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.35rem .5rem;border:1px solid var(--border);border-radius:.7rem;background:var(--surface)}
+.cal-person-row.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal-name-btn{display:inline-flex;align-items:center;gap:.35rem;border:0;background:transparent;padding:.25rem .4rem;border-radius:999px;font-weight:700;color:var(--text);cursor:pointer}
+.cal-name-btn .role{font-weight:500;font-size:.78rem;color:var(--dim)}
+.cal-conn-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--border);border-radius:999px;padding:.12rem .2rem .12rem .5rem;font-size:.78rem;font-weight:600;color:var(--text);background:var(--surface)}
+.cal-conn-chip.off{opacity:.45}
+.cal-chip-btn{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border:0;border-radius:999px;background:transparent;color:var(--dim);cursor:pointer;padding:0;font-size:.85rem;line-height:1}
+.cal-chip-btn:hover{color:var(--text)}
+.cal-conn-dot{width:.6rem;height:.6rem;border-radius:50%;border:2px solid;display:inline-block}
+.cal-connect-btn{border:1px dashed var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:.2rem .6rem;font-size:.8rem;font-weight:700;cursor:pointer}
+.cal-connect-inline{flex-basis:100%;border-top:1px solid var(--border);padding-top:.6rem;margin-top:.15rem}
+.cal-connect-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem}
+.cal-connect-inline .lab{font-size:.78rem}
+.cal-connect-inline .inp{padding:.4rem .6rem;font-size:.9rem}
+.cal-hint{font-size:.82rem;color:var(--dim)}
+
 </style>
 </head>
 <body>
@@ -1751,7 +1769,7 @@ function calMonthMini(){
   var now=new Date(), y=now.getFullYear(), m=now.getMonth();
   var first=new Date(y,m,1), startDow=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
   var byDay={};
-  (state.calendarEvents||[]).filter(function(ev){return calEventVisible(ev)&&(ui.calSourceFilter==="all"||String(ev.sourceId||"")===String(ui.calSourceFilter));}).forEach(function(ev){
+  (state.calendarEvents||[]).filter(function(ev){return calEventVisible(ev)&&(ui.calFilter==="all"||String(ev.personId)===String(ui.calFilter));}).forEach(function(ev){
     var next=calNextDate(ev);
     if(Number(next.slice(0,4))===y&&Number(next.slice(5,7))===m+1){
       var day=Number(next.slice(8,10)); (byDay[day]=byDay[day]||[]).push(ev);
@@ -1802,86 +1820,74 @@ function calEventVisible(ev){
   var c=calConnById(ev.sourceId);
   return !c||c.visible!==false;
 }
-function calConnCard(c){
+var CAL_PROVIDER_SHORT={google:"Gmail",outlook:"Outlook",apple:"iCloud",calendly:"Calendly"};
+function calConnChip(c){
   var member=calMember(c.personId);
   var status=c.status==="example"?"Example · synced":(c.status==="connected"?"Connected":"Saved · live sync opens with accounts");
-  var last=c.lastSync?("last synced "+new Date(c.lastSync).toLocaleString()):"not synced yet";
-  return '<article class="conn-card" style="border-left:6px solid '+esc(c.color||"#c9a227")+'">'
-   +'<span class="conn-status'+(c.status==="example"||c.status==="connected"?" on":" ready")+'">'+esc(status)+' · '+esc(last)+'</span>'
-   +'<h3>'+esc(c.calendarName)+'</h3>'
-   +'<p>'+esc(member?member.name:"Household")+' · '+esc(calProviderLabel(c.provider))+(c.label?' · '+esc(c.label):'')
-   +' · '+(c.permission==="view-add"?"view + add events":"view only")+(c.visible===false?' · hidden':' · showing')+'</p>'
-   +(c.provider==="calendly"?'<p>Bookings land here as events once Calendly connects to the household calendar or the HeartAura backend webhook.</p>':'')
-   +'<div class="conn-actions"><button type="button" class="btn-ghost" data-action="calconn-toggle" data-id="'+c.id+'">'+(c.visible===false?"Show events":"Hide events")+'</button>'
-   +'<button type="button" class="btn-ghost" data-action="calconn-remove" data-id="'+c.id+'">Disconnect</button></div></article>';
+  var disp=c.calendarName||"";
+  if(member){ var pre=member.name.replace(/ \((Dad|Mom)\)/,"")+" — "; if(disp.indexOf(pre)===0) disp=disp.slice(pre.length); }
+  var title=c.calendarName+" · "+calProviderLabel(c.provider)+(c.label?" · "+c.label:"")
+    +" · "+(c.permission==="view-add"?"view + add events":"view only")+" · "+status+(c.visible===false?" · hidden":" · showing");
+  return '<span class="cal-conn-chip'+(c.visible===false?" off":"")+'" title="'+esc(title)+'">'
+   +'<button type="button" class="cal-chip-btn" data-action="calconn-toggle" data-id="'+c.id+'" aria-pressed="'+(c.visible===false?"false":"true")+'" aria-label="'+(c.visible===false?"Show":"Hide")+' '+esc(c.calendarName)+' events" title="'+(c.visible===false?"Show events":"Hide events")+'">'
+   +'<span class="cal-conn-dot" style="border-color:'+esc(c.color||"#c9a227")+';background:'+(c.visible===false?"transparent":esc(c.color||"#c9a227"))+'"></span></button>'
+   +esc(CAL_PROVIDER_SHORT[c.provider]||c.provider)+(disp&&disp.toLowerCase()!==(CAL_PROVIDER_SHORT[c.provider]||"").toLowerCase()?' · '+esc(disp):'')
+   +'<button type="button" class="cal-chip-btn" data-action="calconn-remove" data-id="'+c.id+'" aria-label="Disconnect '+esc(c.calendarName)+'" title="Disconnect">×</button></span>';
 }
-function calConnectPanelHTML(members){
-  if(!ui.calConnOpen) return "";
+function calConnectPanelHTML(member){
+  if(!ui.calConnOpen||String(ui.calConnForm.personId)!==String(member.id)) return "";
   var f=ui.calConnForm;
-  return '<section class="panel" aria-label="Connect a calendar" id="cal-connect-panel"><h2 class="serif" style="margin-top:0">Connect a calendar</h2>'
-   +'<p class="muted">Dad and Mom each connect their own Gmail, the kids connect theirs, and either parent can add Calendly or a work calendar — right here in the Family Calendar. One person can connect several calendars. You sign in at the provider when live sync opens; Aura never asks for a password.</p>'
-   +'<form class="f" data-form="calendar-connect">'
-   +'<div class="f2"><div><label class="lab" for="calconn-person">Whose calendar?</label><select id="calconn-person" class="inp">'
-   +members.map(function(m){return '<option value="'+m.id+'"'+(String(f.personId)===String(m.id)?" selected":"")+'>'+esc(m.name)+' ('+esc(calRoleLabel(m.role))+')</option>';}).join("")
-   +'</select></div><div><label class="lab" for="calconn-provider">Provider</label><select id="calconn-provider" class="inp">'
+  return '<div class="cal-connect-inline" id="cal-connect-panel"><form class="f" data-form="calendar-connect">'
+   +'<input type="hidden" id="calconn-person" value="'+member.id+'">'
+   +'<div class="cal-connect-grid">'
+   +'<div><label class="lab" for="calconn-provider">Provider</label><select id="calconn-provider" class="inp">'
    +CAL_PROVIDERS.map(function(x){return '<option value="'+x[0]+'"'+(f.provider===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")
-   +'</select></div></div>'
-   +'<div class="f2"><div><label class="lab" for="calconn-label">Account label / email</label><input id="calconn-label" class="inp" value="'+esc(f.label)+'" placeholder="dad@gmail.com, mom@work.com, calendly.com/mom…"></div>'
-   +'<div><label class="lab" for="calconn-name">Calendar name</label><input id="calconn-name" class="inp" value="'+esc(f.calendarName)+'" placeholder="Dad — Gmail, Mom — Work, Mia — School"></div></div>'
-   +'<div class="f2"><div><label class="lab" for="calconn-color">Lane color</label><input id="calconn-color" type="color" class="inp" value="'+esc(f.color||"#c9a227")+'" style="height:2.75rem;padding:.25rem"></div>'
+   +'</select></div>'
+   +'<div><label class="lab" for="calconn-label">Account label / email</label><input id="calconn-label" class="inp" value="'+esc(f.label)+'" placeholder="dad@gmail.com, mom@work.com…"></div>'
+   +'<div><label class="lab" for="calconn-name">Calendar name</label><input id="calconn-name" class="inp" value="'+esc(f.calendarName)+'" placeholder="'+esc(member.name)+' — Gmail"></div>'
    +'<div><label class="lab" for="calconn-permission">Aura may</label><select id="calconn-permission" class="inp">'
-   +'<option value="view"'+(f.permission==="view"?" selected":"")+'>View events (countdowns & checklists)</option>'
-   +'<option value="view-add"'+(f.permission==="view-add"?" selected":"")+'>View + add events for me</option></select></div></div>'
-   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">Connect calendar</button>'
-   +'<button type="button" class="btn-ghost" data-action="calconn-close">Cancel</button></div>'
-   +'<p class="muted">Honest pilot note: this saves the connection on this device today. Live OAuth sync (Google / Microsoft / Apple / Calendly webhook) opens with HeartAura accounts and the backend. Until then, an .ics import in Connections puts real events on this calendar right away — assign it to the same person.</p>'
-   +'</form></section>';
+   +'<option value="view"'+(f.permission==="view"?" selected":"")+'>View events</option>'
+   +'<option value="view-add"'+(f.permission==="view-add"?" selected":"")+'>View + add events</option></select></div>'
+   +'<div><label class="lab" for="calconn-color">Color</label><input id="calconn-color" type="color" class="inp" value="'+esc(f.color||member.color)+'" style="height:2.4rem;padding:.2rem"></div>'
+   +'</div>'
+   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.55rem;align-items:center"><button type="submit" class="btn-navy">Connect calendar</button>'
+   +'<button type="button" class="btn-ghost" data-action="calconn-close">Cancel</button>'
+   +'<span class="cal-hint">No password — you sign in at the provider when live sync opens. Saved on this device today; .ics import works now.</span></div>'
+   +'</form></div>';
 }
-function calLanesHTML(members){
+function calPeopleHTML(members){
   if(!members.length) return "";
-  return '<section aria-label="Connected calendars by person"><div class="sec-head"><h2 class="serif dsec">Connected calendars</h2>'
-   +'<button type="button" class="btn-navy" data-action="calconn-open">+ Connect a calendar</button></div>'
-   +'<p class="muted" style="margin-top:.25rem">Each lane is one person. Dad: Gmail + Calendly. Mom: Gmail + work. Kids: their own Gmail or school calendar. Add as many as each person uses.</p>'
-   +members.map(function(m){
-      var conns=calConnsFor(m.id);
-      return '<div style="margin-top:1rem"><div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">'
-       +'<span class="cal-dot" style="background:'+esc(m.color)+'"></span><b>'+esc(m.name)+'</b>'
-       +'<span class="muted">'+esc(calRoleLabel(m.role))+' · '+conns.length+' calendar'+(conns.length===1?"":"s")+' connected</span>'
-       +'<button type="button" class="btn-ghost" data-action="calconn-open" data-id="'+m.id+'">Connect '+esc(m.name)+'’s calendar</button></div>'
-       +(conns.length?'<div class="conn-grid" style="margin-top:.5rem">'+conns.map(calConnCard).join("")+'</div>'
-                     :'<p class="muted" style="margin-top:.35rem">No calendar connected yet for '+esc(m.name)+'.</p>')
-       +'</div>';}).join("")
-   +'</section>';
+  var h='<div class="cal-people" aria-label="Family members and connected calendars">'
+   +'<div class="cal-person-row'+(ui.calFilter==="all"?" on":"")+'">'
+   +'<button type="button" class="cal-name-btn" data-action="cal-filter" data-v="all" aria-pressed="'+(ui.calFilter==="all")+'">All family</button>'
+   +'<span class="cal-hint">Tap a name to see only their dots and cards. Tap again for everyone.</span></div>';
+  h+=members.map(function(m){
+    var conns=calConnsFor(m.id), on=String(ui.calFilter)===String(m.id);
+    return '<div class="cal-person-row'+(on?" on":"")+'">'
+     +'<button type="button" class="cal-name-btn" data-action="cal-filter" data-v="'+m.id+'" aria-pressed="'+on+'" title="Show only '+esc(m.name)+'">'
+     +'<span class="cal-dot" style="background:'+esc(m.color)+'"></span>'+esc(m.name)
+     +' <span class="role">'+esc(calRoleLabel(m.role))+'</span></button>'
+     +conns.map(calConnChip).join("")
+     +'<button type="button" class="cal-connect-btn" data-action="calconn-open" data-id="'+m.id+'" aria-expanded="'+(ui.calConnOpen&&String(ui.calConnForm.personId)===String(m.id))+'">+ Connect</button>'
+     +calConnectPanelHTML(m)
+     +'</div>';}).join("");
+  return h+'</div>';
 }
 function calendarHTML(){
   var members=state.familyMembers||[];
   var f=ui.calForm, mf=ui.memberForm;
   var rows=(state.calendarEvents||[])
-    .filter(function(e){return (ui.calFilter==="all"||String(e.personId)===String(ui.calFilter))&&calEventVisible(e)&&(ui.calSourceFilter==="all"||String(e.sourceId||"")===String(ui.calSourceFilter));})
+    .filter(function(e){return (ui.calFilter==="all"||String(e.personId)===String(ui.calFilter))&&calEventVisible(e);})
     .map(function(e){return {ev:e,next:calNextDate(e)};})
     .sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0; if(da!==db) return da-db; return a.next.localeCompare(b.next); });
   var groups=[["This week",rows.filter(function(x){return daysUntil(x.next)<=7;})],
               ["This month",rows.filter(function(x){var d=daysUntil(x.next);return d>7&&d<=31;})],
               ["Later",rows.filter(function(x){return daysUntil(x.next)>31;})]];
-  var h='<div class="stack"><section aria-label="Family calendar"><div class="sec-head"><h2 class="serif dsec">Family Calendar</h2>'
-   +'<button type="button" class="btn-navy" data-action="calconn-open">+ Connect a calendar</button></div>'
-   +'<p class="muted" style="margin-top:.25rem">Birthdays with the age they are turning, anniversaries, doctor and dentist visits, school dates, work and travel — each family member gets a color lane, and Aura counts every date down with a checklist. Connect each person’s calendars right here — Dad’s Gmail and Calendly, Mom’s Gmail and work calendar, each kid’s own.</p>'
+  var h='<div class="stack"><section aria-label="Family calendar"><div class="sec-head"><h2 class="serif dsec">Family Calendar</h2></div>'
+   +'<p class="muted" style="margin-top:.25rem">Each person, their color, their calendars — Dad’s Gmail and Calendly, Mom’s Gmail and work, each kid’s own. Aura counts every date down with a checklist.</p>'
    +(ui.calMsg?'<p role="status" class="msg">'+esc(ui.calMsg)+'</p>':'')
-   +'<div class="chips" style="margin-top:.75rem">'
-   +'<button type="button" class="chip sm'+(ui.calFilter==="all"?" on":"")+'" data-action="cal-filter" data-v="all">All family</button>'
-   +members.map(function(m){
-      return '<button type="button" class="chip sm'+(String(ui.calFilter)===String(m.id)?" on":"")+'" data-action="cal-filter" data-v="'+m.id+'">'
-       +'<span class="cal-dot" style="background:'+esc(m.color)+'"></span> '+esc(m.name)+'</button>';}).join("")
-   +'</div>'
-   +((state.calendarConnections||[]).length?'<div class="chips" style="margin-top:.5rem" aria-label="Filter by calendar source">'
-     +'<button type="button" class="chip sm'+(ui.calSourceFilter==="all"?" on":"")+'" data-action="cal-source-filter" data-v="all">All sources</button>'
-     +(state.calendarConnections||[]).map(function(c){var m=calMember(c.personId);
-        return '<button type="button" class="chip sm'+(String(ui.calSourceFilter)===String(c.id)?" on":"")+'" data-action="cal-source-filter" data-v="'+c.id+'">'
-         +'<span class="cal-dot" style="background:'+esc(c.color||"#c9a227")+'"></span> '+esc((m?m.name+" · ":"")+c.calendarName)+'</button>';}).join("")
-     +'</div>':'')
+   +calPeopleHTML(members)
    +'</section>';
-  h+=calConnectPanelHTML(members);
-  h+=calLanesHTML(members);
   if(!members.length){
     h+='<section class="brief" aria-label="Add your family"><h2 class="serif">Add your family</h2>'
      +'<p>Start with the people Aura should watch dates for — Dad, Mom, each kid by name, grandparents. Each person gets their own color and calendar lane, and then connect their Gmail, work, or Calendly calendar right here.</p></section>';
@@ -1900,7 +1906,6 @@ function calendarHTML(){
     var conn=calConnsFor(m.id).map(function(c){return c.calendarName;});
     return '<li><span class="cal-dot" style="background:'+esc(m.color)+'"></span> <b>'+esc(m.name)+'</b> — '+esc(calRoleLabel(m.role))
      +' · '+count+' dates'+(conn.length?' · calendar: '+esc(conn.join(", ")):'')
-     +' <button type="button" class="btn-ghost" data-action="calconn-open" data-id="'+m.id+'">Connect calendar</button>'
      +' <button type="button" class="btn-ghost" data-action="member-edit" data-id="'+m.id+'">Edit</button>'
      +' <button type="button" class="btn-ghost" data-action="member-remove" data-id="'+m.id+'">Remove</button></li>';}).join("")+'</ul>';
   h+='<form class="f" data-form="member"><div class="f2"><div><label class="lab" for="member-name">Name</label>'
@@ -3132,7 +3137,7 @@ document.addEventListener("click",function(e){
   else if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
   else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
-  else if(action==="cal-filter"){ ui.calFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="cal-filter"){ var cfv=el.getAttribute("data-v"); ui.calFilter=(cfv!=="all"&&String(ui.calFilter)===String(cfv))?"all":cfv; ui.calSourceFilter="all"; render(true); }
   else if(action==="cal-toggle"){ ui.openCal=ui.openCal===id?null:id; render(true); }
   else if(action==="cal-edit"){ var cev=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
     if(cev){ ui.calEditing=cev; ui.calForm={title:cev.title,personId:cev.personId||"",kind:cev.kind,date:cev.date,recurrence:cev.recurrence,birthYear:cev.birthYear||"",notes:cev.notes||""};
@@ -3153,12 +3158,13 @@ document.addEventListener("click",function(e){
   else if(action==="member-remove"){ var mrm=(state.familyMembers||[]).filter(function(x){return x.id===id;})[0];
     askDelete("member",id,"Remove "+(mrm?mrm.name:"this family member")+"?","Their calendar lane and family dates are removed from Calendar and Date Radar.","Remove member"); }
   else if(action==="cal-source-filter"){ ui.calSourceFilter=el.getAttribute("data-v"); render(true); }
-  else if(action==="calconn-open"){ ui.calConnOpen=true;
-    var cpid=el.getAttribute("data-id"); var cmem=cpid?calMember(Number(cpid)):null;
-    if(cmem){ ui.calConnForm.personId=String(cmem.id); ui.calConnForm.color=cmem.color;
-      if(!ui.calConnForm.calendarName) ui.calConnForm.calendarName=cmem.name.replace(/ \((Dad|Mom)\)/,"")+" — "; }
-    else if(!ui.calConnForm.personId&&(state.familyMembers||[]).length) ui.calConnForm.personId=String(state.familyMembers[0].id);
-    state.view="dashboard"; state.tab="calendar"; render(true); focusForm("calconn-label"); }
+  else if(action==="calconn-open"){ var cpid=el.getAttribute("data-id"); var cmem=cpid?calMember(Number(cpid)):null;
+    if(ui.calConnOpen&&cmem&&String(ui.calConnForm.personId)===String(cmem.id)){ ui.calConnOpen=false; render(true); }
+    else { ui.calConnOpen=true;
+      if(cmem){ ui.calConnForm={personId:String(cmem.id),provider:ui.calConnForm.provider||"google",label:"",calendarName:cmem.name.replace(/ \((Dad|Mom)\)/,"")+" — ",color:cmem.color,permission:"view"};
+        ui.calFilter=String(cmem.id); }
+      else if(!ui.calConnForm.personId&&(state.familyMembers||[]).length) ui.calConnForm.personId=String(state.familyMembers[0].id);
+      state.view="dashboard"; state.tab="calendar"; render(true); focusForm("calconn-label"); } }
   else if(action==="calconn-close"){ ui.calConnOpen=false; render(true); }
   else if(action==="calconn-toggle"){ var cct=calConnById(id);
     if(cct){ cct.visible=cct.visible===false?true:false; ui.calMsg=cct.calendarName+(cct.visible?" events showing.":" events hidden."); render(true); } }
@@ -3724,7 +3730,7 @@ document.addEventListener("submit",function(e){
       status:DEMO_MODE?"example":"saved",lastSync:DEMO_MODE?new Date().toISOString():null,createdAt:new Date().toISOString()});
     logAudit("Calendar connected for "+ccm.name+": "+ccName+" ("+calProviderLabel(ccf.provider)+").");
     ui.calMsg=ccName+" connected for "+ccm.name+". "+(DEMO_MODE?"Example sync shown in the demo.":"Live sync opens with HeartAura accounts — import an .ics anytime to put real events on the calendar today.");
-    ui.calConnOpen=false;
+    ui.calConnOpen=false; ui.calFilter=String(ccm.id);
     ui.calConnForm={personId:String(ccm.id),provider:"google",label:"",calendarName:"",color:ccm.color,permission:"view"};
     render(true);
   }
