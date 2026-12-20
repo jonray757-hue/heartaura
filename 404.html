@@ -480,7 +480,7 @@ var AUDIT_QS=[
  {q:"If you have investments or policies with end dates, do you know when each one unlocks, matures, or expires?",gap:"Timed money unwatched — surrender, maturity, and lockup dates"}];
 var PLANS=[
  {id:"household",name:"Household",price:"9.99",regular:20,blurb:"For everyday families: bills, shopping, holidays, school, home, dates, and paperwork — the whole household, run.",features:["Never Sit On Hold Again — Aura waits, you talk to the human","Date Radar + Paperwork Autopilot","Receipt scanning — prices tracked to the cent","Bills, shopping, holidays, home & family","Weekly Brief + trusted contact"]},
- {id:"wealth",name:"Wealth",price:"19.99",regular:49,blurb:"The premium layer inside Heartaura, for households with investments, policies, and timed money to watch.",features:["Everything in Household","Capital dates with value-at-stake alerts","Advisor, CPA & attorney coordination"]},
+ {id:"wealth",name:"Wealth",price:"19.99",regular:49,blurb:"The premium layer inside Heartaura, for households with investments, policies, and timed money to watch.",features:["Everything in Household","Capital dates with value-at-stake alerts","Advisor, CPA & attorney coordination","Includes the Business Suit for small business owners","Business Suit: invoices, receipts & vendor bills in one place","Business Suit: license, insurance, tax & renewal dates on Date Radar","Business Suit: payroll & quarterly tax reminders","Business Suit: Never Sit On Hold Again for vendor & carrier calls","Business Suit: paperwork vault for contracts & filings","Business Suit: Weekly Brief — home + business, one page"]},
  {id:"advisor",name:"Advisor",price:199,blurb:"For advisors who want every client family looked after between meetings.",features:["Client date radars under your brand","Paperwork queue per household","Deadline alerts before clients miss"]}];
 var TEMPLATE_PACKS=[
  {name:"Layoff / exit",blurb:"COBRA, severance, rollover clocks",items:[
@@ -573,7 +573,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[], connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[],
+  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -592,6 +592,7 @@ var ui = {
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
+  bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calEditing:null, calMsg:"", openCal:null, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
@@ -599,7 +600,7 @@ function logAudit(message){ state.audit.unshift({id:nid(),message:message,create
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents})); }catch(_){}
 }
@@ -608,6 +609,7 @@ function loadClient(){
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
     ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
+    if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
     if(d.client) state.client=Object.assign(state.client,d.client);
     if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
@@ -976,7 +978,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -1000,6 +1002,7 @@ function dashboardHTML(){
       if(t[0]==="hold"){var holdActive=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;}).length; if(holdActive) badge='<span class="badge">'+holdActive+' active</span>';}
       if(t[0]==="connections"){var connOn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&state.connections[k].status==="connected";}).length; if(connOn) badge='<span class="badge">'+connOn+' connected</span>';}
       if(t[0]==="calendar"){var calSoon=(state.calendarEvents||[]).filter(function(e){return e.status!=="done"&&daysUntil(calNextDate(e))<=7;}).length; if(calSoon) badge='<span class="badge">'+calSoon+' this week</span>';}
+      if(t[0]==="business"){var bizSoon=((state.business&&state.business.items)||[]).filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;}).length; if(bizSoon) badge='<span class="badge">'+bizSoon+' this week</span>';}
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
       return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
@@ -1009,6 +1012,7 @@ function dashboardHTML(){
   else if(state.tab==="dates") h+=datesHTML();
   else if(state.tab==="paperwork") h+=paperworkHTML();
   else if(state.tab==="household") h+=householdHTML();
+  else if(state.tab==="business") h+=businessHTML();
   else if(state.tab==="people") h+=peopleHTML();
   else if(state.tab==="vault") h+=vaultHTML();
   else if(state.tab==="aura") h+=auraChatHTML();
@@ -1068,6 +1072,8 @@ function overviewHTML(){
     else if(nhDue.length) lines.push('<strong>'+esc(nh.name)+'</strong> checklist: <strong>'+nhDue.length+'</strong> '+(nhDue.length===1?"task lands":"tasks land")+' this week — '+esc(nhDue.slice(0,3).map(function(t){return t.title;}).join(", ")) +'.');
     else if(nhOpen.length) lines.push('<strong>'+esc(nh.name)+'</strong> in '+nhDays+' days: '+(nhTasks.length-nhOpen.length)+' of '+nhTasks.length+' checklist tasks done, next due '+fmtDate(nhOpen.map(function(t){return t.dueDate;}).sort()[0]||nh.date)+'.');
     if(homeOpen.length) lines.push('Home &amp; family: <strong>'+homeOpen.length+'</strong> open — maintenance, cars, pets, school, medical: '+esc(homeOpen.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
+    var bizOpen=((state.business&&state.business.items)||[]).filter(function(x){return x.status==="open";});
+    if(bizOpen.length){var bizSoon2=bizOpen.filter(function(x){return x.dueDate&&daysUntil(x.dueDate)<=14;}); lines.push('<strong>Business Suit'+(state.business.name?' — '+esc(state.business.name):'')+':</strong> '+bizOpen.length+' open'+(bizSoon2.length?', '+bizSoon2.length+' due within 14 days: '+esc(bizSoon2.slice(0,3).map(function(x){return x.title;}).join(", ")):'')+'. Home + business, one brief.');}
     if(missingDocs.length) lines.push('<strong>'+missingDocs.length+'</strong> vault '+(missingDocs.length===1?"document needs":"documents need")+' attention: '+esc(missingDocs.slice(0,3).map(function(d){return d.title;}).join(", ")) +'.');
     if(dueSoon.length===0&&toApprove.length===0&&hhWeek.length===0) lines.push('All quiet. Nothing needs a decision this week — Aura keeps watching.');
     h+='<ul>'+lines.map(function(l){return '<li>• '+l+'</li>';}).join("")+'</ul>';
@@ -1079,6 +1085,7 @@ function overviewHTML(){
     +'<button type="button" class="btn-ghostw-sm" data-action="export">Export my data</button></div></section>';
 
   h+=holdOverviewCard();
+  h+=businessOverviewCard();
   h+=connectionsOverviewCard();
   h+='<section aria-label="Household execution summary"><div class="sec-head"><h2 class="serif dsec">The household, run</h2>'
     +'<button type="button" class="link-gold" data-action="tab" data-tab="household">Open the household board →</button></div><div class="areas">'
@@ -1833,6 +1840,68 @@ function paperworkHTML(){
     +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.paperEditing?"Save changes":"Add to inbox")+'</button>'
     +(ui.paperEditing?'<button type="button" class="btn-ghost" data-action="paper-cancel">Cancel edit</button>':'')+'</div>'
     +'</form></section></div>';
+  return h;
+}
+
+/* ---------------- Business Suit (Wealth tier) ---------------- */
+var BIZ_KINDS=[{id:"invoice",label:"Invoice due"},{id:"vendor",label:"Vendor bill"},{id:"date",label:"License / renewal / tax date"},{id:"payroll",label:"Payroll / quarterly tax"},{id:"paperwork",label:"Paperwork / contract / filing"},{id:"hold",label:"Hold-call queue"}];
+function bizKindLabel(k){ var f=BIZ_KINDS.filter(function(x){return x.id===k;})[0]; return f?f.label:k; }
+function bizSorted(){ return ((state.business&&state.business.items)||[]).slice().sort(function(a,b){
+  if(a.status!==b.status) return a.status==="open"?-1:1;
+  if(!a.dueDate&&!b.dueDate) return a.id-b.id;
+  if(!a.dueDate) return 1; if(!b.dueDate) return -1;
+  return a.dueDate.localeCompare(b.dueDate); }); }
+function businessOverviewCard(){
+  var items=(state.business&&state.business.items)||[];
+  var open=items.filter(function(x){return x.status==="open";});
+  var soon=open.filter(function(x){return x.dueDate&&daysUntil(x.dueDate)<=14;});
+  var inv=open.filter(function(x){return x.kind==="invoice";});
+  var invTotal=inv.reduce(function(s,x){return s+(x.amount||0);},0);
+  return '<section class="hold-card" aria-label="Business Suit"><p class="steps" style="color:var(--gold-bright)">Business Suit · Wealth tier</p>'
+   +'<h2 class="serif">The business has bills. The business has dates. Aura watches both.</h2>'
+   +'<p>Invoices, receipts, and vendor bills in one place. License, insurance, tax, and renewal dates on Date Radar. Payroll and quarterly tax reminders. Never Sit On Hold Again for vendor and carrier calls. Paperwork vault for contracts and filings — home + business in one Weekly Brief.</p>'
+   +(items.length
+     ? '<p><strong>'+esc(state.business.name||"Your business")+'</strong> · '+open.length+' open'+(soon.length?' · '+soon.length+' due within 14 days':'')+(inv.length?' · '+inv.length+' invoices due'+(invTotal?' ($'+invTotal.toLocaleString()+')':''):'')+'</p>'
+     : '<p>No business added yet. Add yours and Aura watches invoices, renewals, payroll, and paperwork beside the household.</p>')
+   +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="business">'+(items.length?"Open the Business Suit":"Add your business")+'</button></div></section>';
+}
+function businessHTML(){
+  var f=ui.bizForm, rows=bizSorted();
+  var open=rows.filter(function(x){return x.status==="open";});
+  var h='<div class="split"><section aria-label="Business Suit">'
+   +'<p class="steps" style="color:var(--gold-bright)">Business Suit · Included with Wealth</p>'
+   +'<h2 class="serif dsec">'+(state.business&&state.business.name?esc(state.business.name):"Your small business, watched")+'</h2>'
+   +'<p class="muted">Invoices due, vendor bills, license / insurance / tax / renewal dates soonest-first like Date Radar, payroll and quarterly tax reminders, paperwork for contracts and filings, and a hold-call queue Aura works for you. It all lands in the same Weekly Brief as the household.</p>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">Nothing here yet — this space is blank and ready. Name your business on the right, add your first invoice, renewal, or payroll date, and Aura takes the watch from there.</p>';
+  else h+='<ul class="listbox" style="margin-top:1rem">'+rows.map(function(x){
+    var days=x.dueDate?daysUntil(x.dueDate):null;
+    return '<li style="padding:.75rem 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem"><div style="min-width:0">'
+     +'<div style="font-weight:600;line-height:1.35" class="'+(x.status==="done"?"done-t":"")+'">'+esc(x.title)+'</div>'
+     +'<div class="muted">'+esc(bizKindLabel(x.kind))+(x.dueDate?' · '+fmtDate(x.dueDate):'')+(x.amount!=null?' · $'+Number(x.amount).toLocaleString():'')+'</div>'
+     +(x.details?'<div class="muted" style="margin-top:2px">'+esc(x.details)+'</div>':'')
+     +'</div>'
+     +(days!==null&&x.status==="open"?'<div style="flex-shrink:0;font-weight:700;color:'+urgencyColor(days)+'">'+countdownLabel(days)+'</div>':'')
+     +(x.status==="done"?'<div style="flex-shrink:0;font-weight:700;color:var(--sage)">Done</div>':'')
+     +'</div><div class="rowbtns" style="margin-top:.5rem;padding-bottom:0">'
+     +(x.status==="open"
+       ? '<button type="button" class="btn-navy" aria-label="Mark done '+esc(x.title)+'" data-action="biz-status" data-id="'+x.id+'" data-v="done">Mark done</button>'
+       : '<button type="button" class="btn-ghost" aria-label="Reopen '+esc(x.title)+'" data-action="biz-status" data-id="'+x.id+'" data-v="open">Reopen</button>')
+     +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(x.title)+'" data-action="biz-edit" data-id="'+x.id+'">Edit</button>'
+     +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(x.title)+'" data-action="biz-remove" data-id="'+x.id+'">Remove</button>'
+     +'</div></li>'; }).join("")+'</ul>';
+  if(ui.bizMsg) h+='<p role="status" class="msg">'+esc(ui.bizMsg)+'</p>';
+  h+='</section><section aria-label="Add to the Business Suit" class="panel"><h2 class="serif">'+(ui.bizEditing?"Edit business item":(rows.length?"Add to the Business Suit":"Add your business"))+'</h2>'
+   +'<form class="f" data-form="business">'
+   +'<div><label class="lab" for="biz-name">Business name</label><input id="biz-name" class="inp" value="'+esc(f.name||(state.business?state.business.name:""))+'" placeholder="Your business name"></div>'
+   +'<div><label class="lab" for="biz-title">What needs watching?</label><input id="biz-title" class="inp" value="'+esc(f.title)+'" placeholder="Invoice #1042 due · Business license renewal · Payroll"></div>'
+   +'<div class="f2"><div><label class="lab" for="biz-kind">Type</label><select id="biz-kind" class="inp">'
+   + BIZ_KINDS.map(function(k){return '<option value="'+k.id+'"'+(f.kind===k.id?" selected":"")+'>'+esc(k.label)+'</option>';}).join("")
+   +'</select></div><div><label class="lab" for="biz-due">Due date</label><input id="biz-due" type="date" class="inp" value="'+esc(f.dueDate)+'"></div></div>'
+   +'<div><label class="lab" for="biz-amount">Amount ($)</label><input id="biz-amount" type="number" step="0.01" min="0" class="inp" value="'+esc(f.amount)+'" placeholder="1250"></div>'
+   +'<div><label class="lab" for="biz-details">Details Aura should know</label><textarea id="biz-details" class="inp" rows="3" placeholder="Client or vendor, invoice number, renewal terms, who Aura should call…">'+esc(f.details)+'</textarea></div>'
+   +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.bizEditing?"Save changes":"Add to Business Suit")+'</button>'
+   +(ui.bizEditing?'<button type="button" class="btn-ghost" data-action="biz-cancel">Cancel edit</button>':'')+'</div>'
+   +'</form></section></div>';
   return h;
 }
 function householdHTML(){
@@ -2629,6 +2698,7 @@ function captureForms(){
   /* Keep in-progress form entries across re-renders. */
   if(document.getElementById("date-title")) ui.dateForm={title:val("date-title"),category:val("date-cat"),dueDate:val("date-due"),value:val("date-value"),owner:val("date-owner"),notes:val("date-notes")};
   if(document.getElementById("paper-title")) ui.paperForm={title:val("paper-title"),kind:val("paper-kind"),dueDate:val("paper-due"),amount:val("paper-amount"),details:val("paper-details")};
+  if(document.getElementById("biz-title")) ui.bizForm={name:val("biz-name"),title:val("biz-title"),kind:val("biz-kind"),dueDate:val("biz-due"),amount:val("biz-amount"),details:val("biz-details")};
   if(document.getElementById("hh-title")) ui.hhForm={title:val("hh-title"),area:val("hh-area"),kind:val("hh-kind"),dueDate:val("hh-due"),amount:val("hh-amount"),recurrence:val("hh-recurrence"),details:val("hh-details")};
   if(document.getElementById("holiday-notes")) ui.holidayNotes=val("holiday-notes");
   if(document.getElementById("pack-anchor")) ui.packAnchor=val("pack-anchor")||ui.packAnchor;
@@ -2683,7 +2753,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -2711,6 +2781,10 @@ function executeDelete(c){
     state.paperwork=state.paperwork.filter(function(x){return x.id!==id;});
     if(ui.paperEditing&&ui.paperEditing.id===id){ ui.paperEditing=null; ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""}; }
     logAudit("Paperwork item #"+id+" removed."); ui.paperMsg="Paperwork removed.";
+  } else if(c.kind==="business"){
+    state.business.items=state.business.items.filter(function(x){return x.id!==id;});
+    if(ui.bizEditing&&ui.bizEditing.id===id){ ui.bizEditing=null; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; }
+    logAudit("Business Suit item #"+id+" removed."); ui.bizMsg="Business item removed.";
   } else if(c.kind==="household"){
     state.household=state.household.filter(function(x){return x.id!==id;});
     if(ui.hhEditing&&ui.hhEditing.id===id){ ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""}; }
@@ -2919,6 +2993,14 @@ document.addEventListener("click",function(e){
     var pr=state.paperwork.filter(function(x){return x.id===id;})[0];
     askDelete("paper",id,'Remove "'+(pr?pr.title:"this paperwork")+'"?');
   }
+  else if(action==="biz-status"){ var bx=state.business.items.filter(function(x){return x.id===id;})[0];
+    if(bx){ bx.status=el.getAttribute("data-v"); logAudit("Business Suit: "+bx.title+" marked "+bx.status+"."); ui.bizMsg=bx.title+(bx.status==="done"?" marked done.":" reopened."); render(true); } }
+  else if(action==="biz-edit"){ var be=state.business.items.filter(function(x){return x.id===id;})[0];
+    if(be){ ui.bizEditing=be; ui.bizForm={name:state.business.name||"",title:be.title,kind:be.kind,dueDate:be.dueDate||"",amount:be.amount!=null?String(be.amount):"",details:be.details||""};
+      state.view="dashboard"; state.tab="business"; render(true); focusForm("biz-title"); } }
+  else if(action==="biz-cancel"){ ui.bizEditing=null; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; render(true); }
+  else if(action==="biz-remove"){ var brm=state.business.items.filter(function(x){return x.id===id;})[0];
+    askDelete("business",id,"Remove "+(brm?brm.title:"this business item")+"?","This removes it from the Business Suit.","Remove item"); }
   else if(action==="hh-filter"){ ui.hhFilter=el.getAttribute("data-v"); render(true); }
   else if(action==="hh-area-card"){
     var area=el.getAttribute("data-v");
@@ -3163,6 +3245,18 @@ document.addEventListener("submit",function(e){
       logAudit("Paperwork received: "+pp.title+" ("+pp.kind+")");
       ui.paperMsg="In the inbox. Aura will prepare it for your approval."; }
     ui.paperEditing=null; ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""};
+    render(true);
+  }
+  else if(kind==="business"){
+    var bf=ui.bizForm;
+    if(bf.name.trim()) state.business.name=bf.name.trim();
+    if(!bf.title.trim()){ ui.bizMsg=state.business.name?"Business named. Now add your first invoice, renewal, or payroll date.":"Name the item first — an invoice, a renewal, a payroll date."; render(true); return; }
+    var bp={title:bf.title.trim(),kind:bf.kind,dueDate:bf.dueDate||null,
+      amount:bf.amount?Math.round(Number(bf.amount)*100)/100:null,details:bf.details.trim()};
+    if(ui.bizEditing){ Object.assign(ui.bizEditing,bp); logAudit("Business Suit updated: "+bp.title); ui.bizMsg="Business item updated."; }
+    else { state.business.items.push(Object.assign({id:nid(),status:"open"},bp));
+      logAudit("Business Suit: "+bp.title+" added."); ui.bizMsg="On the Business Suit. Aura is watching it beside the household."; }
+    ui.bizEditing=null; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""};
     render(true);
   }
   else if(kind==="household"){
@@ -3634,6 +3728,19 @@ function seedDemo(){
     callbackPhone:"555-010-2438",window:"Weekday morning",maxHold:60,status:"on-hold",createdAt:new Date().toISOString(),
     consent:{call:true,transfer:true,identityByClient:true,recordedAt:new Date().toISOString()},
     timeline:[holdEvent("Example queued — Aura called SSA"),holdEvent("Example: menu navigated to Benefits"),holdEvent("Example: Aura on hold so Alex does not have to be"),holdEvent("Identity verification reserved for Alex after warm transfer")]}];
+  state.business={name:"Rivera Family Studio (example)",items:[
+    {id:nid(),title:"Invoice #1042 — Martinez remodel consult",kind:"invoice",dueDate:addDays(t,4),amount:2400,details:"Example — sent, Aura nudges before it ages.",status:"open"},
+    {id:nid(),title:"Invoice #1043 — Chen brand package",kind:"invoice",dueDate:addDays(t,11),amount:1850,details:"Example — deposit received, balance due.",status:"open"},
+    {id:nid(),title:"Vendor bill — design software seats",kind:"vendor",dueDate:addDays(t,7),amount:189,details:"Example — receipts filed, price watched.",status:"open"},
+    {id:nid(),title:"Vendor bill — studio rent",kind:"vendor",dueDate:addDays(t,13),amount:950,details:"Example — autopay on, cash-flow checked first.",status:"open"},
+    {id:nid(),title:"Business license renewal",kind:"date",dueDate:addDays(t,26),amount:125,details:"Example — renewal packet prepared for approval.",status:"open"},
+    {id:nid(),title:"Business insurance renewal review",kind:"date",dueDate:addDays(t,44),amount:1180,details:"Example — compare before it auto-renews.",status:"open"},
+    {id:nid(),title:"Payroll — two part-time helpers",kind:"payroll",dueDate:addDays(t,5),amount:1640,details:"Example — hours confirmed, Aura reminds before payday.",status:"open"},
+    {id:nid(),title:"Quarterly estimated taxes",kind:"payroll",dueDate:addDays(t,32),amount:2100,details:"Example — CPA copy ready in the vault.",status:"open"},
+    {id:nid(),title:"Client contract — signed copy to vault",kind:"paperwork",dueDate:addDays(t,9),amount:null,details:"Example — contracts and filings in the paperwork vault.",status:"open"},
+    {id:nid(),title:"Hold queue — carrier billing question",kind:"hold",dueDate:addDays(t,2),amount:null,details:"Example — Aura calls the carrier, waits on hold, warm-transfers the human.",status:"open"},
+    {id:nid(),title:"Invoice #1040 — paid and filed",kind:"invoice",dueDate:addDays(t,-6),amount:975,details:"Example — paid, receipt in the vault.",status:"done"}
+  ]};
   state.audit=[];
   /* Next holiday gets a real Aura checklist, partly done. */
   startHolidayChecklist(nextHoliday(),"hosting family");
@@ -3693,7 +3800,7 @@ function seedDemo(){
   ui.importPreview=null; ui.connModal=null; ui.connMsg="";
   logAudit("Demo household loaded — example bills, shopping, holidays, receipts, paperwork, dates, people, vault, and money leaks. Edit or remove anything; Reset demo restores it.");
   /* Clear any in-progress edits pointing at the previous demo copy. */
-  ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.personEditing=null;
+  ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.bizEditing=null; ui.bizMsg=""; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; ui.personEditing=null;
   ui.docEditing=null; ui.leakEditing=null; ui.htEditing=null; ui.customEditingKey=null;
   ui.receiptDrafts=[]; ui.preparingId=null;
   ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""};
