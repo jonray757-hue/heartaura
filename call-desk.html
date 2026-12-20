@@ -34,7 +34,7 @@ pre{white-space:pre-wrap;background:var(--navy);color:#eaf0ff;padding:14px;borde
 <div class="row"><div><label>Warm-transfer to Johnny when</label><select id="transfer"><option>Human asks / decision needed</option><option>Goal reached</option><option>Identity, payment or signature needed</option><option>Upset or confused</option><option>Never — summary only</option></select></div>
 <div><label>Call window</label><select id="window"><option>8am–8pm contact local</option><option>Weekday business hours</option><option>Johnny picks exact time</option></select></div></div>
 <div class="check"><input type="checkbox" id="approve"><label for="approve" style="margin:0">Johnny approval: I explicitly approve Aura calling this person for this reason. Only then may the <code>aura-general-yes</code> tag be applied in HighLevel.</label></div>
-<button class="btn gold" id="save">Save to Call Desk queue</button><button class="btn ghost" id="copy">Copy HighLevel payload</button>
+<button class="btn" id="warm">🔥 Warm up Muse</button><button class="btn gold" id="save">Save to Call Desk queue</button><button class="btn ghost" id="copy">Copy HighLevel payload</button>
 <p class="mut" id="msg"></p><p class="mut" id="ocrmsg"></p></section>
 <section class="card"><h2>3 · HighLevel payload (Muse feeds this in)</h2><pre id="payload">Fill who / phone / why / goal…</pre>
 <p class="mut">Flow: upsert contact by phone → direction-brief note + <code>aura_*</code> fields → tag <code>aura-general-yes</code> <strong>only if approval checked</strong> → Aura workflow (Draft until Johnny publishes) → status/summary back here. Calling hours 8am–8pm contact-local, once/day.</p></section>
@@ -76,5 +76,9 @@ $("save").onclick=function(){var b=brief();if(!b.who||!b.phone||!b.why||!b.goal)
 b.status=b.approved?"Approved — ready for HighLevel tag":"Draft — needs Johnny approval";b.created=new Date().toISOString();var j=jobs();j.unshift(b);setJobs(j);render();
 $("msg").textContent=b.approved?"Saved approved. Send Muse the payload / screenshot and Aura gets fed into HighLevel.":"Saved draft. No tag, no call until you approve."};
 $("copy").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($("payload").textContent);$("msg").textContent="Payload copied."};
+$("warm").onclick=function(){var b=brief();var txt="Aura Call Desk — warm-up. I am about to upload/paste a contact screenshot or text. Extract who/phone/email/company, confirm fields with me, build direction brief (why/goal/must-ask/transfer), create/update HighLevel contact + aura_* fields + note, tag aura-general-yes ONLY if I explicitly approve the call. Mode: "+b.mode+". Why: "+(b.why||"(coming)")+". Goal: "+(b.goal||"(coming)")+".";
+if(navigator.clipboard)navigator.clipboard.writeText(txt);
+$("msg").innerHTML='<span class="pill ok">Muse warmed up — ready</span> Paste that in chat, then upload screenshot/text here or in chat.';
+var j=jobs();j.unshift({who:"Warm-up",phone:"—",mode:b.mode,why:"Awaiting screenshot/text",status:"Ready — Muse warmed up",approved:false,created:new Date().toISOString()});setJobs(j);render();$("msg").innerHTML='<span class="pill ok">Muse warmed up — ready</span> Handoff copied. Upload screenshot/text next.'};
 render();
 </script></body></html>
