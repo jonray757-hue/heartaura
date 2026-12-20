@@ -394,6 +394,25 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .wizard label{display:block;margin:.7rem 0}.wizard input[type=text],.wizard input[type=date]{width:100%;margin-top:.3rem}
 .perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin:.8rem 0}
 .perm-grid label{border:1px solid var(--line,#334);border-radius:.7rem;padding:.7rem;margin:0}
+
+/* Connections + Import Center */
+.conn-grid{display:grid;gap:1rem;margin-top:1rem}
+@media(min-width:720px){.conn-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){.conn-grid{grid-template-columns:1fr 1fr 1fr}}
+.conn-card{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.45rem}
+.conn-card h3{margin:0;font-size:1.05rem}
+.conn-card p{margin:0;font-size:.875rem;color:var(--dim)}
+.conn-card .updates{color:var(--gold);font-weight:700;font-size:.8rem}
+.conn-status{align-self:flex-start;border-radius:999px;padding:.15rem .6rem;font-size:.75rem;font-weight:800;border:1px solid var(--border);color:var(--dim)}
+.conn-status.on{color:#0b1730;background:var(--gold);border-color:var(--gold)}
+.conn-status.ready{color:var(--gold);border-color:rgba(201,162,39,.6)}
+.conn-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.5rem}
+.conn-modal-box{max-width:34rem;width:100%;background:var(--surface);border:1px solid rgba(201,162,39,.55);border-radius:1.25rem;padding:1.5rem;max-height:90vh;overflow:auto}
+.conn-modal-box ol{margin:.75rem 0;padding-left:1.25rem;color:var(--dim);font-size:.925rem}
+.import-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.75rem}
+.import-table th,.import-table td{border-bottom:1px solid var(--border);padding:.45rem .4rem;text-align:left;vertical-align:top}
+.import-table input[type=text],.import-table input[type=number]{width:7rem}
+.table-scroll{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -438,6 +457,7 @@ var MODULES=[
  {name:"Paperwork, Handled",tab:"paperwork",cta:"Try the paperwork queue",body:"Forms, renewals, claims, refunds, and rebates. Drop it in the inbox; Aura prepares the checklist and draft. You approve, and only then it moves."},
  {name:"Important Dates",tab:"dates",cta:"Open the Date Radar",body:"Passports, licenses, warranties, insurance deadlines — and, for households with investments, surrender periods, maturities, and tax windows watched with the value at stake on each date."},
  {name:"Documents & Trusted People",tab:"vault",cta:"Open the vault",body:"Will, policies, deeds, and the people who matter — family, a trusted contact, and, when you need them, your advisor, CPA, and attorney."},
+ {name:"Connections — Aura plugs into your accounts",tab:"connections",cta:"Connect my accounts",body:"Email, calendar, bank and cards through Plaid, Rocket Money and other tracking tools, documents — connect once and Aura spots bills, renewals, receipts, and deadlines for your approval. Statement and calendar imports work today."},
  {name:"Never Sit On Hold Again",tab:"hold",cta:"Send Aura to hold for you",body:"Social Security, IRS, insurance, airline, or utility hold music — Aura calls, works the menu, waits on hold, gets a human, and warm-transfers them to you. You verify your identity yourself, only after the transfer."},
  {name:"Aura’s Weekly Brief",tab:"overview",cta:"See your weekly brief",body:"Every Sunday, in plain language: bills due, shopping to clear, school and holiday clocks, what needs a decision, and what can wait. Prepared for you, approved by you."}];
 var AUDIT_QS=[
@@ -542,7 +562,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[],
+  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[], connections:{}, imports:[], customProviders:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -561,21 +581,22 @@ var ui = {
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
-  clientMsg:"", auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,connections:state.connections,imports:state.imports,customProviders:state.customProviders,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
-    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit})); }catch(_){}
+    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
     if(d.client) state.client=Object.assign(state.client,d.client);
     if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
@@ -927,7 +948,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["connections","Connections"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -949,6 +970,7 @@ function dashboardHTML(){
       if(t[0]==="paperwork"&&toApprove.length) badge='<span class="badge">'+toApprove.length+' to approve</span>';
       if(t[0]==="holidays") badge='<span class="badge">'+daysUntil(nh.date)+'d to '+esc(nh.name)+'</span>';
       if(t[0]==="hold"){var holdActive=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;}).length; if(holdActive) badge='<span class="badge">'+holdActive+' active</span>';}
+      if(t[0]==="connections"){var connOn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&state.connections[k].status==="connected";}).length; if(connOn) badge='<span class="badge">'+connOn+' connected</span>';}
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
       return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
@@ -961,6 +983,7 @@ function dashboardHTML(){
   else if(state.tab==="people") h+=peopleHTML();
   else if(state.tab==="vault") h+=vaultHTML();
   else if(state.tab==="aura") h+=auraChatHTML();
+  else if(state.tab==="connections") h+=connectionsHTML();
   else if(state.tab==="hold") h+=holdHTML();
   else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p><iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
@@ -1025,6 +1048,7 @@ function overviewHTML(){
     +'<button type="button" class="btn-ghostw-sm" data-action="export">Export my data</button></div></section>';
 
   h+=holdOverviewCard();
+  h+=connectionsOverviewCard();
   h+='<section aria-label="Household execution summary"><div class="sec-head"><h2 class="serif dsec">The household, run</h2>'
     +'<button type="button" class="link-gold" data-action="tab" data-tab="household">Open the household board →</button></div><div class="areas">'
     + HOUSEHOLD_AREAS.map(function(a){
@@ -1085,6 +1109,7 @@ function holdOverviewCard(){
 /* Ask Aura — same Aura who calls: chat, uploads, setup help. */
 var AURA_QUICK=[
  ["discovery","What do you most need help with?","Start here: What do you most need help with right now? What keeps you up at night? What takes the most time out of your day? What calls do you keep putting off? What stuff do you forget? Answer any one — skip the rest. I map it to Date Radar, bills, Never on Hold, paperwork, receipts, or holidays, and we pick one win first.","aura","Answer Aura"],
+ ["connect","Connect my accounts","Connect email, calendar, bank and cards, Rocket Money or another tracking tool, and your documents — I spot bills, renewals, receipts, and deadlines for your approval. You sign in at the provider, never by giving me a password. Statement, tracker, and calendar imports work today in the Import Center.","connections","Open Connections"],
  ["setup","Set up my household","Let’s set you up. Tell me who’s in the household, one bill that must never slip, and the next big date — or tap a starter pack and I’ll load the clocks.","overview","See setup starters"],
  ["upload","Upload something","Drop a photo, screenshot, or PDF below. Receipts go to Receipts, forms to Paperwork, a contact screenshot to my Call Desk — I’ll tell you where each one lands.","receipts","Open Receipts"],
  ["receipt","Scan a receipt","Snap it straight-on. I read merchant, total, tax, renewal and warranty dates, and update your bills and subscriptions to the exact price.","receipts","Scan a receipt"],
@@ -1098,7 +1123,7 @@ function auraReply(text){
   var t=(text||"").toLowerCase();
   for(var i=0;i<AURA_QUICK.length;i++){
     var q=AURA_QUICK[i];
-    var keys={setup:["setup","set up","start","new household","onboard"],upload:["upload","photo","screenshot","file","pdf"],
+    var keys={connect:["connect","gmail","outlook","calendar","plaid","rocket money","monarch","copilot","ynab","bank","statement","import"],setup:["setup","set up","start","new household","onboard"],upload:["upload","photo","screenshot","file","pdf"],
       receipt:["receipt","netflix","subscription price"],paperwork:["paperwork","form","renewal","claim","letter"],
       call:["call ","phone","ring"],hold:["hold","social security","irs","insurance","airline"],
       brief:["week","brief","needs me","summary"],dates:["date","birthday","deadline","expire","renew"]}[q[0]]||[];
@@ -1131,6 +1156,338 @@ function auraChatHTML(){
   h+='<p class="muted" style="margin:.7rem 0 0">Aura prepares; you approve. She never asks for passwords, PINs, SSNs, or full account numbers — identity checks stay with you.</p></section>';
   return h;
 }
+/* ---------------- Connections + Import Center ----------------
+   Pilot honesty: there is no HeartAura account backend yet, so live
+   OAuth/Plaid sync does not run from this page. Cards explain the real
+   method per provider, "Mark as connected" saves household-local state,
+   and the Import Center below genuinely parses files in this browser.
+   Passwords/PINs/SSNs/full account numbers are never asked for here. */
+var CONN_GROUPS=[
+ {id:"email",label:"Email",blurb:"Aura spots bills, renewals, receipts, school forms, and deadlines in your inbox — and brings each one to you for approval."},
+ {id:"calendar",label:"Calendar",blurb:"Birthdays, appointments, school, and travel flow into Date Radar with countdowns and checklists."},
+ {id:"money",label:"Money & tracking",blurb:"Subscriptions, bills, price changes, and money leaks — found from your accounts or the tracking tool you already use."},
+ {id:"docs",label:"Documents & paperwork",blurb:"Policies, statements, and warranties land in the Vault, with renewal dates on the radar."},
+ {id:"home",label:"Home & family providers",blurb:"Utilities, insurance carriers, and smart-home accounts Aura watches and can call for you."},
+ {id:"planning",label:"Planning connections",blurb:"Optional planning tools that sit beside HeartAura in your household setup."}];
+var CONNECTIONS=[
+ {id:"gmail",group:"email",name:"Gmail",gets:"Bills, renewal notices, receipts, school forms, and deadline emails",updates:"Bills · Receipts · Paperwork · Weekly Brief",method:"Secure sign-in at Google (read-only) when account connections open. Today: forward or upload a receipt email in the Import Center.",url:"https://mail.google.com/"},
+ {id:"outlook-mail",group:"email",name:"Outlook mail",gets:"Bills, renewal notices, receipts, school forms, and deadline emails",updates:"Bills · Receipts · Paperwork · Weekly Brief",method:"Secure sign-in at Microsoft (read-only) when account connections open. Today: upload a receipt email in the Import Center.",url:"https://outlook.live.com/mail/"},
+ {id:"yahoo-icloud-mail",group:"email",name:"Yahoo / iCloud mail",gets:"Bills, renewal notices, receipts, and deadline emails",updates:"Bills · Receipts · Paperwork · Weekly Brief",method:"Provider sign-in when account connections open. Today: upload a receipt email in the Import Center.",url:"https://mail.yahoo.com/"},
+ {id:"google-calendar",group:"calendar",name:"Google Calendar",gets:"Birthdays, appointments, school events, and travel",updates:"Date Radar · Holidays · Weekly Brief",method:"Secure sign-in at Google (read-only) when account connections open. Today: export an .ics file and import it below — that works now.",url:"https://calendar.google.com/"},
+ {id:"outlook-calendar",group:"calendar",name:"Outlook Calendar",gets:"Appointments, school events, and travel",updates:"Date Radar · Holidays · Weekly Brief",method:"Secure sign-in at Microsoft (read-only) when account connections open. Today: export an .ics file and import it below.",url:"https://outlook.live.com/calendar/"},
+ {id:"apple-calendar",group:"calendar",name:"Apple Calendar",gets:"Birthdays, appointments, and family events",updates:"Date Radar · Holidays · Weekly Brief",method:"Share or export an .ics calendar file and import it below — that works today.",url:"https://www.icloud.com/calendar/"},
+ {id:"plaid",group:"money",name:"Bank & cards via Plaid",gets:"Balances, transactions, recurring charges, and subscription price changes",updates:"Bills & Subscriptions · Money Leaks · Date Radar · Weekly Brief",method:"Plaid secure link: you sign in at your bank, read-only, and HeartAura never sees your bank password. Live Plaid linking opens with HeartAura accounts. Today: download a statement CSV from your bank and import it below.",url:"https://plaid.com/"},
+ {id:"rocket-money",group:"money",name:"Rocket Money",gets:"Subscriptions, recurring bills, and spending Aura can watch for price changes",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"Rocket Money offers CSV export rather than a public connection for other apps, so the working path is export → Import Center below. Aura reads the file here in your browser.",url:"https://www.rocketmoney.com/"},
+ {id:"monarch",group:"money",name:"Monarch Money",gets:"Accounts, transactions, budgets, and recurring charges",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"Monarch offers an official assistant connection (OAuth, beta). HeartAura account linking comes with the backend; today, export a CSV and import it below.",url:"https://www.monarchmoney.com/"},
+ {id:"copilot",group:"money",name:"Copilot Money",gets:"Accounts, transactions, categories, and recurring payments",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"Copilot offers an official read-only assistant connection (OAuth, beta). HeartAura account linking comes with the backend; today, export a CSV and import it below.",url:"https://copilot.money/"},
+ {id:"ynab",group:"money",name:"YNAB",gets:"Budget categories, accounts, and scheduled transactions",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"YNAB has a public API with read-only OAuth for other apps — HeartAura registers as an app when accounts open. Today, export a CSV and import it below.",url:"https://www.ynab.com/"},
+ {id:"empower",group:"money",name:"Empower",gets:"Account balances and spending across institutions",updates:"Money Leaks · Weekly Brief · Advisor View",method:"Export path today: download transactions as CSV and import below. Secure account linking opens with HeartAura accounts.",url:"https://www.empower.com/"},
+ {id:"everydollar",group:"money",name:"EveryDollar",gets:"Budget lines and planned bills",updates:"Bills & Subscriptions · Weekly Brief",method:"Export path today: download your budget/transactions as CSV and import below.",url:"https://www.ramseysolutions.com/ramseyplus/everydollar"},
+ {id:"google-drive",group:"docs",name:"Google Drive",gets:"Policies, statements, warranties, and family documents you choose",updates:"Vault · Paperwork · Date Radar",method:"Secure sign-in at Google when account connections open. Today: upload a document in the Import Center and Aura files it in the Vault.",url:"https://drive.google.com/"},
+ {id:"dropbox",group:"docs",name:"Dropbox",gets:"Policies, statements, warranties, and family documents you choose",updates:"Vault · Paperwork · Date Radar",method:"Secure sign-in at Dropbox when account connections open. Today: upload a document in the Import Center.",url:"https://www.dropbox.com/"},
+ {id:"icloud-drive",group:"docs",name:"iCloud Drive",gets:"Policies, statements, warranties, and family documents you choose",updates:"Vault · Paperwork · Date Radar",method:"Upload or share a file into the Import Center today; Aura files it in the Vault with its renewal date.",url:"https://www.icloud.com/iclouddrive/"},
+ {id:"utilities",group:"home",name:"Utilities",gets:"Electric, gas, water, internet, and phone bills and due dates",updates:"Bills · Never on Hold · Weekly Brief",method:"Add each provider below. Aura tracks the bill here, and can call the provider and wait on hold for you with your approval.",url:""},
+ {id:"insurance",group:"home",name:"Insurance carriers",gets:"Premiums, renewal dates, claims, and coverage documents",updates:"Bills · Date Radar · Vault · Never on Hold",method:"Add each carrier below. Aura watches renewals and can call claims or member services and wait on hold for you.",url:""},
+ {id:"smart-home",group:"home",name:"Smart home",gets:"Thermostat, security, and appliance accounts and warranties",updates:"Home board · Vault · Date Radar",method:"Add each account below. Aura tracks warranties and service dates; device control stays in the provider app.",url:""},
+ {id:"estate-guru",group:"planning",name:"Estate Guru",gets:"Estate documents and plan status you choose to share",updates:"Vault · Paperwork · Advisor View",method:"Optional connection inside HeartAura setup. Open Estate Guru, sign in there, then mark it connected here. HeartAura stores only the connected mark — no passwords or account data.",url:"https://my.estateguru.com/app/login"},
+ {id:"retirement-analyzer",group:"planning",name:"Retirement Analyzer",gets:"Retirement plan picture you choose to share with your advisor",updates:"Advisor View · Date Radar · Weekly Brief",method:"Optional connection inside HeartAura setup. Open Retirement Analyzer, sign in there, then mark it connected here. HeartAura stores only the connected mark — no passwords or account data.",url:"https://www.retirementanalyzer.com/ra"}];
+function connById(id){ return CONNECTIONS.filter(function(c){return c.id===id;})[0]; }
+function connState(id){ return (state.connections&&state.connections[id])||{status:"not-connected"}; }
+function connStatusLabel(st){ return st==="connected"?"Connected":(st==="import-ready"?"Import ready":"Not connected"); }
+function connectionsOverviewCard(){
+  var on=CONNECTIONS.filter(function(c){return connState(c.id).status==="connected";});
+  var ready=CONNECTIONS.filter(function(c){return connState(c.id).status==="import-ready";});
+  return '<section class="hold-card" aria-label="Connections"><p class="steps" style="color:var(--gold-bright)">Connections</p>'
+   +'<h2 class="serif">Connect your accounts. Aura does the watching.</h2>'
+   +'<p>Email, calendar, bank and cards, Rocket Money and other tracking tools, documents — connect once and Aura spots bills, renewals, receipts, and deadlines for your approval. You sign in at the provider; Aura never asks for your password.</p>'
+   +'<p><strong>'+on.length+' connected</strong>'+(ready.length?' · '+ready.length+' import ready':'')+' · '+(state.imports?state.imports.length:0)+' imports in this household</p>'
+   +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="connections">Connect my accounts</button>'
+   +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="connections">Import a statement or calendar</button></div></section>';
+}
+function connCardHTML(c){
+  var st=connState(c.id);
+  var last=st.lastSync?('<p>Last '+(st.method==="import"?"imported":"synced")+': '+esc(new Date(st.lastSync).toLocaleDateString())+(st.note?' · '+esc(st.note):'')+'</p>'):'';
+  return '<article class="conn-card"><span class="conn-status'+(st.status==="connected"?" on":(st.status==="import-ready"?" ready":""))+'">'+connStatusLabel(st.status)+(DEMO_MODE&&st.demo?" · example":"")+'</span>'
+   +'<h3>'+esc(c.name)+'</h3><p><strong style="color:var(--text)">Aura gets:</strong> '+esc(c.gets)+'</p>'
+   +'<p class="updates">Updates: '+esc(c.updates)+'</p><p>'+esc(c.method)+'</p>'+last
+   +'<div class="conn-actions"><button type="button" class="btn-navy" data-action="conn-open" data-id="'+c.id+'">'+(st.status==="connected"?"Manage connection":"Connect "+esc(c.name))+'</button>'
+   +(st.status!=="not-connected"?'<button type="button" class="btn-ghost" data-action="conn-disconnect" data-id="'+c.id+'">Disconnect</button>':'')
+   +'</div></article>';
+}
+function connectionsHTML(){
+  var h='<div class="stack"><section aria-label="Connections"><div class="sec-head"><h2 class="serif dsec">Connections</h2>'
+   +'<span class="muted">Aura prepares — you approve</span></div>'
+   +'<p class="muted" style="margin-top:.25rem">Connect the accounts your household already runs on, and Aura spots the bills, renewals, receipts, and deadlines hiding in them. Secure connection opens at the provider — you sign in there, read-only where the provider allows, and HeartAura never asks for or stores your password, PIN, SSN, or full account numbers. Disconnect anytime. On calls, identity verification stays with you.</p>'
+   +(ui.connMsg?'<p role="status" class="msg">'+esc(ui.connMsg)+'</p>':'')
+   +'</section>';
+  h+=importCenterHTML();
+  CONN_GROUPS.forEach(function(g){
+    h+='<section aria-label="'+esc(g.label)+' connections"><h2 class="serif dsec">'+esc(g.label)+'</h2>'
+     +'<p class="muted" style="margin-top:.25rem">'+esc(g.blurb)+'</p><div class="conn-grid">'
+     +CONNECTIONS.filter(function(c){return c.group===g.id;}).map(connCardHTML).join("")+'</div>';
+    if(g.id==="home"){
+      h+='<div class="panel" style="margin-top:1rem"><h3 class="serif" style="margin-top:0">Add a provider</h3>'
+       +'<p class="muted">Name a utility, insurance carrier, or smart-home account and Aura adds it to this household watch list.</p>'
+       +'<form class="f" data-form="provider"><div class="f2"><div><label class="lab" for="provider-name">Provider name</label>'
+       +'<input id="provider-name" class="inp" value="'+esc(ui.providerForm.name)+'" placeholder="e.g. City Electric, State Farm, Nest"></div>'
+       +'<div><label class="lab" for="provider-kind">Type</label><select id="provider-kind" class="inp">'
+       +[["utility","Utility"],["insurance","Insurance carrier"],["smart-home","Smart home"],["other","Other provider"]].map(function(k){
+          return '<option value="'+k[0]+'"'+(ui.providerForm.kind===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")
+       +'</select></div></div><button type="submit" class="btn-navy">Add provider</button></form>';
+      if(state.customProviders&&state.customProviders.length){
+        h+='<ul class="auditlog">'+state.customProviders.map(function(pr){
+          return '<li><b>'+esc(pr.name)+'</b> — '+esc(pr.kind)+' · added '+esc(new Date(pr.addedAt).toLocaleDateString())
+           +' <button type="button" class="btn-ghost" data-action="provider-remove" data-id="'+pr.id+'">Remove</button></li>';}).join("")+'</ul>';
+      }
+      h+='</div>';
+    }
+    h+='</section>';
+  });
+  h+='<section class="brief" aria-label="Connection privacy"><h2 class="serif">Your accounts stay yours</h2>'
+   +'<ul><li>• Aura prepares; you approve. Nothing moves on a connected account without your say-so.</li>'
+   +'<li>• Sign-in happens at the provider or through Plaid secure link. No passwords are stored in HeartAura.</li>'
+   +'<li>• Read-only where the provider allows. Disconnect anytime, and remove imported data below.</li>'
+   +'<li>• Imports are read in this browser and save to this household only after you confirm the preview.</li></ul></section></div>';
+  return h;
+}
+function connModalHTML(){
+  if(!ui.connModal) return "";
+  var c=connById(ui.connModal); if(!c) return "";
+  var st=connState(c.id);
+  return '<div class="confirm-overlay"><div class="conn-modal-box" role="dialog" aria-modal="true" aria-label="Connect '+esc(c.name)+'">'
+   +'<p class="steps">Connections · '+esc((CONN_GROUPS.filter(function(g){return g.id===c.group;})[0]||{}).label||"")+'</p>'
+   +'<h2 class="serif" style="margin:.25rem 0">Connect '+esc(c.name)+'</h2>'
+   +'<p class="muted"><strong style="color:var(--text)">Aura gets:</strong> '+esc(c.gets)+'<br><span class="updates" style="color:var(--gold);font-weight:700">Updates: '+esc(c.updates)+'</span></p>'
+   +'<ol><li>Secure connection opens at the provider — you sign in there, never by typing a password into HeartAura.</li>'
+   +'<li>Read-only where the provider allows. Aura spots items and brings them to you for approval.</li>'
+   +'<li>Disconnect anytime from the card. Imported data can be removed in the Import Center.</li></ol>'
+   +'<p class="muted">'+esc(c.method)+'</p>'
+   +'<p class="muted"><strong style="color:var(--text)">Pilot note:</strong> live account linking opens with HeartAura accounts, so this page does not run a sign-in or sync yet. Two things work today: mark this connection for your household so Aura tracks it in setup, and import a statement, tracker export, calendar, or document in the Import Center — that data lands in your dashboard right away.</p>'
+   +(st.status==="connected"?'<p role="status" class="msg">Marked connected for this household'+(st.lastSync?' · '+esc(new Date(st.lastSync).toLocaleDateString()):'')+'.</p>':'')
+   +'<div class="btnrow2" style="margin-top:1rem">'
+   +(c.url?'<a class="btn-ghostw-sm" href="'+esc(c.url)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open '+esc(c.name)+' sign-in ↗</a>':'')
+   +'<button type="button" class="btn-gold-sm" data-action="conn-mark" data-id="'+c.id+'">Mark as connected for this household</button>'
+   +'<button type="button" class="btn-ghostw-sm" data-action="conn-import" data-id="'+c.id+'">Import now</button>'
+   +(st.status!=="not-connected"?'<button type="button" class="btn-ghostw-sm" data-action="conn-disconnect" data-id="'+c.id+'">Disconnect</button>':'')
+   +'<button type="button" class="btn-ghostw-sm" data-action="conn-close">Close</button></div></div></div>';
+}
+/* ----- Import Center: files parsed locally, confirm before saving ----- */
+var IMPORT_SOURCES=[
+ ["bank","Bank / card statement CSV"],["rocket-money","Rocket Money export CSV"],["monarch","Monarch export CSV"],
+ ["copilot","Copilot export CSV"],["ynab","YNAB export CSV"],["tracker","Other tracker / budget CSV"],
+ ["calendar","Calendar .ics file"],["email","Receipt email (.eml / .txt)"],["document","Statement / document (PDF or photo)"]];
+function importCenterHTML(){
+  var h='<section class="panel" aria-label="Import Center" id="import-center"><p class="steps">Import Center · works today</p>'
+   +'<h2 class="serif" style="margin:.25rem 0">Bring your data in. Aura sorts it.</h2>'
+   +'<p class="muted">Upload a bank or card statement CSV, a Rocket Money / Monarch / Copilot / YNAB export, a calendar .ics file, a receipt email, or a statement PDF/photo. Aura reads it in this browser, shows you a preview, and saves only what you confirm — recurring charges become bills and subscriptions, subscriptions land in Money Leaks, renewal dates go on Date Radar, calendar events become countdowns.</p>'
+   +'<div class="f2" style="margin-top:.75rem"><div><label class="lab" for="conn-import-source">What are you importing?</label>'
+   +'<select id="conn-import-source" class="inp">'+IMPORT_SOURCES.map(function(s){
+      return '<option value="'+s[0]+'"'+(ui.importSource===s[0]?" selected":"")+'>'+s[1]+'</option>';}).join("")+'</select></div>'
+   +'<div><label class="lab">Choose file</label><label class="btn-navy" style="cursor:pointer;display:inline-flex;align-items:center">Upload file<input id="conn-import-file" type="file" accept=".csv,.ics,.eml,.txt,.pdf,image/*,text/csv,text/calendar" hidden></label></div></div>'
+   +(ui.importPreview?importPreviewHTML():'')
+   +(state.imports&&state.imports.length
+     ? '<h3 class="serif" style="margin:1.25rem 0 .25rem">Imported into this household</h3><ul class="auditlog">'
+       +state.imports.map(function(im){
+          return '<li><b>'+esc(im.label)+'</b> — '+esc(im.summary)+' · '+esc(new Date(im.at).toLocaleDateString())
+           +' <button type="button" class="btn-ghost" data-action="import-remove" data-id="'+im.id+'">Remove imported data</button></li>';}).join("")+'</ul>'
+     : '<p class="muted" style="margin-top:.75rem">Nothing imported yet. A statement CSV is the fastest start — Aura usually finds the subscriptions in under a minute.</p>')
+   +'</section>';
+  return h;
+}
+function importPreviewHTML(){
+  var pv=ui.importPreview, h='<div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">';
+  h+='<h3 class="serif" style="margin:0">Preview — '+esc(pv.fileName)+'</h3><p class="muted">'+esc(pv.headline)+'</p>';
+  if(pv.kind==="csv"){
+    h+='<div class="table-scroll"><table class="import-table"><thead><tr><th>Keep</th><th>Recurring charge</th><th>Times seen</th><th>Typical amount</th><th>Next renewal</th></tr></thead><tbody>'
+     +pv.recurring.map(function(r,i){
+        return '<tr><td><input type="checkbox" data-rec-keep="'+i+'" checked aria-label="Keep '+esc(r.name)+'"></td>'
+         +'<td><input type="text" data-rec-name="'+i+'" value="'+esc(r.name)+'" aria-label="Name"></td>'
+         +'<td>'+r.count+'</td><td>$<input type="number" step="0.01" min="0" data-rec-amt="'+i+'" value="'+(r.amountCents/100).toFixed(2)+'" aria-label="Amount"></td>'
+         +'<td>'+fmtDate(r.nextDate)+'</td></tr>';}).join("")
+     +'</tbody></table></div>'
+     +(pv.recurring.length?'':'<p class="muted">No recurring charges detected. Confirming still logs the import summary to this household.</p>')
+     +'<p class="muted">Confirming creates/updates Bills &amp; Subscriptions, adds these to Money Leaks, and puts each renewal on Date Radar. Edit any name or amount first; uncheck anything Aura should leave out.</p>';
+  } else if(pv.kind==="ics"){
+    h+='<div class="table-scroll"><table class="import-table"><thead><tr><th>Keep</th><th>Event</th><th>Date</th></tr></thead><tbody>'
+     +pv.events.slice(0,60).map(function(ev,i){
+        return '<tr><td><input type="checkbox" data-ev-keep="'+i+'" checked aria-label="Keep '+esc(ev.title)+'"></td><td>'+esc(ev.title)+'</td><td>'+fmtDate(ev.date)+'</td></tr>';}).join("")
+     +'</tbody></table></div><p class="muted">Confirming adds the checked events to Date Radar as countdowns with checklists.</p>';
+  } else {
+    h+='<form class="f" data-form="import-doc"><div><label class="lab" for="imp-title">Title Aura files it under</label>'
+     +'<input id="imp-title" class="inp" value="'+esc(pv.title||"")+'"></div>'
+     +'<div class="f2"><div><label class="lab" for="imp-amount">Amount ($) — if it is a bill or receipt</label>'
+     +'<input id="imp-amount" class="inp" type="number" step="0.01" min="0" value="'+esc(pv.amount||"")+'"></div>'
+     +'<div><label class="lab" for="imp-date">Date / renewal date</label><input id="imp-date" class="inp" type="date" value="'+esc(pv.date||"")+'"></div></div>'
+     +'<p class="muted">Aura stores the document details in the Vault checklist (the file itself stays on your device in this pilot) and puts the date on Date Radar when you give one. Check the numbers before confirming — Aura reads, you approve.</p></form>';
+  }
+  h+='<div class="btnrow2" style="margin-top:.75rem"><button type="button" class="btn-gold-sm" data-action="import-confirm">Confirm import</button>'
+   +'<button type="button" class="btn-ghostw-sm" data-action="import-cancel">Cancel</button></div></div>';
+  return h;
+}
+function parseCsvRows(text){
+  var rows=[],row=[],cur="",q=false;
+  for(var i=0;i<text.length;i++){ var ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===","||ch===";"||ch==="\t"){ row.push(cur); cur=""; }
+    else if(ch==="\n"||ch==="\r"){ if(ch==="\r"&&text[i+1]==="\n") i++; row.push(cur); cur=""; if(row.some(function(c){return c.trim();})) rows.push(row); row=[]; }
+    else cur+=ch;
+  }
+  row.push(cur); if(row.some(function(c){return c.trim();})) rows.push(row);
+  return rows;
+}
+function parseImportDate(v){
+  v=String(v||"").trim(); if(!v) return null;
+  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2);
+  m=v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if(m){ var y=m[3].length===2?"20"+m[3]:m[3]; return y+"-"+("0"+m[1]).slice(-2)+"-"+("0"+m[2]).slice(-2); }
+  var d=new Date(v); return isNaN(d)?null:isoLocal(d);
+}
+function cleanMerchant(desc){
+  var s=String(desc||"").replace(/\s+/g," ").trim()
+    .replace(/^(pos|debit card|credit card|ach|recurring|autopay|payment to|purchase)\s+/i,"")
+    .replace(/[#*]\S+/g,"").replace(/\b\d{4,}\b/g,"").replace(/\s+/g," ").trim();
+  s=s.replace(/\.(com|net|org|io)\b/gi,"").trim();
+  s=s.split(" ").slice(0,4).join(" ");
+  if(s&&s===s.toUpperCase()) s=s.toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
+  return s||"Charge";
+}
+function analyzeCsv(text,fileName,source){
+  var rows=parseCsvRows(text);
+  if(rows.length<2) return {error:"Aura could not find transactions in that file. A CSV export with date, description, and amount columns works best."};
+  var head=rows[0].map(function(c){return c.trim().toLowerCase();});
+  function col(names){ for(var i=0;i<head.length;i++) for(var j=0;j<names.length;j++) if(head[i].indexOf(names[j])>-1) return i; return -1; }
+  var dI=col(["date"]), descI=col(["description","merchant","payee","name","memo","details"]),
+      amtI=col(["amount","total"]), debitI=col(["debit","withdrawal","charge"]), creditI=col(["credit","deposit"]);
+  var start=1;
+  if(dI<0||descI<0||(amtI<0&&debitI<0)){ dI=0; descI=1; amtI=2; start=parseImportDate(rows[0][0])?0:1; }
+  var txns=[];
+  for(var r=start;r<rows.length;r++){
+    var cells=rows[r], date=parseImportDate(cells[dI]), desc=String(cells[descI]||"").trim();
+    var amt=null;
+    if(amtI>-1&&cells[amtI]!=null&&String(cells[amtI]).trim()!=="") amt=parseFloat(String(cells[amtI]).replace(/[$,()]/g,function(m){return m==="("?"-":"";}));
+    if((amt==null||isNaN(amt))&&debitI>-1&&String(cells[debitI]||"").trim()) amt=-Math.abs(parseFloat(String(cells[debitI]).replace(/[$,]/g,"")));
+    if((amt==null||isNaN(amt))&&creditI>-1&&String(cells[creditI]||"").trim()) amt=Math.abs(parseFloat(String(cells[creditI]).replace(/[$,]/g,"")));
+    if(!date||!desc||amt==null||isNaN(amt)) continue;
+    txns.push({date:date,desc:desc,cents:Math.round(amt*100)});
+  }
+  if(!txns.length) return {error:"Aura could not read dates and amounts in that CSV. Check the export includes date, description, and amount columns."};
+  txns.sort(function(a,b){return a.date.localeCompare(b.date);});
+  var outC=0,inC=0,groups={};
+  txns.forEach(function(t){
+    if(t.cents<0) outC+=-t.cents; else inC+=t.cents;
+    if(t.cents<0){ var key=normName(cleanMerchant(t.desc));
+      if(!groups[key]) groups[key]={name:cleanMerchant(t.desc),count:0,totalCents:0,lastDate:t.date,amounts:[]};
+      var g=groups[key]; g.count++; g.totalCents+=-t.cents; g.amounts.push(-t.cents); if(t.date>g.lastDate)g.lastDate=t.date; }
+  });
+  var subWords=/netflix|spotify|hulu|disney|apple|google|amazon prime|gym|fitness|insurance|internet|phone|wireless|electric|utility|subscription|membership|storage|adobe|microsoft|youtube|hbo|max|paramount|peacock/i;
+  var recurring=Object.keys(groups).map(function(k){return groups[k];})
+    .filter(function(g){ return g.count>=2||subWords.test(g.name); })
+    .map(function(g){ var avg=Math.round(g.totalCents/g.count);
+      var next=addDays(g.lastDate,30); while(next<todayIso()) next=addDays(next,30);
+      return {name:g.name,count:g.count,amountCents:avg,lastDate:g.lastDate,nextDate:next,
+        isSubscription:!/electric|utility|insurance|internet|wireless|phone|mortgage|rent|water|gas company/i.test(g.name)}; })
+    .sort(function(a,b){return b.amountCents-a.amountCents;}).slice(0,40);
+  var monthlyC=recurring.reduce(function(s,r){return s+r.amountCents;},0);
+  return {kind:"csv",fileName:fileName,source:source,txns:txns.length,
+    from:txns[0].date,to:txns[txns.length-1].date,outCents:outC,inCents:inC,
+    recurring:recurring,monthlyCents:monthlyC,
+    headline:txns.length+" transactions · "+fmtDate(txns[0].date)+" – "+fmtDate(txns[txns.length-1].date)
+      +" · out "+fmtCents(outC)+" · in "+fmtCents(inC)
+      +" · Aura found "+recurring.length+" recurring charge"+(recurring.length===1?"":"s")+" totaling "+fmtCents(monthlyC)+"/month."};
+}
+function analyzeIcs(text,fileName,source){
+  var lines=text.replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/);
+  var events=[],cur=null;
+  lines.forEach(function(line){
+    if(line==="BEGIN:VEVENT") cur={};
+    else if(line==="END:VEVENT"){ if(cur&&cur.title&&cur.date) events.push(cur); cur=null; }
+    else if(cur){
+      var idx=line.indexOf(":"); if(idx<0) return;
+      var key=line.slice(0,idx).split(";")[0], val=line.slice(idx+1).trim();
+      if(key==="SUMMARY") cur.title=val.replace(/\\,/g,",");
+      if(key==="DTSTART"){ var m=val.match(/(\d{4})(\d{2})(\d{2})/); if(m) cur.date=m[1]+"-"+m[2]+"-"+m[3]; }
+    }
+  });
+  events=events.filter(function(e){return e.date>=todayIso();}).sort(function(a,b){return a.date.localeCompare(b.date);}).slice(0,120);
+  if(!events.length) return {error:"Aura found no upcoming events in that calendar file."};
+  return {kind:"ics",fileName:fileName,source:source,events:events,
+    headline:events.length+" upcoming events, next: "+events[0].title+" on "+fmtDate(events[0].date)+"."};
+}
+function analyzeDocText(text,fileName,source){
+  var amt=text.match(/\$\s?([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})?)/);
+  var subj=text.match(/^Subject:\s*(.+)$/mi);
+  var dateM=text.match(/\b(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/);
+  return {kind:"doc",fileName:fileName,source:source,
+    title:(subj?subj[1].trim():fileName.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")),
+    amount:amt?amt[1].replace(/,/g,""):"",date:dateM?(parseImportDate(dateM[1])||""):"",
+    headline:"Aura read what it could from "+fileName+". Confirm the title, amount, and date — nothing saves until you do."};
+}
+function confirmImport(){
+  var pv=ui.importPreview; if(!pv) return;
+  var importId=nid(), label=(IMPORT_SOURCES.filter(function(s){return s[0]===pv.source;})[0]||["","Import"])[1];
+  var summary="", created=0;
+  if(pv.kind==="csv"){
+    var kept=[];
+    pv.recurring.forEach(function(r,i){
+      var keep=document.querySelector('[data-rec-keep="'+i+'"]');
+      if(keep&&!keep.checked) return;
+      var nameEl=document.querySelector('[data-rec-name="'+i+'"]'), amtEl=document.querySelector('[data-rec-amt="'+i+'"]');
+      var name=(nameEl?nameEl.value:r.name).trim()||r.name;
+      var cents=inputToCents(amtEl?amtEl.value:String(r.amountCents/100))||r.amountCents;
+      kept.push({name:name,cents:cents,nextDate:r.nextDate,isSubscription:r.isSubscription!==false});
+    });
+    kept.forEach(function(r){
+      var existing=state.household.filter(function(x){return normName(x.title)===normName(r.name)||normName(x.title)===normName(r.name+" subscription");})[0];
+      if(existing){ existing.amount=r.cents/100; existing.amountCents=r.cents; existing.dueDate=r.nextDate; existing.details="Updated from "+label+" import — Aura watches the price."; }
+      else state.household.push({id:nid(),title:r.name,area:"bills",kind:r.isSubscription?"subscription":"bill",dueDate:r.nextDate,
+        amount:r.cents/100,amountCents:r.cents,recurrence:"monthly",
+        details:"Found by Aura in your "+label+" — recurring charge, watched for price changes.",status:"open",importId:importId});
+      var leak=r.isSubscription?state.leaks.filter(function(l){return normName(l.name)===normName(r.name);})[0]:null;
+      if(r.isSubscription){
+      if(leak){ leak.monthlyCost=r.cents/100; leak.monthlyCostCents=r.cents; leak.renewalDate=r.nextDate; if(leak.status==="cancelled") leak.status="active"; }
+      else state.leaks.push({id:nid(),name:r.name,monthlyCost:r.cents/100,monthlyCostCents:r.cents,
+        kind:"subscription",status:"active",renewalDate:r.nextDate,importId:importId}); }
+      if(!state.dates.some(function(d){return normName(d.title)===normName(r.name+" renewal");}))
+        state.dates.push({id:nid(),title:r.name+" renewal",category:"household",dueDate:r.nextDate,
+          valueAtStake:r.cents/100,owner:"",notes:"Recurring charge found in your "+label+" — cancel or keep before it charges.",status:"watching",importId:importId});
+      created++;
+    });
+    var monthlyC=kept.reduce(function(s,r){return s+r.cents;},0);
+    summary=pv.txns+" transactions ("+fmtDate(pv.from)+" – "+fmtDate(pv.to)+"), out "+fmtCents(pv.outCents)
+      +"; Aura found "+created+" recurring charges totaling "+fmtCents(monthlyC)+"/month";
+    ui.connMsg="Import confirmed. Aura found "+created+" recurring charges totaling "+fmtCents(monthlyC)+"/month — bills, Money Leaks, and renewal dates are updated.";
+  } else if(pv.kind==="ics"){
+    pv.events.slice(0,60).forEach(function(ev,i){
+      var keep=document.querySelector('[data-ev-keep="'+i+'"]');
+      if(keep&&!keep.checked) return;
+      if(state.dates.some(function(d){return normName(d.title)===normName(ev.title)&&d.dueDate===ev.date;})) return;
+      state.dates.push({id:nid(),title:ev.title,category:"family",dueDate:ev.date,valueAtStake:null,
+        owner:"",notes:"Imported from your calendar — Aura counts it down with a checklist.",status:"watching",importId:importId});
+      created++;
+    });
+    summary=created+" calendar events added to Date Radar";
+    ui.connMsg="Import confirmed. "+created+" events are on Date Radar with countdowns.";
+  } else {
+    var title=(val("imp-title")||pv.title||pv.fileName).trim();
+    var amtC=inputToCents(val("imp-amount")), date=val("imp-date");
+    state.documents.push({id:nid(),title:title,category:"other",status:"have",lastReviewed:todayIso(),
+      notes:"Imported via "+label+" ("+pv.fileName+")"+(amtC!=null?" · "+fmtCents(amtC):"")+" — file stays on your device in this pilot.",importId:importId});
+    if(date) state.dates.push({id:nid(),title:title+" — date to watch",category:"documents",dueDate:date,
+      valueAtStake:amtC!=null?amtC/100:null,owner:"",notes:"From your imported "+label.toLowerCase()+".",status:"watching",importId:importId});
+    created=1; summary=title+" filed in the Vault"+(date?", date on Date Radar":"");
+    ui.connMsg="Import confirmed. "+title+" is filed in the Vault"+(date?" with its date on Date Radar":"")+".";
+  }
+  state.imports.unshift({id:importId,source:pv.source,label:label,fileName:pv.fileName,summary:summary,at:new Date().toISOString()});
+  if(pv.source&&connById(pv.source)){
+    var prev=connState(pv.source);
+    state.connections[pv.source]={status:prev.status==="connected"?"connected":"import-ready",
+      method:"import",lastSync:new Date().toISOString(),note:summary};
+  }
+  logAudit("Import confirmed: "+label+" — "+summary+".");
+  ui.importPreview=null; saveClient();
+}
+
 function holdHTML(){
  var f=ui.holdForm;
  var h='<div class="split"><section aria-label="Hold call queue"><div class="hold-card"><p class="steps" style="color:var(--gold-bright)">Never Sit On Hold Again</p>'
@@ -2045,7 +2402,7 @@ function render(keepScroll){
       +'<button type="button" class="btn-ghost" id="confirm-cancel" data-action="confirm-cancel">Cancel</button></div>'
       +'</div></div>';
   }
-  document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML())+confirmHtml;
+  document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML())+connModalHTML()+confirmHtml;
   if(ui.confirmDelete){ var cb=document.getElementById("confirm-cancel"); if(cb) cb.focus(); }
   if(keepScroll) window.scrollTo(0,y);
   tickClocks(); saveClient();
@@ -2063,6 +2420,7 @@ function captureForms(){
   if(document.getElementById("leak-name")) ui.leakForm={name:val("leak-name"),cost:val("leak-cost"),kind:val("leak-kind"),renewal:val("leak-renewal")};
   if(document.getElementById("holiday-task-title")) ui.htForm={title:val("holiday-task-title"),dueDate:val("holiday-task-due"),details:document.getElementById("holiday-task-details")?val("holiday-task-details"):ui.htForm.details,category:document.getElementById("holiday-task-category")?val("holiday-task-category"):ui.htForm.category};
   if(document.getElementById("hold-company")) ui.holdForm={preset:ui.holdForm.preset,company:val("hold-company"),number:val("hold-number"),reason:val("hold-reason"),department:val("hold-department"),accountLast4:val("hold-last4"),callbackName:val("hold-callback-name"),callbackPhone:val("hold-callback-phone"),window:val("hold-window"),maxHold:val("hold-max"),consentCall:document.getElementById("hold-consent-call").checked,consentTransfer:document.getElementById("hold-consent-transfer").checked,consentIdentity:document.getElementById("hold-consent-identity").checked};
+  if(document.getElementById("provider-name")) ui.providerForm={name:val("provider-name"),kind:val("provider-kind")||"utility"};
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
 function captureDraft(){
@@ -2104,7 +2462,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];ui.customHolidays=[];
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];state.connections={};state.imports=[];state.customProviders=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -2167,6 +2525,20 @@ function executeDelete(c){
     state.holdCalls=state.holdCalls.filter(function(x){return x.id!==id;});
     if(ui.holdEditing&&ui.holdEditing.id===id){ ui.holdEditing=null; }
     logAudit("Hold call request removed."); ui.holdMsg="Hold call removed.";
+  } else if(c.kind==="conn-disconnect"){
+    var dc=connById(c.key); if(state.connections) delete state.connections[c.key];
+    logAudit("Connection disconnected: "+(dc?dc.name:c.key)+"."); ui.connMsg=(dc?dc.name:"Connection")+" disconnected. Imported data stays until you remove it in the Import Center."; ui.connModal=null;
+  } else if(c.kind==="import-remove"){
+    var im=(state.imports||[]).filter(function(x){return x.id===id;})[0];
+    state.household=state.household.filter(function(x){return x.importId!==id;});
+    state.leaks=state.leaks.filter(function(x){return x.importId!==id;});
+    state.dates=state.dates.filter(function(x){return x.importId!==id;});
+    state.documents=state.documents.filter(function(x){return x.importId!==id;});
+    state.imports=(state.imports||[]).filter(function(x){return x.id!==id;});
+    logAudit("Imported data removed: "+(im?im.label:"import")+"."); ui.connMsg="Imported data removed from bills, Money Leaks, Date Radar, and the Vault.";
+  } else if(c.kind==="provider-remove"){
+    state.customProviders=(state.customProviders||[]).filter(function(x){return x.id!==id;});
+    ui.connMsg="Provider removed from the watch list.";
   } else if(c.kind==="leak"){
     state.leaks=state.leaks.filter(function(x){return x.id!==id;});
     if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
@@ -2208,6 +2580,25 @@ document.addEventListener("click",function(e){
   else if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
   else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
+  else if(action==="conn-open"){ ui.connModal=el.getAttribute("data-id"); render(true); }
+  else if(action==="conn-close"){ ui.connModal=null; render(true); }
+  else if(action==="conn-mark"){ var mc=connById(el.getAttribute("data-id"));
+    if(mc){ state.connections[mc.id]={status:"connected",method:"pilot-mark",lastSync:new Date().toISOString(),note:"Marked in setup — live sync opens with HeartAura accounts"};
+      logAudit("Connection marked for this household: "+mc.name+"."); ui.connMsg=mc.name+" marked connected for this household. Import a file anytime and Aura puts the data to work today."; }
+    render(true); }
+  else if(action==="conn-import"){ var ic=connById(el.getAttribute("data-id")); ui.connModal=null; state.view="dashboard"; state.tab="connections";
+    if(ic){ ui.importSource=ic.group==="calendar"?"calendar":(ic.group==="email"?"email":(ic.group==="docs"?"document":(IMPORT_SOURCES.some(function(x){return x[0]===ic.id;})?ic.id:"bank"))); }
+    render(true); var icEl=document.getElementById("import-center"); if(icEl) icEl.scrollIntoView({behavior:"smooth",block:"start"}); }
+  else if(action==="conn-disconnect"){ var xc=connById(el.getAttribute("data-id"));
+    askDelete("conn-disconnect",null,"Disconnect "+(xc?xc.name:"this connection")+"?",
+      "Aura stops treating this account as connected. Anything already imported stays in your dashboard until you remove it in the Import Center.","Disconnect",el.getAttribute("data-id")); }
+  else if(action==="import-confirm"){ confirmImport(); render(true); }
+  else if(action==="import-cancel"){ ui.importPreview=null; ui.connMsg="Import cancelled — nothing was saved."; render(true); }
+  else if(action==="import-remove"){ var rim=(state.imports||[]).filter(function(x){return x.id===id;})[0];
+    askDelete("import-remove",id,"Remove this imported data?",
+      "This removes the bills, money leaks, dates, and documents Aura created from "+(rim?rim.label:"this import")+". Items you added yourself stay.","Remove imported data"); }
+  else if(action==="provider-remove"){ var rpr=(state.customProviders||[]).filter(function(x){return x.id===id;})[0];
+    askDelete("provider-remove",id,"Remove "+(rpr?rpr.name:"this provider")+"?","Aura stops watching this provider for the household.","Remove provider"); }
   else if(action==="aura-quick"){ var q=AURA_QUICK.filter(function(x){return x[0]===el.getAttribute("data-q");})[0];
     if(q){ ui.auraChat.push({from:"you",text:q[1]}); ui.auraChat.push({from:"aura",text:q[2],tab:q[3],cta:q[4]}); } render(true); }
   else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
@@ -2640,6 +3031,15 @@ document.addEventListener("submit",function(e){
     ui.holdForm={preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false};
     render(true);
   }
+  else if(kind==="provider"){
+    var pname2=ui.providerForm.name.trim();
+    if(!pname2){ ui.connMsg="Name the provider first."; render(true); return; }
+    if(!state.customProviders) state.customProviders=[];
+    if(!state.customProviders.some(function(x){return normName(x.name)===normName(pname2);})){ state.customProviders.push({id:nid(),name:pname2,kind:ui.providerForm.kind,addedAt:new Date().toISOString()}); }
+    logAudit("Provider added to watch list: "+pname2+".");
+    ui.connMsg=pname2+" added — Aura watches it with your bills and renewals.";
+    ui.providerForm={name:"",kind:ui.providerForm.kind}; render(true);
+  }
   else if(kind==="person"){
     var pname=ui.personForm.name.trim();
     if(!pname){ ui.peopleMsg="Add a name first."; render(true); return; }
@@ -2761,13 +3161,36 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
       if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
       ui.clientMsg="Import complete."; logAudit("Client data imported."); render(true);
     }catch(_){ ui.clientMsg="Import failed — choose a Heartaura export file."; render(true); } };
     reader.readAsText(e.target.files[0]);
+  }
+});
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="conn-import-source"){ ui.importSource=e.target.value; return; }
+  if(e.target&&e.target.id==="conn-import-file"&&e.target.files&&e.target.files[0]){
+    var file=e.target.files[0]; e.target.value=""; captureForms();
+    var src=ui.importSource, name=file.name, lower=name.toLowerCase();
+    function done(pv){ if(pv&&pv.error){ ui.importPreview=null; ui.connMsg=pv.error; }
+      else { ui.importPreview=pv; ui.connMsg=""; } render(true);
+      var el2=document.getElementById("import-center"); if(el2) el2.scrollIntoView({behavior:"smooth",block:"start"}); }
+    if(/\.pdf$/.test(lower)||/^image\//.test(file.type||"")){
+      done({kind:"doc",fileName:name,source:src,title:name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),amount:"",date:"",
+        headline:"Aura will file "+name+" in the Vault. Add the amount and renewal date if it is a bill or statement — check the numbers, then confirm."});
+      return;
+    }
+    var reader=new FileReader();
+    reader.onload=function(){ var text=String(reader.result||"");
+      if(/\.ics$/.test(lower)||src==="calendar") done(analyzeIcs(text,name,src));
+      else if(/\.csv$/.test(lower)||["bank","rocket-money","monarch","copilot","ynab","tracker"].indexOf(src)>-1) done(analyzeCsv(text,name,src));
+      else done(analyzeDocText(text,name,src)); };
+    reader.onerror=function(){ ui.connMsg="Aura could not read that file. Try the CSV or .ics export from the provider."; render(true); };
+    reader.readAsText(file);
   }
 });
 /* Deep link: ?view=dashboard or #dashboard opens straight into the dashboard
@@ -2781,7 +3204,7 @@ function applyDeepLink(){
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
       state.view="dashboard";
       var tab=params.get("tab")||hashParts[1];
-      if(["overview","aura","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor"].indexOf(tab)>-1)
+      if(["overview","aura","connections","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor"].indexOf(tab)>-1)
         state.tab=tab;
       return true;
     }
@@ -2951,6 +3374,15 @@ function seedDemo(){
   htask("example-senior-year","Last day of senior year",seniorYear,"Photos and celebration plan","who is coming and where you are eating.","guests",7);
   /* One paperwork item arrives already prepared, awaiting approval. */
   preparePaperwork(state.paperwork[1]);
+  state.connections={
+    "gmail":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — bills and school forms spotted"},
+    "google-calendar":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — family events on Date Radar"},
+    "rocket-money":{status:"import-ready",method:"import",demo:true,lastSync:new Date().toISOString(),note:"Example — export imported, subscriptions found"},
+    "google-drive":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — policies in the Vault"}};
+  state.imports=[{id:nid(),source:"rocket-money",label:"Rocket Money export CSV",fileName:"example-rocket-money-export.csv",
+    summary:"Example import — Aura found 6 subscriptions totaling $106.95/month",at:new Date().toISOString()}];
+  state.customProviders=[{id:nid(),name:"City Electric (example)",kind:"utility",addedAt:new Date().toISOString()}];
+  ui.importPreview=null; ui.connModal=null; ui.connMsg="";
   logAudit("Demo household loaded — example bills, shopping, holidays, receipts, paperwork, dates, people, vault, and money leaks. Edit or remove anything; Reset demo restores it.");
   /* Clear any in-progress edits pointing at the previous demo copy. */
   ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.personEditing=null;
