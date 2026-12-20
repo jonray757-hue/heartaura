@@ -1,84 +1,1853 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HeartAura™ — Your AI Family Assistant | Harris Assurance Group</title>
-<meta name="description" content="Harris Assurance Group offers HeartAura™, your AI family assistant: dates, capital, household, bills, shopping, holidays, paperwork and receipts in one place.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%230b1730'/%3E%3Cpath d='M60 92C35 72 28 58 36 46c8-11 22-8 24 4 2-12 16-15 24-4 8 12 1 26-24 46Z' fill='%23c9a227'/%3E%3C/svg%3E">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Heartaura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b1730;--navy2:#102040;--gold:#c9a227;--cream:#f7f1df;--mut:#b9c6dd;--card:#13264a;--line:#2a4470}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,var(--navy),#081126);color:#eef2f8}a{color:var(--gold)}header,main,footer{max-width:1180px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:24px}.brand svg{width:54px;height:54px}.btn{background:var(--gold);color:#141414;border:0;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:18px 0}h2{font-size:32px;margin:38px 0 14px}.lead{font-size:20px;color:var(--mut);max-width:760px;line-height:1.55}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;padding:36px 0}.heroLogo svg{width:min(340px,80vw);height:auto;display:block;margin:auto;filter:drop-shadow(0 18px 40px #0008)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.card{background:linear-gradient(180deg,var(--card),#0e1e3d);border:1px solid var(--line);border-radius:20px;padding:20px}.card h3{margin:0 0 8px}.mut{color:var(--mut);line-height:1.5}.price{font-size:38px;font-weight:900;color:var(--gold)}input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0a1834;color:#fff;margin:5px 0 12px}label{font-size:13px;color:var(--mut);font-weight:700}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.item{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0}.pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button{background:#0a1834;color:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}.tabs button.on{background:var(--gold);color:#111;font-weight:800}img.preview{max-width:100%;border-radius:14px;border:1px solid var(--line)}footer{color:var(--mut);font-size:14px}@media(max-width:760px){.hero{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
-</style></head><body>
-<header><div class="brand"><svg viewBox="0 0 120 120" aria-label="HeartAura logo" role="img"><path d="M15 58 L60 18 L105 58" fill="none" stroke="#f3e5c3" stroke-width="7" stroke-linecap="round"/><path d="M60 92 C35 72 28 58 36 46 C44 35 58 38 60 50 C62 38 76 35 84 46 C92 58 85 72 60 92Z" fill="#c9a227"/><path d="M22 78 A46 46 0 0 0 98 78" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M14 66 A54 54 0 0 0 106 66" fill="none" stroke="#7ea6e8" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="102" cy="52" r="5" fill="#f3e5c3"/></svg><span>HeartAura™</span></div><nav><a class="btn ghost" href="#modules">Modules</a> <a class="btn ghost" href="#pricing">Pricing</a> <a class="btn" href="dashboard.html">Open dashboard</a></nav></header>
-<main>
-<section class="hero"><div><span class="pill">Harris Assurance Group offers HeartAura™, your AI family assistant</span>
-<h1>A warm aura around your family.</h1><p class="lead">Bills, shopping, holidays, school, home, paperwork, receipts — and the capital dates wealthy families cannot miss. One assistant watches every important date, prepares the next step, and brings you a weekly brief to approve.</p>
-<p><a class="btn" href="dashboard.html">Start with your dates</a> <a class="btn ghost" href="dashboard.html#receipts">Scan a receipt</a></p>
-<p class="mut">Family first. Wealth and advisor layer inside. Part of Harris Assurance Group's Virtual Private Family Office offering.</p></div>
-<div class="heroLogo"><svg viewBox="0 0 120 120" aria-label="HeartAura logo" role="img"><path d="M15 58 L60 18 L105 58" fill="none" stroke="#f3e5c3" stroke-width="7" stroke-linecap="round"/><path d="M60 92 C35 72 28 58 36 46 C44 35 58 38 60 50 C62 38 76 35 84 46 C92 58 85 72 60 92Z" fill="#c9a227"/><path d="M22 78 A46 46 0 0 0 98 78" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M14 66 A54 54 0 0 0 106 66" fill="none" stroke="#7ea6e8" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="102" cy="52" r="5" fill="#f3e5c3"/></svg></div></section>
-
-<h2 id="modules">Everything in one place</h2><div class="grid" id="moduleGrid"></div>
-
-<h2>Holiday countdown</h2><div class="grid" id="holidayGrid"></div><div class="card" id="holidayPlan" style="margin-top:16px"><p class="mut">Tap a holiday. HeartAura™ starts the right checklist for the days remaining — gifts, shipping, travel, guests, meals, decor, cards, charity, tax year-end, benefits and open enrollment.</p></div>
-<h2 id="pricing">Pricing</h2><div class="grid">
-<div class="card"><h3>Household</h3><div class="price">$20<span style="font-size:16px">/mo</span></div><p class="mut">Family dates, bills, shopping, holidays, paperwork, receipts, weekly brief.</p></div>
-<div class="card"><h3>Wealth</h3><div class="price">$49<span style="font-size:16px">/mo</span></div><p class="mut">Capital Calendar: timed investments, annuities, insurance, tax, estate and advisor dates with value at stake.</p></div>
-<div class="card"><h3>Advisor / VPFO</h3><div class="price">$199<span style="font-size:16px">/mo</span></div><p class="mut">Households, permissions, advisor/CPA/attorney coordination, approval and audit trail.</p></div></div>
-
-<h2>Questions families ask</h2><div class="grid">
-<div class="card"><h3>What does it track first?</h3><p class="mut">The next date that can cost money or cause stress: a bill, renewal, school form, holiday plan, insurance conversion, Roth window, or investment maturity.</p></div>
-<div class="card"><h3>Who approves actions?</h3><p class="mut">You do. HeartAura™ prepares checklists, drafts and reminders; your approval moves each item forward.</p></div>
-<div class="card"><h3>Is my family data sold?</h3><p class="mut">Your household record is yours to export. This public dashboard stores entries in your browser until account storage is connected.</p></div></div>
-</main>
-<footer>HeartAura™ is a trademark of Harris Assurance Group LLC. Harris Assurance Group offers HeartAura™, your AI family assistant, as part of its Virtual Private Family Office offering. Education and coordination only; legal and tax decisions stay with your attorney and CPA. <a href="../host.html?view=vpfo">VPFO overview</a></footer>
+:root{color-scheme:dark;--bg:#070d1a;--surface:#101a2e;--text:#eef1f6;--dim:#9aa8bf;--border:#24334f;--gold:#c9a227;--gold-bright:#c9a227;--navy:#0b1730;--navy-2:#102040;--sage:#7fb59c;--danger:#e08a7a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Public Sans",system-ui,sans-serif;font-size:16px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role=button],select,summary,input:not([type=checkbox],[type=radio]){min-height:2.25rem}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+input,select,textarea{font:inherit;color:var(--text)}
+a{color:inherit}
+.serif{font-family:"Newsreader",Georgia,serif;font-weight:500}
+.wrap{max-width:72rem;margin:0 auto;padding-left:1rem;padding-right:1rem}
+header.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-top:.75rem;padding-bottom:.75rem}
+.lockup{display:flex;align-items:center;gap:.625rem;color:#fff;text-align:left;padding:0}
+.lockup .serif{font-size:1.25rem;letter-spacing:.02em}
+nav.main{display:flex;gap:.5rem}
+.pill{border-radius:999px;padding:.375rem .75rem;font-size:.875rem;font-weight:600}
+.pill.on{background:rgba(255,255,255,.15);color:#fff}
+.pill.off{color:rgba(255,255,255,.7)}
+.pill.dash-off{background:rgba(255,255,255,.1);color:#fff}
+.pill.dash-on{background:var(--gold-bright);color:var(--navy)}
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;gap:2.5rem;padding-top:2.5rem;padding-bottom:3.5rem}
+@media(min-width:768px){.hero .wrap{grid-template-columns:1fr 1fr;align-items:center;padding-top:4rem}}
+.brandrow{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.brandmark{display:grid;place-items:center;border:1px solid rgba(201,162,39,.4);background:rgba(255,255,255,.05);border-radius:1.5rem;padding:.625rem}
+.brandname{font-size:2.25rem;letter-spacing:.02em;line-height:1.1}
+.brandtag{display:block;margin-top:.25rem;font-size:.875rem;color:rgba(255,255,255,.7)}
+.kicker{font-size:.875rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--gold-bright);margin:0}
+h1.hero-h{font-size:2.25rem;line-height:1.08;margin:.75rem 0 0;font-weight:500}
+@media(min-width:768px){h1.hero-h{font-size:3rem;line-height:1.05}}
+.hero p.lede{margin:1rem 0 0;max-width:32rem;color:rgba(255,255,255,.8);line-height:1.65}
+.btnrow{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.btn-gold{border-radius:999px;background:var(--gold-bright);padding:.625rem 1.25rem;font-weight:700;color:var(--navy);text-decoration:none;display:inline-flex;align-items:center}
+.btn-ghostw{border-radius:999px;border:1px solid rgba(255,255,255,.4);padding:.625rem 1.25rem;font-weight:600;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.hero .fine{margin-top:1rem;font-size:.875rem;color:rgba(255,255,255,.6)}
+.radar{border:1px solid rgba(255,255,255,.15);background:var(--navy-2);border-radius:1rem;padding:1.25rem;box-shadow:0 25px 50px rgba(0,0,0,.35)}
+.radar-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.radar-head h2{font-size:1.25rem;margin:0}
+.radar-head span{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.5)}
+.radar ul{list-style:none;margin:1rem 0 0;padding:0}
+.radar li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0;border-top:1px solid rgba(255,255,255,.1)}
+.radar li:first-child{border-top:0}
+.radar .t{font-weight:600;line-height:1.35}
+.radar .w{font-size:.875rem;color:var(--gold-bright)}
+.radar .v{font-size:1.125rem;flex-shrink:0}
+.radar .note{margin-top:.75rem;font-size:.875rem;color:rgba(255,255,255,.6)}
+.clockwrap{margin-top:1.25rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1.25rem}
+.clock{display:block;width:100%;text-align:left;color:#fff;padding:0}
+.clock.box{background:var(--navy);border-radius:1rem;padding:1.25rem;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+.clock-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem}
+.clock-title{font-size:1.5rem;line-height:1.25}
+.clock-date{font-size:.875rem;font-weight:600;color:var(--gold-bright)}
+.clock-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.75rem}
+.clock-cell{background:rgba(255,255,255,.1);border-radius:.75rem;padding:.625rem .5rem;text-align:center}
+.clock-cell b{display:block;font-size:1.875rem;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.clock-cell span{display:block;margin-top:.25rem;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.6)}
+.clock-bar{display:block;height:6px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.15);margin-top:.75rem}
+.clock-bar i{display:block;height:100%;border-radius:999px;background:var(--gold-bright);transition:width 1s linear}
+.clock-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem;font-size:.875rem}
+.clock-foot .msg{color:rgba(255,255,255,.8)}
+.clock-cta{flex-shrink:0;border-radius:999px;background:var(--gold-bright);padding:.375rem 1rem;font-weight:700;color:var(--navy)}
+section.block{padding-top:3rem;padding-bottom:3rem}
+h2.sec{font-size:1.875rem;margin:0;line-height:1.2}
+.sub{margin:.5rem 0 0;max-width:42rem;color:var(--dim)}
+.grid3{display:grid;gap:1rem;margin-top:2rem}
+@media(min-width:640px){.grid3{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.card{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1.25rem;text-align:left;width:100%}
+.card h3{font-size:1.25rem;margin:0}
+.card p{margin:.5rem 0 0;font-size:.875rem;line-height:1.65;color:var(--dim)}
+.card .cta{margin-top:.75rem;font-size:.875rem;font-weight:700;color:var(--gold);text-decoration:underline;text-underline-offset:4px;padding:0;min-height:2rem}
+.band{background:var(--surface)}
+.steps{display:grid;gap:1.5rem;margin:2rem 0 0;padding:0;list-style:none}
+@media(min-width:768px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps h3{margin:0;font-size:1rem;color:var(--gold);font-family:"Public Sans",sans-serif;font-weight:700}
+.steps p{margin:.375rem 0 0;font-size:.875rem;line-height:1.65;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.chip{border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:.5rem 1rem;font-weight:600;color:var(--text)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.sm{padding:.375rem .75rem;font-size:.875rem;color:var(--dim)}
+.chip.sm.on{color:#fff}
+.chip.xs{padding:.25rem .625rem;font-size:.75rem;color:var(--dim);min-height:2rem}
+.chip.xs.on{color:#fff}
+.narrow{max-width:48rem}
+.audit-q{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem;margin-top:.75rem}
+.audit-q p{margin:0;font-weight:500;line-height:1.4}
+.yn{display:flex;gap:.5rem;margin-top:.75rem}
+.yn button{border-radius:999px;padding:.375rem 1rem;font-size:.875rem;font-weight:700;border:1px solid var(--border);color:var(--dim)}
+.yn button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.score{margin-top:1.5rem;border-radius:1rem;background:var(--navy);padding:1.5rem;color:#fff}
+.score .lab{font-size:.875rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold-bright)}
+.score .num{font-size:3rem;line-height:1.1;margin-top:.25rem}
+.score .num span{font-size:1.5rem;color:rgba(255,255,255,.6)}
+.score ul{margin:.5rem 0 0;padding:0;list-style:none;font-size:.875rem;color:rgba(255,255,255,.85)}
+.score li{margin-top:.375rem}
+.pricing{background:var(--navy);color:#fff}
+.pricing .sub{color:rgba(255,255,255,.75)}
+.plans{display:grid;gap:1rem;margin-top:2rem}
+@media(min-width:768px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{border-radius:1rem;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);padding:1.25rem;text-align:left;color:#fff;width:100%}
+.plan.on{border-color:var(--gold-bright);background:var(--navy-2)}
+.plan h3{font-size:1.25rem;margin:0}
+.plan .price{margin-top:.25rem}
+.plan .price b{font-size:2.25rem;font-weight:500}
+.plan .price span{color:rgba(255,255,255,.6)}
+.plan p{margin:.5rem 0 0;font-size:.875rem;color:rgba(255,255,255,.75)}
+.plan ul{margin:.75rem 0 0;padding:0;list-style:none;font-size:.875rem;color:rgba(255,255,255,.85)}
+.plan li{margin-top:.375rem}
+.waitform{display:flex;flex-direction:column;gap:.75rem;margin-top:2rem;max-width:36rem}
+@media(min-width:640px){.waitform{flex-direction:row}}
+.waitform input{width:100%;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);padding:.625rem 1rem;color:#fff}
+.waitform input::placeholder{color:rgba(255,255,255,.4)}
+.waitform button{flex-shrink:0}
+.faq details{padding:1rem 0;border-top:1px solid var(--border)}
+.faq details:first-of-type{margin-top:1.5rem}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:.5rem 0 0;font-size:.875rem;line-height:1.65;color:var(--dim)}
+footer.foot{background:var(--navy);color:rgba(255,255,255,.7)}
+footer.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding-top:2rem;padding-bottom:2rem}
+footer.foot p{margin:0;font-size:.875rem}
+/* Dashboard */
+.dash{padding-top:1.5rem;padding-bottom:4rem}
+.dash-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
+.dash-head h1{font-size:1.875rem;margin:0;line-height:1.2}
+.dash-head p{margin:.25rem 0 0;font-size:.875rem;color:var(--dim)}
+.search{width:100%;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:.5rem 1rem}
+@media(min-width:640px){.search{width:16rem}}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
+.tab{border-radius:999px;padding:.5rem 1rem;font-size:.875rem;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--dim)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--gold-bright)}
+.tab .badge{margin-left:.5rem;border-radius:999px;background:var(--gold-bright);padding:.125rem .5rem;font-size:.75rem;color:var(--navy)}
+.tab .badge.red{background:var(--danger);color:#fff}
+.stack{margin-top:1.5rem;display:grid;gap:1.5rem}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+@media(min-width:1024px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem}
+.stat b{font-size:1.875rem;font-weight:500;line-height:1.2}
+.stat p{margin:.25rem 0 0;font-size:.875rem;color:var(--dim)}
+.brief{border-radius:1rem;background:var(--navy);padding:1.5rem;color:#fff}
+.brief h2{font-size:1.5rem;margin:0}
+.brief ul{margin:.75rem 0 0;padding:0;list-style:none;color:rgba(255,255,255,.9)}
+.brief li{margin-top:.5rem}
+.brief p{color:rgba(255,255,255,.8)}
+.btnrow2{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.btn-gold-sm{border-radius:999px;background:var(--gold-bright);padding:.5rem 1rem;font-size:.875rem;font-weight:700;color:var(--navy)}
+.btn-ghostw-sm{border-radius:999px;border:1px solid rgba(255,255,255,.4);padding:.5rem 1rem;font-size:.875rem;font-weight:600;color:#fff}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem}
+h2.dsec{font-size:1.5rem;margin:0}
+.link-gold{font-size:.875rem;font-weight:700;color:var(--gold);text-decoration:underline;text-underline-offset:4px;padding:0}
+.areas{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-top:.75rem}
+@media(min-width:1024px){.areas{grid-template-columns:repeat(4,1fr)}}
+.area{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem;text-align:left;width:100%}
+.area.on{border-color:var(--gold-bright)}
+.area h3{font-size:1.125rem;margin:0;line-height:1.35}
+.area p{margin:.25rem 0 0;font-size:.875rem;color:var(--dim)}
+.area p.blurb{font-size:.75rem}
+.listbox{list-style:none;margin:.75rem 0 0;padding:0 1rem;border:1px solid var(--border);background:var(--surface);border-radius:1rem}
+.listbox>li{padding:.25rem 0;border-top:1px solid var(--border)}
+.listbox>li:first-child{border-top:0}
+.daterow{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0}
+.daterow .t{font-weight:600;line-height:1.35}
+.daterow .m{font-size:.875rem;color:var(--dim)}
+.daterow .r{flex-shrink:0;text-align:right}
+.daterow .r .cd{font-weight:700}
+.done-t{text-decoration:line-through;opacity:.6}
+.split{display:grid;gap:1.5rem;margin-top:1.5rem}
+@media(min-width:1024px){.split{grid-template-columns:1fr 360px}}
+.panel{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1.25rem;height:fit-content}
+.panel h2{font-size:1.25rem;margin:0}
+.panel h2.big{font-size:1.5rem}
+.muted{color:var(--dim);font-size:.875rem}
+form.f{display:grid;gap:.75rem;margin-top:1rem}
+label.lab{display:block;font-size:.875rem;font-weight:600;margin-bottom:.25rem}
+.inp{width:100%;border-radius:.5rem;border:1px solid var(--border);background:var(--surface);padding:.5rem .75rem}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.btn-navy{border-radius:999px;background:var(--navy);padding:.5rem 1rem;font-size:.875rem;font-weight:700;color:#fff}
+.btn-navy:disabled{opacity:.5}
+.btn-ghost{border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:.375rem .75rem;font-size:.875rem;font-weight:600}
+.btn-ghost:disabled{opacity:.5}
+.rowbtns{display:flex;flex-wrap:wrap;gap:.5rem;padding-bottom:.75rem}
+.msg{font-size:.875rem;font-weight:600;color:var(--sage);margin-top:.75rem}
+.templates{display:grid;gap:.75rem;margin-top:1rem}
+@media(min-width:640px){.templates{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.templates{grid-template-columns:repeat(3,1fr)}}
+.pack{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem}
+.pack h3{font-size:1.125rem;margin:0}
+.pack p{margin:.25rem 0 0;font-size:.875rem;color:var(--dim)}
+.pack p.items{margin-top:.5rem;font-size:.75rem}
+.pack button{margin-top:.75rem}
+.auditlog{list-style:none;margin:.75rem 0 0;padding:0;font-size:.875rem;color:var(--dim)}
+.auditlog li{margin-top:.375rem}
+.auditlog b{color:var(--text)}
+.paper{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem;margin-top:.75rem}
+.paper-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.paper h3{margin:0;font-weight:600;line-height:1.35;font-size:1rem;font-family:"Public Sans",sans-serif}
+.status{border-radius:999px;padding:.25rem .625rem;font-size:.75rem;font-weight:700;background:var(--bg);color:var(--dim)}
+.status.prep{background:var(--gold-bright);color:var(--navy)}
+.checkbox-box{margin-top:.75rem;border-radius:.75rem;background:var(--bg);padding:.75rem;font-size:.875rem}
+.checkbox-box ol{margin:.375rem 0 0;padding-left:1.25rem}
+.checkbox-box li{margin-top:.25rem}
+.checkbox-box details{margin-top:.5rem}
+.checkbox-box summary{cursor:pointer;font-weight:600}
+.checkbox-box .draft{white-space:pre-wrap;color:var(--dim)}
+.starters h4{margin:0;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.starters>div{margin-top:.75rem}
+.progress{height:8px;overflow:hidden;border-radius:999px;background:var(--bg);margin-top:.75rem}
+.progress i{display:block;height:100%;border-radius:999px;background:var(--sage);transition:width .3s}
+.hgroup h3{font-size:.875rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:1.25rem 0 0;font-family:"Public Sans",sans-serif}
+.htasks{list-style:none;margin:.5rem 0 0;padding:0}
+.htasks li{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--border)}
+.htasks li:first-child{border-top:0}
+.tick{margin-top:2px;display:grid;place-items:center;width:28px;height:28px;min-height:28px;flex-shrink:0;border-radius:999px;border:2px solid var(--border);color:transparent;font-weight:700;padding:0}
+.tick.done{border-color:var(--sage);background:var(--sage);color:#fff}
+.htask-main{flex:1;min-width:0}
+.htask-main .t{font-weight:600;line-height:1.35}
+.htask-main .d{margin-top:2px;font-size:.875rem;color:var(--dim)}
+.htask-main .c{margin-top:.25rem;font-size:.75rem;font-weight:600;color:var(--dim)}
+.htask-r{flex-shrink:0;text-align:right}
+.htask-r .cd{font-weight:700}
+.htask-r .by{font-size:.75rem;color:var(--dim)}
+.remove-link{margin-top:.25rem;font-size:.75rem;font-weight:600;color:var(--dim);text-decoration:underline;text-underline-offset:2px;padding:0;min-height:2rem}
+.inline-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem;margin-top:.75rem}
+.inline-form .grow{flex:1;min-width:13rem}
+.addtask{border-top:1px solid var(--border);padding-top:1rem;margin-top:1.25rem}
+.receipt-hero{border-radius:1rem;background:var(--navy);padding:1.5rem;color:#fff}
+.receipt-hero h2{font-size:1.5rem;margin:0}
+.receipt-hero p{margin:.5rem 0 0;max-width:42rem;color:rgba(255,255,255,.8)}
+.receipt-hero p.priv{margin-top:.75rem;font-size:.875rem;color:rgba(255,255,255,.6)}
+.upload-label{cursor:pointer;border-radius:999px;background:var(--gold-bright);padding:.625rem 1.25rem;font-weight:700;color:var(--navy);display:inline-flex;align-items:center;min-height:2.25rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.updates{list-style:none;margin:.75rem 0 0;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.1);font-size:.875rem}
+.updates li{margin-top:.25rem}
+.alertbox{border:1px solid var(--danger);background:var(--surface);border-radius:1rem;padding:1.25rem}
+.alertbox h3{font-size:1.25rem;margin:0;color:var(--danger)}
+.alertbox ul{margin:.5rem 0 0;padding:0;list-style:none;font-size:.875rem}
+.alertbox li{margin-top:.375rem}
+.draftbox{border:2px solid var(--gold-bright);background:var(--surface);border-radius:1rem;padding:1.25rem}
+.draftbox h3{font-size:1.5rem;margin:0}
+.draft-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.draft-head img{max-height:10rem;border-radius:.5rem;border:1px solid var(--border);object-fit:contain}
+.f5{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+@media(min-width:1024px){.f5{grid-template-columns:repeat(5,1fr)}}
+.f4{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+@media(min-width:1024px){.f4{grid-template-columns:repeat(4,1fr)}}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:.875rem;font-weight:600;padding:0}
+.itemrow{display:flex;gap:.5rem;margin-top:.5rem}
+.itemrow .amt{width:7rem;flex-shrink:0}
+.checks{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;font-size:.875rem;font-weight:600}
+.checks label{display:flex;align-items:center;gap:.5rem;min-height:2.25rem}
+.subgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-top:.75rem}
+@media(min-width:1024px){.subgrid{grid-template-columns:repeat(4,1fr)}}
+.subcard{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem}
+.subcard h4{font-size:1.125rem;margin:0;line-height:1.35}
+.subcard .amt{margin-top:.25rem;font-size:1.5rem}
+.subcard .amt span{font-size:.875rem;color:var(--dim)}
+.subcard p{margin:0;font-size:.75rem;color:var(--dim)}
+.totals{display:grid;gap:.75rem;margin-top:.75rem}
+@media(min-width:640px){.totals{grid-template-columns:1fr 1fr}}
+.totals .card h4{margin:0;font-size:1rem;font-family:"Public Sans",sans-serif;font-weight:700}
+.totals ul{list-style:none;margin:.5rem 0 0;padding:0;font-size:.875rem}
+.totals li{display:flex;justify-content:space-between;gap:.75rem;margin-top:.25rem}
+.receipt{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem;margin-top:.75rem}
+.receipt-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.receipt h4{font-size:1.25rem;margin:0;line-height:1.35}
+.receipt .total{font-size:1.5rem;flex-shrink:0}
+.pricealert{margin-top:.5rem;border-radius:.5rem;background:var(--bg);padding:.5rem .75rem;font-size:.875rem;font-weight:600;color:var(--danger)}
+.tagrow{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem;font-size:.75rem;font-weight:600}
+.tag{border-radius:999px;background:var(--bg);padding:.25rem .625rem}
+.receipt details{margin-top:.5rem;font-size:.875rem}
+.receipt summary{cursor:pointer;font-weight:600}
+.receipt details ul{list-style:none;margin:.375rem 0 0;padding:0;color:var(--dim)}
+.receipt details li{display:flex;justify-content:space-between;gap:.75rem;margin-top:.25rem}
+.receipt details img{margin-top:.5rem;max-height:24rem;border-radius:.5rem;border:1px solid var(--border);object-fit:contain;max-width:100%}
+.people{display:grid;gap:.75rem;margin:1rem 0 0;padding:0;list-style:none}
+@media(min-width:640px){.people{grid-template-columns:1fr 1fr}}
+.person{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem}
+.person-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.person h3{font-size:1.125rem;margin:0;line-height:1.35}
+.role{flex-shrink:0;border-radius:999px;background:var(--bg);padding:.25rem .625rem;font-size:.75rem;font-weight:700;color:var(--dim)}
+.vault-grid{display:grid;gap:1.5rem;margin-top:1.5rem}
+@media(min-width:1024px){.vault-grid{grid-template-columns:1fr 1fr}}
+.doclist{list-style:none;margin:1rem 0 0;padding:0}
+.doclist li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem 0;border-top:1px solid var(--border)}
+.doclist li:first-child{border-top:0}
+.seg{display:flex;gap:.375rem;flex-wrap:wrap}
+.seg button{border-radius:999px;padding:.25rem .625rem;font-size:.75rem;font-weight:700;text-transform:capitalize;border:1px solid var(--border);color:var(--dim);min-height:2rem}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.advisor-hero{border-radius:1rem;background:var(--navy);padding:1.5rem;color:#fff}
+.advisor-hero h2{font-size:1.5rem;margin:0}
+.advisor-hero p{margin:.5rem 0 0;max-width:42rem;color:rgba(255,255,255,.8)}
+.advisor-hero p.coord{margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)}
+.openitems{list-style:none;margin:.75rem 0 0;padding:0;font-size:.875rem}
+.openitems li{margin-top:.5rem}
+.cap{text-transform:capitalize}
+</style>
+</head>
+<body>
+<div id="app"></div>
 <script>
-const MODULES=[["Date Radar","Every expiry, renewal and deadline with countdown and value at stake."],["Capital Calendar","Annuities, CDs, bonds, private lockups, insurance, 1031, Roth, RMD, RSU and estate dates."],["Household","Bills, subscriptions, shopping, pantry, gifts, holidays, travel, guests and budgets."],["Paperwork Autopilot","Forms, renewals, claims, disputes, refunds, rebates and beneficiary reviews prepared for approval."],["Receipts","Upload a receipt photo, confirm the important numbers, update subscriptions, warranties and returns."],["Weekly Brief","Decisions, leaks, risks and opportunities in one Sunday-ready brief."]];
-document.getElementById('moduleGrid').innerHTML=MODULES.map(m=>`<div class="card"><h3>${m[0]}</h3><p class="mut">${m[1]}</p></div>`).join('');
-const KEY='heartaura_v1';let S=JSON.parse(localStorage.getItem(KEY)||'{"items":[],"receipts":[]}');let tab='dates';
-const CATS={dates:'Dates & Capital',household:'Household',bills:'Bills & Shopping',holidays:'Holidays',paperwork:'Paperwork',receipts:'Receipts'};
-function save(){localStorage.setItem(KEY,JSON.stringify(S));render()}
-function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function days(d){return d?Math.ceil((new Date(d)-new Date())/864e5):''}
-function renderTabs(){document.getElementById('tabs').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${v}</button>`).join('')}
-function list(cat){const a=S.items.filter(i=>i.cat===cat).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999'));return a.length?a.map(i=>`<div class="item"><div><b>${esc(i.title)}</b><div class="mut">${esc(i.date||'')} ${i.date?'· '+days(i.date)+' days':''} ${i.amount?'· $'+esc(i.amount):''}<br>${esc(i.note||'')}</div></div><button class="btn ghost" onclick="doneItem('${i.id}')">${i.done?'Reopen':'Done'}</button></div>`).join(''):'<p class="mut">Nothing here yet. Add the first date or task below.</p>'}
-function doneItem(id){const i=S.items.find(x=>x.id===id);if(i)i.done=!i.done;save()}
-function addItem(e){e.preventDefault();const f=new FormData(e.target);S.items.push({id:Date.now()+'',cat:tab,title:f.get('title'),date:f.get('date'),amount:f.get('amount'),note:f.get('note')});save()}
-function render(){renderTabs();const p=document.getElementById('panel');
- if(tab==='receipts'){p.innerHTML=`<h3 id="receipts">Receipts</h3><p class="mut">Upload a photo. HeartAura™ reads what it can in your browser, pulls only the important numbers, and waits for your confirm before updating anything.</p>
- <label>Receipt photo<input type="file" id="rfile" accept="image/*"></label><div id="rprev"></div>
- <label>Receipt text (paste or correct the read)<textarea id="rtext" rows="5" placeholder="Netflix $15.49 Visa ••4242 renewal Jan 15"></textarea></label>
- <button class="btn" onclick="extractReceipt()">Extract important numbers</button><div id="rform"></div>
- <h3>Receipt vault</h3>${S.receipts.length?S.receipts.map(r=>`<div class="item"><div><b>${esc(r.merchant)}</b><div class="mut">${esc(r.date)} · $${esc(r.total)} · tax $${esc(r.tax||'0')} · ${esc(r.category)} ${r.renewal?'· renewal '+esc(r.renewal):''}</div></div></div>`).join(''):'<p class="mut">No receipts saved yet.</p>'}`;
-  document.getElementById('rfile').onchange=async e=>{const file=e.target.files[0];if(!file)return;document.getElementById('rprev').innerHTML=`<img class="preview" src="${URL.createObjectURL(file)}">`;
-   if('TextDetector' in window){try{const bmp=await createImageBitmap(file);const blocks=await new TextDetector().detect(bmp);document.getElementById('rtext').value=blocks.map(b=>b.rawValue).join('\n')}catch(_){}}
-   if(!document.getElementById('rtext').value)document.getElementById('rtext').value=file.name.replace(/[-_]/g,' ');};
- } else {p.innerHTML=`<h3>${CATS[tab]}</h3>${list(tab)}<form onsubmit="addItem(event)"><div class="row"><label>Title<input name="title" required placeholder="${tab==='bills'?'Netflix':tab==='holidays'?'Holiday gifts':'Annuity surrender date'}"></label><label>Date<input name="date" type="date"></label><label>Amount / value at stake<input name="amount" inputmode="decimal" placeholder="15.49"></label></div><label>Next step / note<input name="note" placeholder="Decision, owner, advisor, checklist"></label><button class="btn">Add to HeartAura™</button></form>`}
- const soon=S.items.filter(i=>!i.done&&i.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
- const subs=S.receipts.filter(r=>r.category==='subscription');
- document.getElementById('brief').innerHTML=`<p class="mut"><b style="color:#fff">This week:</b> ${soon.length?soon.map(i=>`${esc(i.title)} (${days(i.date)}d)`).join(' · '):'add your first dates and HeartAura™ builds the brief.'}</p><p class="mut">Subscriptions tracked: ${subs.length} · Receipts saved: ${S.receipts.length} · Open items: ${S.items.filter(i=>!i.done).length}</p>`;
+"use strict";
+/* Heartaura — public static copy of the private Heartaura Space.
+   Same Overview + Dashboard, running entirely in the browser. */
+var MARK = '<svg viewBox="0 0 64 64" width="SIZE" height="SIZE" role="img" aria-label="Heartaura logo"><path d="M11 25C15 12.5 30.5 6 44.5 10" fill="none" stroke="#e8c766" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/><path d="M7.5 43.5C13.5 56 42 60.5 55.5 40.5" fill="none" stroke="#e8c766" stroke-width="3.2" stroke-linecap="round"/><path d="M15.5 31.5L32 16.5L48.5 31.5" fill="none" stroke="#f5ecd2" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 52.5C22.4 44.8 19 39.2 19 34.1c0-4.3 3.2-7.6 7.1-7.6 2.5 0 4.8 1.4 5.9 3.5 1.1-2.1 3.4-3.5 5.9-3.5 3.9 0 7.1 3.3 7.1 7.6 0 5.1-3.4 10.7-13 18.4Z" fill="#c9a227"/><path d="M24.5 31.5c-1.6 1.2-2.4 3-2.2 5" fill="none" stroke="#f5ecd2" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/><circle cx="56" cy="39.5" r="3.4" fill="#f5ecd2" stroke="#0b1730" stroke-width="1.4"/><path d="M54.9 39.5l.9.9 1.6-1.8" fill="none" stroke="#0b1730" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function mark(px){ return MARK.split("SIZE").join(String(px)); }
+function lockup(px, fs){ return '<span class="lockup" style="pointer-events:none">' + mark(px) + '<span class="serif" style="font-size:' + fs + '">Heartaura</span></span>'; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function isoLocal(d){ var p=function(n){return String(n).padStart(2,"0");}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function addDays(base, n){ var d=new Date(base+"T00:00:00"); d.setDate(d.getDate()+n); return isoLocal(d); }
+function todayIso(){ return isoLocal(new Date()); }
+function daysUntil(dateStr){ var t=new Date(); t.setHours(0,0,0,0); var due=new Date(dateStr+"T00:00:00"); return Math.round((due-t)/86400000); }
+function fmtMoney(n){ if(n==null) return ""; return n>=1000000 ? "$"+(n/1000000).toFixed(2)+"M" : "$"+n.toLocaleString(); }
+function fmtDate(s){ return new Date(s+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function countdownLabel(days){ if(days<0) return Math.abs(days)+"d overdue"; if(days===0) return "Today"; if(days===1) return "Tomorrow"; if(days<60) return "in "+days+" days"; if(days<730) return "in "+Math.round(days/30.4)+" months"; return "in "+(days/365).toFixed(1)+" years"; }
+function fmtCents(c){ if(c==null) return "—"; return "$"+(c/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function urgencyColor(days){ if(days<0) return "var(--danger)"; if(days<=30) return "var(--gold)"; return "var(--sage)"; }
+function normName(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,""); }
+var _id = 100;
+function nid(){ return ++_id; }
+var CATEGORIES=[{id:"capital",label:"Capital"},{id:"household",label:"Household"},{id:"family",label:"Family"},{id:"tax",label:"Tax"},{id:"insurance",label:"Insurance"},{id:"documents",label:"Documents"}];
+var PAPER_KINDS=[{id:"form",label:"Form"},{id:"renewal",label:"Renewal"},{id:"claim",label:"Claim"},{id:"dispute",label:"Dispute"},{id:"refund",label:"Refund"},{id:"rebate",label:"Rebate"},{id:"beneficiary",label:"Beneficiary review"},{id:"document",label:"Document review"}];
+var DATE_TEMPLATES=[
+ {title:"Annuity surrender period ends",category:"capital",hint:"10-year money finally free to move"},
+ {title:"CD / Treasury maturity",category:"capital",hint:"Reinvest before it idles"},
+ {title:"Term life conversion deadline",category:"insurance",hint:"Convert without new underwriting"},
+ {title:"1031 exchange 45-day identification",category:"capital",hint:"Miss it and the tax bill lands"},
+ {title:"Roth conversion window closes",category:"tax",hint:"Year-end bracket room expires"},
+ {title:"Beneficiary review",category:"documents",hint:"Accounts, policies, will"},
+ {title:"Passport renewal",category:"family",hint:"Six-month rule for many countries"},
+ {title:"Subscription / warranty renewal",category:"household",hint:"Cancel before it auto-charges"}];
+var EXAMPLE_RADAR=[
+ {title:"Electric bill — autopay check",when:"in 3 days",value:"$186"},
+ {title:"School forms due",when:"in 6 days",value:"—"},
+ {title:"Holiday travel — book before prices jump",when:"in 19 days",value:"$1,400 budget"},
+ {title:"Weekly groceries & pantry restock",when:"Saturday",value:"$220"}];
+var MODULES=[
+ {name:"Bills & Subscriptions",tab:"household",cta:"Run bills & subscriptions",body:"Electric, internet, phones, insurance, streaming — every bill and subscription with its due date and amount, flagged before it charges so nothing surprises the family budget."},
+ {name:"Receipts, Read For You",tab:"receipts",cta:"Scan a receipt",body:"Snap a photo of any receipt — Netflix, groceries, the electric bill. Heartaura reads it, pulls only the important numbers, and updates your subscriptions, bills, and deadlines. If a price creeps up, you hear about it."},
+ {name:"Shopping, Pantry & Gifts",tab:"household",cta:"Open shopping & pantry",body:"The weekly shop, pantry staples running low, household reorders, and birthday gifts to buy — one running list everyone can add to, cleared as you go."},
+ {name:"Holiday Countdown & Checklist",tab:"holidays",cta:"Open the holiday countdown",body:"A live countdown clock to the next holiday. Tap it and Heartaura builds the checklist with real deadlines — gifts shipped before the cutoff, travel booked before prices jump, meal, guests, and budget handled in time."},
+ {name:"Home, Cars, Pets & Family",tab:"household",cta:"Open home & family",body:"Home maintenance, car service, pet care, school deadlines, doctor appointments, and prescription refills — the everyday running of a family, handled."},
+ {name:"Paperwork, Handled",tab:"paperwork",cta:"Try the paperwork queue",body:"Forms, renewals, claims, refunds, and rebates. Drop it in the inbox; Heartaura prepares the checklist and draft. You approve, and only then it moves."},
+ {name:"Important Dates",tab:"dates",cta:"Open the Date Radar",body:"Passports, licenses, warranties, insurance deadlines — and, for households with investments, surrender periods, maturities, and tax windows watched with the value at stake on each date."},
+ {name:"Documents & Trusted People",tab:"vault",cta:"Open the vault",body:"Will, policies, deeds, and the people who matter — family, a trusted contact, and, when you need them, your advisor, CPA, and attorney."},
+ {name:"The Weekly Brief",tab:"overview",cta:"See your weekly brief",body:"Every Sunday, in plain language: bills due, shopping to clear, school and holiday clocks, what needs a decision, and what can wait. Prepared for you, approved by you."}];
+var AUDIT_QS=[
+ {q:"Do you know every bill and subscription coming due this month — and what each one charges?",gap:"Bills & subscriptions — surprises hiding in autopay"},
+ {q:"Is there one shopping and pantry list the whole household actually uses?",gap:"Shopping & pantry — running out, double-buying, forgotten gifts"},
+ {q:"Are holidays, travel, and guests planned early, with a budget you trust?",gap:"Holidays & travel — last-minute prices and scramble"},
+ {q:"Are home, car, pet, school, and medical dates all tracked in one place?",gap:"Home & family — maintenance, school, and appointments slipping"},
+ {q:"Could your spouse or a trusted person find every policy, account, and document within an hour?",gap:"Documents scattered — no single vault checklist"},
+ {q:"If you have investments or policies with end dates, do you know when each one unlocks, matures, or expires?",gap:"Timed money unwatched — surrender, maturity, and lockup dates"}];
+var PLANS=[
+ {id:"household",name:"Household",price:20,blurb:"For everyday families: bills, shopping, holidays, school, home, dates, and paperwork — the whole household, run.",features:["Date Radar + Paperwork Autopilot","Receipt scanning — prices tracked to the cent","Bills, shopping, holidays, home & family","Weekly Brief + trusted contact"]},
+ {id:"wealth",name:"Wealth",price:49,blurb:"The premium layer inside Heartaura, for households with investments, policies, and timed money to watch.",features:["Everything in Household","Capital dates with value-at-stake alerts","Advisor, CPA & attorney coordination"]},
+ {id:"advisor",name:"Advisor",price:199,blurb:"For advisors who want every client family looked after between meetings.",features:["Client date radars under your brand","Paperwork queue per household","Deadline alerts before clients miss"]}];
+var TEMPLATE_PACKS=[
+ {name:"Layoff / exit",blurb:"COBRA, severance, rollover clocks",items:[
+   {title:"COBRA election deadline",category:"insurance",offsetDays:60},
+   {title:"401(k) rollover decision",category:"capital",offsetDays:90},
+   {title:"Severance payout schedule ends",category:"household",offsetDays:120},
+   {title:"Unemployment benefits review",category:"household",offsetDays:30}]},
+ {name:"Retirement",blurb:"Income start dates and tax windows",items:[
+   {title:"Social Security claiming review",category:"tax",offsetDays:180},
+   {title:"Roth conversion window",category:"tax",offsetDays:300},
+   {title:"Pension election deadline",category:"capital",offsetDays:90},
+   {title:"Beneficiary review — all accounts",category:"documents",offsetDays:30}]},
+ {name:"Turning 65",blurb:"Medicare and coverage clocks",items:[
+   {title:"Medicare enrollment window opens",category:"insurance",offsetDays:90},
+   {title:"Medicare enrollment window closes",category:"insurance",offsetDays:270},
+   {title:"HSA contribution cutoff review",category:"tax",offsetDays:60},
+   {title:"Long-term care coverage review",category:"insurance",offsetDays:180}]},
+ {name:"New baby",blurb:"Coverage, documents, guardians",items:[
+   {title:"Add baby to health coverage",category:"family",offsetDays:30},
+   {title:"Update will and guardianship",category:"documents",offsetDays:90},
+   {title:"Beneficiary review — new family",category:"documents",offsetDays:60},
+   {title:"529 / education savings opened",category:"capital",offsetDays:120}]},
+ {name:"Homeowner",blurb:"Warranties, insurance, maintenance",items:[
+   {title:"Home insurance renewal review",category:"insurance",offsetDays:330},
+   {title:"Appliance warranty expirations",category:"household",offsetDays:180},
+   {title:"Property tax installment",category:"tax",offsetDays:150},
+   {title:"HVAC service due",category:"household",offsetDays:180}]},
+ {name:"Caregiver",blurb:"Parent coverage and documents",items:[
+   {title:"Parent Medicare review",category:"family",offsetDays:90},
+   {title:"Power of attorney on file check",category:"documents",offsetDays:30},
+   {title:"Long-term care policy review",category:"insurance",offsetDays:180},
+   {title:"Advance directive review",category:"documents",offsetDays:120}]},
+ {name:"Wealthy household",blurb:"Timed money and estate clocks",items:[
+   {title:"Private placement lockup review",category:"capital",offsetDays:365},
+   {title:"GRAT / estate structure review",category:"tax",offsetDays:180},
+   {title:"RSU vesting and tax-lot review",category:"capital",offsetDays:90},
+   {title:"Term conversion deadlines",category:"insurance",offsetDays:270}]}];
+var SUGGESTED_DOCS=[
+ {title:"Will",category:"estate"},{title:"Revocable trust",category:"estate"},
+ {title:"Power of attorney",category:"estate"},{title:"Advance directive",category:"medical"},
+ {title:"Life insurance policies",category:"insurance"},{title:"Home deed",category:"property"},
+ {title:"Passports",category:"identity"},{title:"Last 3 years tax returns",category:"tax"}];
+var ROLE_LABELS={owner:"Owner",spouse:"Spouse / partner",family:"Family",trusted:"Trusted contact",advisor:"Financial advisor",cpa:"CPA",attorney:"Attorney",entity:"Entity / trust / business"};
+var HOUSEHOLD_AREAS=[
+ {id:"bills",label:"Bills & Subscriptions",blurb:"Due dates, autopay, renewals",
+  kinds:[{id:"bill",label:"Bill"},{id:"subscription",label:"Subscription"}],
+  templates:[{title:"Electric bill",kind:"bill",recurrence:"monthly"},{title:"Mortgage / rent",kind:"bill",recurrence:"monthly"},{title:"Internet & phones",kind:"bill",recurrence:"monthly"},{title:"Streaming subscriptions review",kind:"subscription",recurrence:"monthly"},{title:"Insurance premium",kind:"bill",recurrence:"monthly"}]},
+ {id:"shopping",label:"Shopping, Pantry & Gifts",blurb:"Lists, staples, reorders, gifts",
+  kinds:[{id:"shopping",label:"Shopping list"},{id:"pantry",label:"Pantry"},{id:"reorder",label:"Reorder"},{id:"gift",label:"Gift"}],
+  templates:[{title:"Weekly groceries",kind:"shopping",recurrence:"weekly"},{title:"Pantry staples running low",kind:"pantry",recurrence:"once"},{title:"Reorder household supplies",kind:"reorder",recurrence:"monthly"},{title:"Birthday gift to buy",kind:"gift",recurrence:"once"}]},
+ {id:"holidays",label:"Holidays, Travel & Guests",blurb:"Plans, bookings, guests, budgets",
+  kinds:[{id:"holiday",label:"Holiday plan"},{id:"travel",label:"Travel"},{id:"guest",label:"Guests"},{id:"budget",label:"Budget"}],
+  templates:[{title:"Holiday gift budget",kind:"budget",recurrence:"yearly"},{title:"Book holiday travel",kind:"travel",recurrence:"once"},{title:"Guest list, rooms & meals",kind:"guest",recurrence:"once"},{title:"Holiday meal plan & shopping",kind:"holiday",recurrence:"yearly"}]},
+ {id:"home",label:"Home, Cars, Pets & Family",blurb:"Maintenance, school, medical",
+  kinds:[{id:"maintenance",label:"Home maintenance"},{id:"car",label:"Car"},{id:"pet",label:"Pet"},{id:"school",label:"School"},{id:"medical",label:"Medical"}],
+  templates:[{title:"HVAC filter & service",kind:"maintenance",recurrence:"quarterly"},{title:"Car oil, tires & registration",kind:"car",recurrence:"yearly"},{title:"Pet vet, shots & food",kind:"pet",recurrence:"yearly"},{title:"School forms & deadlines",kind:"school",recurrence:"once"},{title:"Medical appointment / prescription refill",kind:"medical",recurrence:"monthly"}]}];
+var RECEIPT_CATEGORIES=[
+ {id:"subscription",label:"Subscription"},{id:"groceries",label:"Groceries"},{id:"dining",label:"Dining"},
+ {id:"shopping",label:"Shopping"},{id:"bills",label:"Bills & utilities"},{id:"household",label:"Household"},
+ {id:"travel",label:"Travel"},{id:"health",label:"Health"},{id:"home",label:"Home"},{id:"other",label:"Other"}];
+var HOLIDAY_CATEGORY_LABELS={gifts:"Gifts & cards",travel:"Travel",food:"Food & drink",guests:"Guests",home:"Home",budget:"Budget",family:"Family",other:"To do"};
+
+/* State — seeded to match the private Space screenshots. */
+var T = todayIso();
+var state = {
+  view:"landing", tab:"overview", search:"",
+  dates:[
+    {id:1,title:"Beneficiary review",category:"documents",dueDate:addDays(T,7),valueAtStake:null,owner:"",notes:"",status:"watching"},
+    {id:2,title:"Roth conversion window closes",category:"tax",dueDate:addDays(T,91),valueAtStake:4500,owner:"",notes:"",status:"watching"},
+    {id:3,title:"GRAT / estate structure review",category:"tax",dueDate:addDays(T,183),valueAtStake:null,owner:"",notes:"",status:"watching"},
+    {id:4,title:"Term conversion deadlines",category:"insurance",dueDate:addDays(T,274),valueAtStake:null,owner:"",notes:"",status:"watching"},
+    {id:5,title:"Private placement lockup review",category:"capital",dueDate:addDays(T,365),valueAtStake:null,owner:"",notes:"",status:"watching"}
+  ],
+  paperwork:[], household:[], people:[], documents:[], leaks:[], receipts:[], holidayTasks:[],
+  audit:[], waitlist:[]
+};
+var ui = {
+  auditAnswers:[null,null,null,null,null,null], plan:"household", waitMsg:"",
+  packAnchor:T, packMsg:"",
+  dateFilter:"all", dateEditing:null, dateMsg:"", dateForm:{title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""},
+  paperFilter:"all", paperEditing:null, paperMsg:"", preparingId:null, paperForm:{title:"",kind:"form",dueDate:"",amount:"",details:""},
+  hhFilter:"all", hhEditing:null, hhMsg:"", hhForm:{title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""},
+  peopleMsg:"", vaultMsg:"",
+  holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
+  receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0
+};
+function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
+function sortedDates(){ return state.dates.slice().sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);}); }
+
+/* Holidays */
+function nthWeekday(year,month,weekday,n){ var d=new Date(year,month,1); d.setDate(1+((weekday-d.getDay()+7)%7)+(n-1)*7); return d; }
+function lastWeekday(year,month,weekday){ var d=new Date(year,month+1,0); d.setDate(d.getDate()-((d.getDay()-weekday+7)%7)); return d; }
+function easterSunday(year){ var a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31)-1,day=((h+l-7*m+114)%31)+1; return new Date(year,month,day); }
+function holidaysForYear(year){
+  var fixed=[["new-years-day","New Year's Day",0,1],["valentines","Valentine's Day",1,14],["independence-day","Independence Day",6,4],["halloween","Halloween",9,31],["christmas","Christmas",11,25],["new-years-eve","New Year's Eve",11,31]];
+  var floating=[["easter","Easter",easterSunday(year)],["mothers-day","Mother's Day",nthWeekday(year,4,0,2)],["memorial-day","Memorial Day",lastWeekday(year,4,1)],["fathers-day","Father's Day",nthWeekday(year,5,0,3)],["labor-day","Labor Day",nthWeekday(year,8,1,1)],["thanksgiving","Thanksgiving",nthWeekday(year,10,4,4)]];
+  return fixed.map(function(x){return{key:x[0]+"-"+year,name:x[1],date:isoLocal(new Date(year,x[2],x[3]))};})
+    .concat(floating.map(function(x){return{key:x[0]+"-"+year,name:x[1],date:isoLocal(x[2])};}));
 }
-function extractReceipt(){const t=document.getElementById('rtext').value;const money=[...t.matchAll(/\$?\s*(\d+\.\d{2})/g)].map(m=>parseFloat(m[1]));const total=money.length?Math.max(...money).toFixed(2):'';const tax=(t.match(/tax[^0-9]*(\d+\.\d{2})/i)||[])[1]||'';const merchant=(t.trim().split(/\n/)[0]||'').replace(/\$.*$/,'').trim().slice(0,40);const last4=(t.match(/(?:••|\*\*|ending)\s*(\d{4})/)||[])[1]||'';
- document.getElementById('rform').innerHTML=`<form onsubmit="saveReceipt(event)"><div class="row"><label>Merchant<input name="merchant" value="${esc(merchant)}" required></label><label>Date<input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>Total<input name="total" value="${total}" required></label><label>Tax<input name="tax" value="${tax}"></label><label>Category<select name="category"><option>subscription</option><option>shopping</option><option>household</option><option>holiday</option><option>capital</option><option>other</option></select></label><label>Payment last 4<input name="last4" value="${last4}"></label><label>Renewal / warranty / return date<input name="renewal" type="date"></label></div><button class="btn">Confirm and update trackers</button></form>`}
-function saveReceipt(e){e.preventDefault();const f=new FormData(e.target);const r=Object.fromEntries(f.entries());const prev=S.receipts.filter(x=>x.merchant.toLowerCase()===r.merchant.toLowerCase()).pop();S.receipts.push(r);
- S.items.push({id:Date.now()+'r',cat:r.category==='subscription'?'bills':'household',title:r.merchant+' receipt',date:r.renewal||r.date,amount:r.total,note:(prev&&prev.total!==r.total?`Price changed $${prev.total} → $${r.total}. `:'')+'Updated from confirmed receipt.'});
- if(r.renewal)S.items.push({id:Date.now()+'d',cat:'dates',title:r.merchant+' renewal / warranty / return',date:r.renewal,amount:r.total,note:'From receipt vault.'});
- save()}
+function upcomingHolidays(count){
+  var today=todayIso(), year=new Date().getFullYear();
+  return holidaysForYear(year).concat(holidaysForYear(year+1))
+    .filter(function(h){return h.date>=today;})
+    .sort(function(a,b){return a.date.localeCompare(b.date);}).slice(0,count);
+}
+function nextHoliday(){ return upcomingHolidays(1)[0] || {key:"christmas",name:"Christmas",date:todayIso()}; }
+
+function clockFace(holiday, onOpen){
+  var target=new Date(holiday.date+"T00:00:00").getTime();
+  var diff=Math.max(0,target-Date.now());
+  var days=Math.floor(diff/86400000), hours=Math.floor((diff%86400000)/3600000),
+      mins=Math.floor((diff%3600000)/60000), secs=Math.floor((diff%60000)/1000);
+  var mine=state.holidayTasks.filter(function(t){return t.holidayKey===holiday.key;});
+  var done=mine.filter(function(t){return t.status==="done";}).length;
+  var pct=Math.min(100,Math.max(0,((90-diff/86400000)/90)*100));
+  var cells=[[days,"days"],[hours,"hrs"],[mins,"min"],[secs,"sec"]];
+  var nextDue=mine.filter(function(t){return t.status==="open";}).map(function(t){return t.dueDate;}).sort()[0]||holiday.date;
+  var msg = mine.length===0 ? "No checklist yet — Heartaura knows what belongs on it."
+    : done+" of "+mine.length+" checklist tasks done"+(mine.length-done>0 ? " · next due "+fmtDate(nextDue) : " · all done");
+  return '<span class="clock-head"><span class="serif clock-title">'
+    + esc(days===0&&diff===0 ? holiday.name+" is today" : holiday.name+" countdown")
+    + '</span><span class="clock-date">'+fmtDate(holiday.date)+'</span></span>'
+    + '<span class="clock-cells" aria-label="'+days+' days, '+hours+' hours, '+mins+' minutes until '+esc(holiday.name)+'">'
+    + cells.map(function(c){return '<span class="clock-cell"><b class="serif" data-cell="'+c[1]+'">'+String(c[0]).padStart(2,"0")+'</b><span>'+c[1]+'</span></span>';}).join("")
+    + '</span><span class="clock-bar" aria-hidden="true"><i data-bar style="width:'+pct+'%"></i></span>'
+    + '<span class="clock-foot"><span class="msg">'+esc(msg)+'</span>'
+    + (onOpen ? '<span class="clock-cta">'+(mine.length===0?"Start the checklist →":"Open the checklist →")+'</span>' : "")
+    + '</span>';
+}
+function holidayClock(holiday, opts){
+  opts=opts||{};
+  if(!opts.onOpen) return '<div class="clock box" data-clock="'+esc(holiday.date)+'">'+clockFace(holiday,false)+'</div>';
+  return '<button type="button" class="clock'+(opts.bare?"":" box")+'" data-clock="'+esc(holiday.date)+'" data-action="open-dash" data-tab="holidays" aria-label="'+esc(holiday.name)+' countdown. Open the '+esc(holiday.name)+' checklist">'+clockFace(holiday,true)+'</button>';
+}
+function tickClocks(){
+  document.querySelectorAll("[data-clock]").forEach(function(el){
+    var target=new Date(el.getAttribute("data-clock")+"T00:00:00").getTime();
+    var diff=Math.max(0,target-Date.now());
+    var vals={days:Math.floor(diff/86400000),hrs:Math.floor((diff%86400000)/3600000),min:Math.floor((diff%3600000)/60000),sec:Math.floor((diff%60000)/1000)};
+    el.querySelectorAll("[data-cell]").forEach(function(c){ c.textContent=String(vals[c.getAttribute("data-cell")]).padStart(2,"0"); });
+    var bar=el.querySelector("[data-bar]");
+    if(bar) bar.style.width=Math.min(100,Math.max(0,((90-diff/86400000)/90)*100))+"%";
+  });
+}
+setInterval(tickClocks,1000);
+/* ---------------- Landing ---------------- */
+function landingHTML(){
+  var watching=sortedDates().filter(function(d){return d.status==="watching";});
+  var radar=watching.length ? watching.slice(0,4).map(function(d){
+    return {title:d.title,when:countdownLabel(daysUntil(d.dueDate)),value:fmtMoney(d.valueAtStake)||"—"};
+  }) : EXAMPLE_RADAR;
+  var answered=ui.auditAnswers.filter(function(a){return a!==null;}).length;
+  var score=answered===AUDIT_QS.length ? Math.round(ui.auditAnswers.filter(function(a){return a===true;}).length/AUDIT_QS.length*100) : null;
+  var gaps=AUDIT_QS.filter(function(_,i){return ui.auditAnswers[i]===false;});
+  var plan=PLANS.filter(function(p){return p.id===ui.plan;})[0];
+  var h='';
+  h+='<main><section class="hero"><div class="wrap"><div>'
+    +'<div class="brandrow"><span class="brandmark">'+mark(64)+'</span><span><span class="serif brandname">Heartaura</span><span class="brandtag">A warm aura around your family.</span></span></div>'
+    +'<p class="kicker">For busy families · Your AI steward</p>'
+    +'<h1 class="serif hero-h">One helper who knows your household — and keeps it running.</h1>'
+    +'<p class="lede">Bills, shopping, holidays, school, home, important dates, and the paperwork pile — Heartaura keeps track of it all, reminds you before anything slips, and prepares the work for your approval. You stay in charge; nothing gets forgotten.</p>'
+    +'<div class="btnrow"><button type="button" class="btn-gold" data-action="open-dash" data-tab="overview">Open your dashboard</button>'
+    +'<a href="#audit" class="btn-ghostw">Take the free AI Life Audit</a></div>'
+    +'<p class="fine">Founding families: $20/month for the whole household. Wealth and advisor layers available when you need them.</p></div>'
+    +'<div class="radar"><div class="radar-head"><h2 class="serif">Date Radar</h2><span>'+(watching.length?"Your radar":"Example radar")+'</span></div><ul>'
+    + radar.map(function(r){return '<li><div><div class="t">'+esc(r.title)+'</div><div class="w">'+esc(r.when)+'</div></div><div class="serif v">'+esc(r.value)+'</div></li>';}).join("")
+    +'</ul><p class="note">The week ahead, at a glance — nothing slipping, nothing forgotten.</p>'
+    +'<div class="clockwrap">'+holidayClock(nextHoliday(),{onOpen:true,bare:true})+'</div></div>'
+    +'</div></section>';
+
+  h+='<section class="wrap block"><h2 class="serif sec">Everything your household runs on. One place.</h2>'
+    +'<p class="sub">Family life runs across twenty apps, inboxes, calendars, and paper piles. Heartaura holds the whole picture — bills to birthdays — and follows through.</p>'
+    +'<div class="grid3">'+MODULES.map(function(m){
+      return '<article class="card"><h3 class="serif">'+esc(m.name)+'</h3><p>'+esc(m.body)+'</p>'
+        +'<button type="button" class="cta" data-action="open-dash" data-tab="'+m.tab+'">'+esc(m.cta)+' →</button></article>';
+    }).join("")+'</div></section>';
+
+  h+='<section class="band"><div class="wrap block"><h2 class="serif sec">Heartaura prepares. You approve.</h2><ol class="steps">'
+    + [["1 · Tell Heartaura once","Add a bill, a shopping need, a holiday plan, a date, or a form. Heartaura files it against the right person, account, and deadline."],
+       ["2 · Heartaura does the legwork","Checklists, drafts, call scripts, countdowns at 180 / 90 / 30 / 7 days — prepared before the date can hurt you."],
+       ["3 · You stay in command","Every send, filing, and payment waits for your approval. Every action lands in an audit log. Your data exports anytime."]]
+      .map(function(s){return '<li><h3>'+esc(s[0])+'</h3><p>'+esc(s[1])+'</p></li>';}).join("")
+    +'</ol></div></section>';
+
+  h+='<section class="wrap block"><h2 class="serif sec">Built for the moments life turns</h2>'
+    +'<p class="sub">Template packs load the right clocks in one tap — then Heartaura counts them down with alerts at 180, 90, 30, and 7 days.</p>'
+    +'<div class="chips">'+["Homeowner","New baby","Caregiver","Layoff / exit","Retirement","Turning 65","Wealthy household"].map(function(t){
+      return '<button type="button" class="chip" data-action="open-dash" data-tab="overview">'+esc(t)+'</button>';}).join("")+'</div>'
+    +'<div class="grid3">'
+    + [["Life Graph","People, entities, advisors, CPA, attorney, and a trusted contact — Heartaura knows who owns every decision."],
+       ["Money Leaks & Vault","Subscriptions and warranties tracked to the dollar; will, trust, policies, and deeds on one checklist."],
+       ["Advisor Portal","Your professionals see timed money and open items in a clean read-only view you control."]]
+      .map(function(c){return '<article class="card"><h3 class="serif">'+esc(c[0])+'</h3><p>'+esc(c[1])+'</p></article>';}).join("")
+    +'</div></section>';
+
+  h+='<section id="audit" class="wrap block narrow"><h2 class="serif sec">The AI Life Audit</h2>'
+    +'<p class="sub">Six everyday questions. One honest score. See exactly where Heartaura helps your family most.</p>'
+    + AUDIT_QS.map(function(item,i){
+      return '<div class="audit-q"><p>'+esc(item.q)+'</p><div class="yn">'
+        +'<button type="button" aria-pressed="'+(ui.auditAnswers[i]===true)+'" class="'+(ui.auditAnswers[i]===true?"on":"")+'" data-action="audit" data-i="'+i+'" data-v="yes">Yes</button>'
+        +'<button type="button" aria-pressed="'+(ui.auditAnswers[i]===false)+'" class="'+(ui.auditAnswers[i]===false?"on":"")+'" data-action="audit" data-i="'+i+'" data-v="no">Not yet</button>'
+        +'</div></div>';
+    }).join("");
+  if(score!==null){
+    h+='<div class="score"><div class="lab">Your Heartaura score</div><div class="serif num">'+score+'<span> / 100</span></div>';
+    if(gaps.length) h+='<p style="font-weight:600;margin-top:.75rem">Where Heartaura starts:</p><ul>'+gaps.map(function(g){return '<li>• '+esc(g.gap)+'</li>';}).join("")+'</ul>';
+    else h+='<p style="color:rgba(255,255,255,.85)">Beautifully run. Heartaura keeps it that way when life gets busy.</p>';
+    h+='<div class="btnrow"><button type="button" class="btn-gold" data-action="open-dash" data-tab="overview">Start closing the gaps</button></div></div>';
+  }
+  h+='</section>';
+
+  h+='<section class="pricing"><div class="wrap block"><h2 class="serif sec">One price for the whole household</h2>'
+    +'<p class="sub">Start with Household — everything a family needs, $20 a month, founding price locked for life for the first 1,000 families. Add the Wealth layer when investments and timed money enter the picture; advisors can bring Heartaura to every client family.'
+    +(state.waitlist.length>0 ? ' '+state.waitlist.length+' '+(state.waitlist.length===1?'household has':'households have')+' claimed a place.' : '')
+    +'</p><div class="plans">'
+    + PLANS.map(function(p){
+      return '<button type="button" aria-pressed="'+(ui.plan===p.id)+'" class="plan'+(ui.plan===p.id?' on':'')+'" data-action="plan" data-plan="'+p.id+'">'
+        +'<h3 class="serif">'+esc(p.name)+'</h3><div class="price"><b class="serif">$'+p.price+'</b><span> / month</span></div>'
+        +'<p>'+esc(p.blurb)+'</p><ul>'+p.features.map(function(f){return '<li>✓ '+esc(f)+'</li>';}).join("")+'</ul></button>';
+    }).join("")
+    +'</div><form class="waitform" data-form="waitlist"><label class="sr-only" for="waitlist-email">Email for the founding cohort</label>'
+    +'<input id="waitlist-email" type="email" placeholder="you@example.com" autocomplete="email">'
+    +'<button type="submit" class="btn-gold">Claim '+esc(plan.name)+' founding place</button></form>'
+    +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
+    +'</div></section>';
+
+  h+='<section class="wrap block narrow faq"><h2 class="serif sec">Questions, answered plainly</h2>'
+    + [["Is Heartaura another chatbot?","No. Chatbots answer and forget. Heartaura remembers your bills, lists, plans, dates, documents, and paperwork, watches them continuously, and prepares work for your approval — with a record of everything."],
+       ["Does Heartaura move money or file things on its own?","You hold the pen. Heartaura prepares; you approve. Every prepared item waits in your queue until you say go."],
+       ["What does it watch first?","The dates that cost money: timed investments, insurance deadlines, tax windows, renewals, claims, and document reviews. Then the household around them."],
+       ["Does Heartaura really run the whole household?","Yes — bills and subscriptions, shopping lists, pantry and reorders, gifts, holiday and travel planning with guests and budgets, home maintenance, cars, pets, school, and medical. It all lands in the same weekly brief as your capital dates and paperwork."],
+       ["How do receipts work?","Snap a photo of any receipt. Heartaura reads it and pulls only the important numbers — total, tax, tip, items, renewal, warranty, and return deadlines. You confirm before anything saves; then your bills, subscriptions, and money leaks update to the exact price, and if Netflix quietly goes up, Heartaura flags it. The photo is kept only if you choose."],
+       ["How does the holiday countdown work?","The clock always counts down to the next holiday. Tap it and Heartaura builds the checklist for that holiday — gifts shipped before the carrier cutoff, travel booked before prices jump, meal, guests, and budget — each task with its own deadline, scaled to how many days are left. Tell it how your family celebrates and it tailors the list; ask again later and it adds only what is missing."],
+       ["Can I leave and take my data?","Yes. Export everything anytime. Your life graph belongs to you, not to us."]]
+      .map(function(qa){return '<details><summary>'+esc(qa[0])+'</summary><p>'+esc(qa[1])+'</p></details>';}).join("")
+    +'</section>';
+
+  h+='<footer class="foot"><div class="wrap"><span>'+lockup(36,"1.125rem")+'</span>'
+    +'<p>A warm aura around your family — your life, capital, and household, watched over.</p></div></footer></main>';
+  return h;
+}
+/* ---------------- Dashboard ---------------- */
+function dateRow(d, compact){
+  var days=daysUntil(d.dueDate);
+  var cat=(CATEGORIES.filter(function(c){return c.id===d.category;})[0]||{}).label||d.category;
+  return '<div class="daterow"><div style="min-width:0"><div class="t'+(d.status==="done"?" done-t":"")+'">'+esc(d.title)+'</div>'
+    +'<div class="m">'+fmtDate(d.dueDate)+' · '+esc(cat)+(d.owner?' · '+esc(d.owner):'')+(!compact&&d.notes?' · '+esc(d.notes):'')+'</div></div>'
+    +'<div class="r"><div class="cd" style="color:'+(d.status==="done"?"var(--dim)":urgencyColor(days))+'">'+(d.status==="done"?"Done":countdownLabel(days))+'</div>'
+    +(d.valueAtStake!=null?'<div class="serif">'+fmtMoney(d.valueAtStake)+' at stake</div>':'')+'</div></div>';
+}
+function dashboardHTML(){
+  var tabs=[["overview","Overview"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"]];
+  var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
+  var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
+  var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
+  var nh=nextHoliday();
+  var h='<main class="wrap dash"><div class="dash-head"><div><h1 class="serif">Good day. Heartaura is watching.</h1>'
+    +'<p>Alerts at 180 / 90 / 30 / 7 days. Heartaura prepares — you approve.</p></div>'
+    +'<label class="sr-only" for="dash-search">Search dates, paperwork, household, people</label>'
+    +'<input id="dash-search" class="search" placeholder="Search dates, bills, shopping…" value="'+esc(state.search)+'"></div>'
+    +'<div class="tabs" role="tablist" aria-label="Dashboard sections">'
+    + tabs.map(function(t){
+      var badge="";
+      if(t[0]==="receipts"&&priceAlerts.length) badge='<span class="badge red">'+priceAlerts.length+' price change'+(priceAlerts.length===1?"":"s")+'</span>';
+      if(t[0]==="paperwork"&&toApprove.length) badge='<span class="badge">'+toApprove.length+' to approve</span>';
+      if(t[0]==="holidays") badge='<span class="badge">'+daysUntil(nh.date)+'d to '+esc(nh.name)+'</span>';
+      if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
+      return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
+    }).join("")+'</div>';
+  if(state.tab==="overview") h+=overviewHTML();
+  else if(state.tab==="holidays") h+=holidaysHTML();
+  else if(state.tab==="receipts") h+=receiptsHTML();
+  else if(state.tab==="dates") h+=datesHTML();
+  else if(state.tab==="paperwork") h+=paperworkHTML();
+  else if(state.tab==="household") h+=householdHTML();
+  else if(state.tab==="people") h+=peopleHTML();
+  else if(state.tab==="vault") h+=vaultHTML();
+  else if(state.tab==="advisor") h+=advisorHTML();
+  return h+'</main>';
+}
+function overviewHTML(){
+  var watching=sortedDates().filter(function(d){return d.status==="watching";});
+  var dueSoon=watching.filter(function(d){return daysUntil(d.dueDate)<=30;});
+  var valueAtStake=watching.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
+  var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
+  var leaksC=state.leaks.filter(function(l){return l.status==="active";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
+  var savedC=state.leaks.filter(function(l){return l.status==="cancelled";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
+  var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
+  var thisMonth=new Date().toISOString().slice(0,7);
+  var rcptMonth=state.receipts.filter(function(r){return (r.receiptDate||r.createdAt).slice(0,7)===thisMonth;});
+  var rcptMonthC=rcptMonth.reduce(function(s,r){return s+(r.totalCents||0);},0);
+  var missingDocs=state.documents.filter(function(d){return d.status!=="have";});
+  var hhOpen=state.household.filter(function(x){return x.status==="open";});
+  var hhWeek=hhOpen.filter(function(x){return x.dueDate&&daysUntil(x.dueDate)<=7;});
+  var billsDue=hhOpen.filter(function(x){return x.area==="bills"&&x.dueDate&&daysUntil(x.dueDate)<=30;});
+  var billsTotal=billsDue.reduce(function(s,x){return s+(x.amount||0);},0);
+  var shoppingOpen=hhOpen.filter(function(x){return x.area==="shopping";});
+  var holidayOpen=hhOpen.filter(function(x){return x.area==="holidays";});
+  var homeOpen=hhOpen.filter(function(x){return x.area==="home";});
+  var stats=[["Dates being watched",String(watching.length)],["Due within 30 days",String(dueSoon.length)],
+             ["Value at stake",valueAtStake?fmtMoney(valueAtStake):"—"],["Awaiting your approval",String(toApprove.length)]];
+  var h='<div class="stack"><div class="stats">'
+    + stats.map(function(s){return '<div class="stat"><b class="serif">'+esc(s[1])+'</b><p>'+esc(s[0])+'</p></div>';}).join("")
+    +'</div>'+holidayClock(nextHoliday(),{onOpen:true});
+
+  h+='<section class="brief" aria-label="Weekly brief"><h2 class="serif">The Weekly Brief</h2>';
+  var anyHolidayOpen=state.holidayTasks.some(function(t){return t.status==="open";});
+  if(watching.length===0&&state.paperwork.length===0&&hhOpen.length===0&&!anyHolidayOpen){
+    h+='<p>Your brief writes itself from your radar, paperwork queue, and household board. Add your first bill, shopping need, holiday plan, date, or form, and Heartaura takes the watch from there.</p>';
+  } else {
+    var lines=[];
+    if(dueSoon.length) lines.push('<strong>'+dueSoon.length+'</strong> '+(dueSoon.length===1?"date lands":"dates land")+' within 30 days'+(valueAtStake?', with <strong>'+fmtMoney(valueAtStake)+'</strong> at stake across the radar':'')+'.');
+    if(toApprove.length) lines.push('<strong>'+toApprove.length+'</strong> prepared '+(toApprove.length===1?"item waits":"items wait")+' for your approval in Paperwork Autopilot.');
+    if(priceAlerts.length) lines.push('<strong>Price change:</strong> '+esc(priceAlerts[0].priceAlert)+(priceAlerts.length>1?' (+'+(priceAlerts.length-1)+' more in Receipts)':''));
+    if(rcptMonth.length) lines.push('Receipts this month: <strong>'+rcptMonth.length+'</strong> totaling <strong>'+fmtCents(rcptMonthC)+'</strong> — snap each new one and Heartaura keeps the numbers current.');
+    if(leaksC>0) lines.push('Money leaks run <strong>'+fmtCents(leaksC)+'/month</strong> ('+fmtCents(leaksC*12)+'/year)'+(savedC>0?' — you have already stopped <strong>'+fmtCents(savedC)+'/month</strong>':'')+'.');
+    if(hhWeek.length) lines.push('<strong>'+hhWeek.length+'</strong> household '+(hhWeek.length===1?"item lands":"items land")+' this week: '+esc(hhWeek.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
+    if(billsDue.length) lines.push('<strong>'+billsDue.length+'</strong> '+(billsDue.length===1?"bill or subscription comes":"bills and subscriptions come")+' due within 30 days'+(billsTotal?', totaling <strong>$'+billsTotal.toLocaleString()+'</strong>':'')+'.');
+    if(shoppingOpen.length) lines.push('Shopping &amp; pantry: <strong>'+shoppingOpen.length+'</strong> open '+(shoppingOpen.length===1?"item":"items")+' — '+esc(shoppingOpen.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
+    if(holidayOpen.length) lines.push('Holidays, travel &amp; guests: <strong>'+holidayOpen.length+'</strong> open '+(holidayOpen.length===1?"plan":"plans")+(holidayOpen.some(function(x){return x.amount;})?', budget <strong>$'+holidayOpen.reduce(function(s,x){return s+(x.amount||0);},0).toLocaleString()+'</strong>':'')+'.');
+    var nh=nextHoliday(), nhDays=daysUntil(nh.date);
+    var nhTasks=state.holidayTasks.filter(function(t){return t.holidayKey===nh.key;});
+    var nhOpen=nhTasks.filter(function(t){return t.status==="open";});
+    var nhDue=nhOpen.filter(function(t){return daysUntil(t.dueDate)<=7;});
+    if(nhTasks.length===0&&nhDays<=60) lines.push('<strong>'+esc(nh.name)+' is '+(nhDays===0?"today":"in "+nhDays+" day"+(nhDays===1?"":"s"))+'</strong> and no checklist is started — tap the countdown clock and Heartaura will add the right things with deadlines.');
+    else if(nhDue.length) lines.push('<strong>'+esc(nh.name)+'</strong> checklist: <strong>'+nhDue.length+'</strong> '+(nhDue.length===1?"task lands":"tasks land")+' this week — '+esc(nhDue.slice(0,3).map(function(t){return t.title;}).join(", ")) +'.');
+    else if(nhOpen.length) lines.push('<strong>'+esc(nh.name)+'</strong> in '+nhDays+' days: '+(nhTasks.length-nhOpen.length)+' of '+nhTasks.length+' checklist tasks done, next due '+fmtDate(nhOpen.map(function(t){return t.dueDate;}).sort()[0]||nh.date)+'.');
+    if(homeOpen.length) lines.push('Home &amp; family: <strong>'+homeOpen.length+'</strong> open — maintenance, cars, pets, school, medical: '+esc(homeOpen.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
+    if(missingDocs.length) lines.push('<strong>'+missingDocs.length+'</strong> vault '+(missingDocs.length===1?"document needs":"documents need")+' attention: '+esc(missingDocs.slice(0,3).map(function(d){return d.title;}).join(", ")) +'.');
+    if(dueSoon.length===0&&toApprove.length===0&&hhWeek.length===0) lines.push('All quiet. Nothing needs a decision this week — Heartaura keeps watching.');
+    h+='<ul>'+lines.map(function(l){return '<li>• '+l+'</li>';}).join("")+'</ul>';
+  }
+  h+='<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="receipts">Scan a receipt</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="dates">Add a date</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="paperwork">Paperwork inbox</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="household">Household board</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="export">Export my data</button></div></section>';
+
+  h+='<section aria-label="Household execution summary"><div class="sec-head"><h2 class="serif dsec">The household, run</h2>'
+    +'<button type="button" class="link-gold" data-action="tab" data-tab="household">Open the household board →</button></div><div class="areas">'
+    + HOUSEHOLD_AREAS.map(function(a){
+      var items=hhOpen.filter(function(x){return x.area===a.id;});
+      var total=items.reduce(function(s,x){return s+(x.amount||0);},0);
+      var soon=items.filter(function(x){return x.dueDate&&daysUntil(x.dueDate)<=7;}).length;
+      return '<button type="button" class="area" data-action="tab" data-tab="household"><h3 class="serif">'+esc(a.label)+'</h3>'
+        +'<p>'+items.length+' open'+(total?' · $'+total.toLocaleString():'')+(soon?' · '+soon+' this week':'')+'</p>'
+        +'<p class="blurb">'+esc(a.blurb)+'</p></button>';
+    }).join("")+'</div></section>';
+
+  var next=watching.slice(0,5);
+  h+='<section aria-label="Next on the radar"><h2 class="serif dsec">Next on the radar</h2>';
+  if(!next.length) h+='<p class="muted" style="margin-top:.5rem">Nothing tracked yet. Start with a template pack below, or add the date you are most afraid of missing.</p>';
+  else h+='<ul class="listbox">'+next.map(function(d){return '<li>'+dateRow(d,true)+'</li>';}).join("")+'</ul>';
+  h+='</section>';
+
+  h+='<section aria-label="Life event templates"><h2 class="serif dsec">Life-event template packs</h2>'
+    +'<p class="muted" style="margin-top:.25rem">Pick a pack and a start date — Heartaura loads the clocks that matter, ready to edit.</p>'
+    +'<label style="display:flex;align-items:center;gap:.5rem;margin-top:.75rem;font-size:.875rem;font-weight:600">Start date'
+    +'<input type="date" id="pack-anchor" aria-label="Template pack start date" value="'+esc(ui.packAnchor)+'" class="inp" style="width:auto;padding:.375rem .75rem"></label>'
+    +'<div class="templates">'+TEMPLATE_PACKS.map(function(pack,i){
+      return '<div class="pack"><h3 class="serif">'+esc(pack.name)+'</h3><p>'+esc(pack.blurb)+'</p>'
+        +'<p class="items">'+esc(pack.items.map(function(x){return x.title;}).join(" · "))+'</p>'
+        +'<button type="button" class="btn-navy" data-action="add-pack" data-i="'+i+'">Add '+esc(pack.name)+' pack</button></div>';
+    }).join("")+'</div>'
+    +(ui.packMsg?'<p role="status" class="msg">'+esc(ui.packMsg)+'</p>':'')+'</section>';
+
+  h+='<section aria-label="Audit log"><h2 class="serif dsec">Audit log</h2>';
+  if(!state.audit.length) h+='<p class="muted" style="margin-top:.5rem">Every Heartaura action and approval will be recorded here.</p>';
+  else h+='<ul class="auditlog">'+state.audit.slice(0,10).map(function(a){
+    return '<li><b>'+new Date(a.createdAt).toLocaleDateString()+'</b> — '+esc(a.message)+'</li>';}).join("")+'</ul>';
+  h+='</section></div>';
+  return h;
+}
+function datesHTML(){
+  var q=state.search.trim().toLowerCase();
+  var rows=sortedDates().filter(function(d){
+    return (ui.dateFilter==="all"||d.category===ui.dateFilter)
+      && (!q || (d.title+" "+d.owner+" "+d.notes).toLowerCase().indexOf(q)>-1);
+  });
+  var f=ui.dateForm;
+  var h='<div class="split"><section aria-label="Tracked dates"><div class="chips" style="margin-top:0">'
+    + [{id:"all",label:"All"}].concat(CATEGORIES).map(function(c){
+      return '<button type="button" aria-pressed="'+(ui.dateFilter===c.id)+'" class="chip sm'+(ui.dateFilter===c.id?" on":"")+'" data-action="date-filter" data-v="'+c.id+'">'+c.label+'</button>';}).join("")
+    +'</div>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">No dates here yet. Add one — annuity surrender, CD maturity, conversion deadline, passport, anything with a clock on it.</p>';
+  else h+='<ul class="listbox" style="margin-top:1rem">'+rows.map(function(d){
+    return '<li>'+dateRow(d,false)+'<div class="rowbtns">'
+      +'<button type="button" class="btn-ghost" data-action="date-edit" data-id="'+d.id+'">Edit '+esc(d.title)+'</button>'
+      +'<button type="button" class="btn-ghost" data-action="date-status" data-id="'+d.id+'">'+(d.status==="done"?"Watch again":"Mark done")+'</button>'
+      +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(d.title)+'" data-action="date-remove" data-id="'+d.id+'">Remove</button>'
+      +'</div></li>';
+  }).join("")+'</ul>';
+  h+='</section><section aria-label="Add a date" class="panel"><h2 class="serif">'+(ui.dateEditing?"Edit date":"Add a date to the radar")+'</h2>'
+    +'<div class="chips" style="margin-top:.75rem;gap:.375rem">'
+    + DATE_TEMPLATES.map(function(t,i){
+      return '<button type="button" title="'+esc(t.hint)+'" class="chip xs" data-action="date-template" data-i="'+i+'">'+esc(t.title)+'</button>';}).join("")
+    +'</div><form class="f" data-form="date">'
+    +'<div><label class="lab" for="date-title">What expires, matures, or comes due?</label><input id="date-title" class="inp" value="'+esc(f.title)+'" placeholder="Annuity surrender period ends"></div>'
+    +'<div class="f2"><div><label class="lab" for="date-cat">Category</label><select id="date-cat" class="inp">'
+    + CATEGORIES.map(function(c){return '<option value="'+c.id+'"'+(f.category===c.id?" selected":"")+'>'+c.label+'</option>';}).join("")
+    +'</select></div><div><label class="lab" for="date-due">Due date</label><input id="date-due" type="date" class="inp" value="'+esc(f.dueDate)+'"></div></div>'
+    +'<div class="f2"><div><label class="lab" for="date-value">Value at stake ($)</label><input id="date-value" type="number" min="0" class="inp" value="'+esc(f.value)+'" placeholder="412000"></div>'
+    +'<div><label class="lab" for="date-owner">Owner / advisor</label><input id="date-owner" class="inp" value="'+esc(f.owner)+'" placeholder="Me, CPA, advisor…"></div></div>'
+    +'<div><label class="lab" for="date-notes">Notes</label><input id="date-notes" class="inp" value="'+esc(f.notes)+'" placeholder="Decision needed, account, next step…"></div>'
+    +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.dateEditing?"Save changes":"Put it on the radar")+'</button>'
+    +(ui.dateEditing?'<button type="button" class="btn-ghost" data-action="date-cancel">Cancel edit</button>':'')+'</div>'
+    +(ui.dateMsg?'<p role="status" class="msg" style="margin-top:0">'+esc(ui.dateMsg)+'</p>':'')
+    +'</form></section></div>';
+  return h;
+}
+function paperworkHTML(){
+  var q=state.search.trim().toLowerCase();
+  var statusLabel={inbox:"In inbox",prepared:"Prepared — approve?",approved:"Approved",done:"Done"};
+  var rows=state.paperwork.filter(function(p){
+    return (ui.paperFilter==="all"||p.status===ui.paperFilter)
+      && (!q || (p.title+" "+p.details).toLowerCase().indexOf(q)>-1);
+  });
+  var f=ui.paperForm;
+  var h='<div class="split"><section aria-label="Paperwork queue">'
+    +'<p class="muted">Forms, renewals, claims, disputes, refunds, rebates, beneficiary and document reviews. Heartaura prepares the checklist, next step, and draft — you approve before anything moves.</p>'
+    +'<div class="chips" style="margin-top:.75rem">'
+    + ["all","inbox","prepared","approved","done"].map(function(s){
+      return '<button type="button" aria-pressed="'+(ui.paperFilter===s)+'" class="chip sm'+(ui.paperFilter===s?" on":"")+'" data-action="paper-filter" data-v="'+s+'">'+(s==="all"?"All":statusLabel[s])+'</button>';}).join("")
+    +'</div>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">The queue is clear. Drop in the next form, claim, or renewal and Heartaura prepares it.</p>';
+  else h+=rows.map(function(p){
+    var kind=(PAPER_KINDS.filter(function(k){return k.id===p.kind;})[0]||{}).label||p.kind;
+    var s='<article class="paper"><div class="paper-head"><div><h3>'+esc(p.title)+'</h3><p class="muted">'
+      +esc(kind)+(p.dueDate?' · due '+fmtDate(p.dueDate)+' ('+countdownLabel(daysUntil(p.dueDate))+')':'')
+      +(p.amount!=null?' · '+fmtMoney(p.amount)+' at stake':'')+'</p>'
+      +(p.details?'<p class="muted" style="margin-top:.25rem">'+esc(p.details)+'</p>':'')
+      +'</div><span class="status'+(p.status==="prepared"?" prep":"")+'">'+statusLabel[p.status]+'</span></div>';
+    if(p.checklist&&p.checklist.length){
+      s+='<div class="checkbox-box"><strong>Heartaura\'s checklist</strong><ol>'
+        +p.checklist.map(function(c){return '<li>'+esc(c)+'</li>';}).join("")+'</ol>'
+        +(p.nextStep?'<p style="margin-top:.5rem"><strong>Next step:</strong> '+esc(p.nextStep)+'</p>':'')
+        +(p.draft?'<details><summary>Prepared draft</summary><p class="draft">'+esc(p.draft)+'</p></details>':'')
+        +'</div>';
+    }
+    s+='<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">';
+    if(p.status==="inbox") s+='<button type="button" class="btn-navy" '+(ui.preparingId===p.id?"disabled":"")+' data-action="paper-prepare" data-id="'+p.id+'">'+(ui.preparingId===p.id?"Heartaura is preparing…":"Prepare "+esc(p.title))+'</button>';
+    if(p.status==="prepared") s+='<button type="button" class="btn-navy" data-action="paper-status" data-id="'+p.id+'" data-v="approved">Approve</button>'
+      +'<button type="button" class="btn-ghost" '+(ui.preparingId===p.id?"disabled":"")+' data-action="paper-prepare" data-id="'+p.id+'">'+(ui.preparingId===p.id?"Re-preparing…":"Re-prepare")+'</button>';
+    if(p.status==="approved") s+='<button type="button" class="btn-navy" data-action="paper-status" data-id="'+p.id+'" data-v="done">Mark complete</button>';
+    s+='<button type="button" class="btn-ghost" data-action="paper-edit" data-id="'+p.id+'">Edit</button>'
+      +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(p.title)+'" data-action="paper-remove" data-id="'+p.id+'">Remove</button>'
+      +'</div></article>';
+    return s;
+  }).join("");
+  if(ui.paperMsg) h+='<p role="status" class="msg">'+esc(ui.paperMsg)+'</p>';
+  h+='</section><section aria-label="Add paperwork" class="panel"><h2 class="serif">'+(ui.paperEditing?"Edit paperwork":"Drop it in the inbox")+'</h2>'
+    +'<form class="f" data-form="paper">'
+    +'<div><label class="lab" for="paper-title">What is it?</label><input id="paper-title" class="inp" value="'+esc(f.title)+'" placeholder="Beneficiary review — IRA + life policy"></div>'
+    +'<div class="f2"><div><label class="lab" for="paper-kind">Type</label><select id="paper-kind" class="inp">'
+    + PAPER_KINDS.map(function(k){return '<option value="'+k.id+'"'+(f.kind===k.id?" selected":"")+'>'+k.label+'</option>';}).join("")
+    +'</select></div><div><label class="lab" for="paper-due">Due date</label><input id="paper-due" type="date" class="inp" value="'+esc(f.dueDate)+'"></div></div>'
+    +'<div><label class="lab" for="paper-amount">Amount at stake ($)</label><input id="paper-amount" type="number" min="0" class="inp" value="'+esc(f.amount)+'" placeholder="2400"></div>'
+    +'<div><label class="lab" for="paper-details">Details Heartaura should know</label><textarea id="paper-details" class="inp" rows="3" placeholder="Carrier, what happened, what you want the outcome to be…">'+esc(f.details)+'</textarea></div>'
+    +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.paperEditing?"Save changes":"Add to inbox")+'</button>'
+    +(ui.paperEditing?'<button type="button" class="btn-ghost" data-action="paper-cancel">Cancel edit</button>':'')+'</div>'
+    +'</form></section></div>';
+  return h;
+}
+function householdHTML(){
+  var q=state.search.trim().toLowerCase();
+  var rows=state.household.filter(function(x){
+    return (ui.hhFilter==="all"||x.area===ui.hhFilter)
+      && (!q || (x.title+" "+x.details+" "+x.kind).toLowerCase().indexOf(q)>-1);
+  }).sort(function(a,b){
+    if(a.status!==b.status) return a.status==="open"?-1:1;
+    if(!a.dueDate&&!b.dueDate) return a.id-b.id;
+    if(!a.dueDate) return 1;
+    if(!b.dueDate) return -1;
+    return a.dueDate.localeCompare(b.dueDate);
+  });
+  var f=ui.hhForm;
+  var areaDef=HOUSEHOLD_AREAS.filter(function(a){return a.id===f.area;})[0]||HOUSEHOLD_AREAS[0];
+  var h='<div class="split"><section aria-label="Household board">'
+    +'<p class="muted">The whole household, executed: bills and subscriptions before they charge, shopping and pantry before you run out, holidays and guests planned early, home, cars, pets, school, and medical kept on schedule. Everything open lands in the weekly brief, and completing a recurring bill or weekly shop automatically schedules its next cycle.</p>'
+    +'<div class="areas" style="grid-template-columns:repeat(2,1fr)">'
+    + HOUSEHOLD_AREAS.map(function(a){
+      var items=state.household.filter(function(x){return x.area===a.id&&x.status==="open";});
+      var total=items.reduce(function(s,x){return s+(x.amount||0);},0);
+      return '<button type="button" aria-pressed="'+(ui.hhFilter===a.id)+'" class="area'+(ui.hhFilter===a.id?" on":"")+'" data-action="hh-area-card" data-v="'+a.id+'">'
+        +'<h3 class="serif" style="font-size:1rem">'+esc(a.label)+'</h3><p>'+items.length+' open'+(total?' · $'+total.toLocaleString():'')+'</p></button>';
+    }).join("")+'</div>'
+    +'<div class="chips" style="margin-top:1rem">'
+    + [{id:"all",label:"All household"}].concat(HOUSEHOLD_AREAS).map(function(x){
+      return '<button type="button" aria-pressed="'+(ui.hhFilter===x.id)+'" class="chip sm'+(ui.hhFilter===x.id?" on":"")+'" data-action="hh-filter" data-v="'+x.id+'">'+esc(x.label)+'</button>';}).join("")
+    +'</div>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">Nothing here yet. Add a bill, a shopping need, a holiday plan, or a home task — or tap a starter on the right and make it yours.</p>';
+  else h+='<ul class="listbox" style="margin-top:1rem">'+rows.map(function(x){
+    var days=x.dueDate?daysUntil(x.dueDate):null;
+    var kindLabel=""; HOUSEHOLD_AREAS.forEach(function(a){a.kinds.forEach(function(k){if(k.id===x.kind)kindLabel=k.label;});});
+    var areaLabel=(HOUSEHOLD_AREAS.filter(function(a){return a.id===x.area;})[0]||{}).label||x.area;
+    return '<li style="padding:.75rem 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem"><div style="min-width:0">'
+      +'<div style="font-weight:600;line-height:1.35" class="'+(x.status==="done"?"done-t":"")+'">'+esc(x.title)+'</div>'
+      +'<div class="muted">'+esc(areaLabel)+' · '+esc(kindLabel||x.kind)
+      +(x.dueDate?' · '+fmtDate(x.dueDate):'')+(x.recurrence!=="once"?' · '+esc(x.recurrence):'')
+      +(x.amountCents!=null?' · '+fmtCents(x.amountCents):x.amount!=null?' · $'+x.amount.toLocaleString():'')+'</div>'
+      +(x.details?'<div class="muted" style="margin-top:2px">'+esc(x.details)+'</div>':'')
+      +'</div>'
+      +(days!==null&&x.status==="open"?'<div style="flex-shrink:0;font-weight:700;color:'+urgencyColor(days)+'">'+countdownLabel(days)+'</div>':'')
+      +(x.status==="done"?'<div style="flex-shrink:0;font-weight:700;color:var(--sage)">Done</div>':'')
+      +'</div><div class="rowbtns" style="margin-top:.5rem;padding-bottom:0">'
+      +(x.status==="open"
+        ? '<button type="button" class="btn-navy" aria-label="Complete '+esc(x.title)+'" data-action="hh-status" data-id="'+x.id+'" data-v="done">'+(x.recurrence!=="once"&&x.dueDate?"Complete & schedule next":"Complete")+'</button>'
+        : '<button type="button" class="btn-ghost" aria-label="Reopen '+esc(x.title)+'" data-action="hh-status" data-id="'+x.id+'" data-v="open">Reopen</button>')
+      +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(x.title)+'" data-action="hh-edit" data-id="'+x.id+'">Edit</button>'
+      +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(x.title)+'" data-action="hh-remove" data-id="'+x.id+'">Remove</button>'
+      +'</div></li>';
+  }).join("")+'</ul>';
+  if(ui.hhMsg) h+='<p role="status" class="msg">'+esc(ui.hhMsg)+'</p>';
+  h+='</section><section aria-label="Add household item" class="panel"><h2 class="serif">'+(ui.hhEditing?"Edit household item":"Add to the household board")+'</h2>'
+    +'<div class="starters">'
+    + HOUSEHOLD_AREAS.map(function(a){
+      return '<div><h4>'+esc(a.label)+'</h4><div class="chips" style="margin-top:.25rem;gap:.375rem">'
+        + a.templates.map(function(tpl){
+          return '<button type="button" class="chip xs" data-action="hh-template" data-area="'+a.id+'" data-title="'+esc(tpl.title)+'" data-kind="'+tpl.kind+'" data-rec="'+tpl.recurrence+'">'+esc(tpl.title)+'</button>';}).join("")
+        +'</div></div>';
+    }).join("")+'</div>'
+    +'<form class="f" data-form="household">'
+    +'<div><label class="lab" for="hh-title">What needs doing?</label><input id="hh-title" class="inp" value="'+esc(f.title)+'" placeholder="Electric bill · Weekly groceries · Book flights"></div>'
+    +'<div class="f2"><div><label class="lab" for="hh-area">Area</label><select id="hh-area" class="inp">'
+    + HOUSEHOLD_AREAS.map(function(a){return '<option value="'+a.id+'"'+(f.area===a.id?" selected":"")+'>'+esc(a.label)+'</option>';}).join("")
+    +'</select></div><div><label class="lab" for="hh-kind">Type</label><select id="hh-kind" class="inp">'
+    + areaDef.kinds.map(function(k){return '<option value="'+k.id+'"'+(f.kind===k.id?" selected":"")+'>'+esc(k.label)+'</option>';}).join("")
+    +'</select></div></div>'
+    +'<div class="f2"><div><label class="lab" for="hh-due">Due / needed by</label><input id="hh-due" type="date" class="inp" value="'+esc(f.dueDate)+'"></div>'
+    +'<div><label class="lab" for="hh-amount">Amount / budget ($)</label><input id="hh-amount" type="number" min="0" class="inp" value="'+esc(f.amount)+'" placeholder="180"></div></div>'
+    +'<div><label class="lab" for="hh-recurrence">Repeats</label><select id="hh-recurrence" class="inp cap">'
+    + ["once","weekly","monthly","quarterly","yearly"].map(function(r){return '<option value="'+r+'"'+(f.recurrence===r?" selected":"")+'>'+r+'</option>';}).join("")
+    +'</select></div>'
+    +'<div><label class="lab" for="hh-details">Details Heartaura should know</label><textarea id="hh-details" class="inp" rows="3" placeholder="Autopay on/off, list items, guest count, budget notes, who owns it…">'+esc(f.details)+'</textarea></div>'
+    +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.hhEditing?"Save changes":"Add to board")+'</button>'
+    +(ui.hhEditing?'<button type="button" class="btn-ghost" data-action="hh-cancel">Cancel edit</button>':'')+'</div>'
+    +'</form></section></div>';
+  return h;
+}
+/* Seasonal playbook — the same lead times Heartaura uses in the private Space. */
+function holidayPlaybook(name){
+  var n=name.toLowerCase();
+  if(n.indexOf("christmas")>-1) return [
+    ["Set the gift list and total budget","Decide who gets what and the total spend before prices and shipping windows tighten.","budget",45],
+    ["Book holiday travel","Flights and lodging are cheapest 45–90 days out; they only climb from here.","travel",60],
+    ["Request time off work","Lock in school-break and holiday days before the calendar fills.","family",40],
+    ["Order gifts that need shipping","Order by about two weeks out so carrier cutoffs cannot strand a gift.","gifts",14],
+    ["Put up decorations and the tree","About three weeks out, so the house feels like the season.","home",21],
+    ["Mail cards and packages","Carrier cutoffs land around ten days before — mail before the rush.","gifts",10],
+    ["Plan the holiday meal and order specialty items","Order the ham, turkey, or specialty items about ten days out.","food",10],
+    ["Confirm guests, rooms, and bedding","Who is coming, where they sleep, guest towels and extra seating ready.","guests",7],
+    ["Arrange pet care if traveling","Boarding and sitters book out early for the holidays.","family",14],
+    ["Charitable giving and year-end money moves","Anything that must land by Dec 31 gets decided now, not on the 30th.","budget",7],
+    ["Fresh groceries for the meal","Perishables two to three days out, list in hand.","food",3],
+    ["Final sweep: wrapping, batteries, gift cards","The small things that stop a calm morning if they are missing.","gifts",2],
+    ["Day-before sweep","Gifts wrapped, stockings ready, meal prep started, house guest-ready.","home",1]];
+  if(n.indexOf("thanksgiving")>-1) return [
+    ["Decide host or travel, and book travel","Thanksgiving travel is cheapest 45–60 days out.","travel",50],
+    ["Guest list and dietary needs","Confirm who is coming and what they cannot eat, three weeks out.","guests",21],
+    ["Plan the menu","Two weeks out, so specialty items can still be ordered.","food",14],
+    ["Order the turkey and specialty items","10–14 days out, sized for the guest count plus leftovers.","food",12],
+    ["Non-perishable shopping","Pantry, drinks, and baking supplies a week out.","food",7],
+    ["Start thawing the turkey","A big bird needs about four days in the fridge.","food",4],
+    ["Fresh shopping","Produce, dairy, and bread two days out.","food",2],
+    ["Guest rooms, table, and chairs count","Seats for everyone, bedding and towels ready.","guests",3],
+    ["Leftovers containers ready","So guests can take food home and nothing is wasted.","home",1]];
+  if(n.indexOf("halloween")>-1) return [
+    ["Decide costumes","Three weeks out, while sizes and ideas are still available.","family",21],
+    ["Buy or make costumes","Done ten days out, with a try-on for kids.","family",10],
+    ["Buy candy","A week out, before the good bags sell through.","food",7],
+    ["Plan the party or trick-or-treat route","Who, where, and what time it starts.","family",7],
+    ["Porch light and decorations","So trick-or-treaters know you are home.","home",3],
+    ["Safety sweep: reflective gear and flashlights","Two days out, checked and charged.","family",2]];
+  if(n.indexOf("easter")>-1) return [
+    ["Egg hunt supplies and candy","Ten days out, before shelves thin.","gifts",10],
+    ["Outfits ready","For services, photos, and brunch.","family",7],
+    ["Order the ham or brunch items","A week out for specialty orders.","food",7],
+    ["Check service times","Easter schedules differ from regular weeks.","family",5],
+    ["Dye the eggs","One to two days out, with the kids.","family",2]];
+  if(n.indexOf("valentine")>-1) return [
+    ["Book the restaurant","Valentine's tables go 14–21 days out.","food",18],
+    ["Book a babysitter","If kids are in the picture, lock this in ten days out.","family",10],
+    ["Order flowers","Five to seven days out for the best selection and delivery slots.","gifts",6],
+    ["Card and gift ready","Three days out, written and wrapped.","gifts",3]];
+  if(n.indexOf("mother")>-1||n.indexOf("father")>-1) return [
+    ["Order the gift to ship","Ten days out so it arrives in time, wherever they live.","gifts",10],
+    ["Flowers or brunch reservation","A week out, before slots fill.","food",7],
+    ["Mail the card","Five days out for on-time delivery.","gifts",5],
+    ["Plan the call or video chat","For far-away parents, set the time now.","family",3]];
+  if(n.indexOf("independence")>-1||n.indexOf("memorial")>-1||n.indexOf("labor")>-1){
+    var july=n.indexOf("independence")>-1;
+    return [
+    ["Book travel or lodging","Holiday weekends price up 30–45 days out.","travel",40],
+    ["Grill and propane check","A week out, not the morning of.","home",7],
+    ["Menu and drinks list","Five days out, one shop for everything.","food",5],
+    [july?"Fireworks, sparklers, and safety":"Sunscreen and bug spray","Stock up before the weekend rush.","home",4],
+    ["Pet plan for the noise and crowds",july?"Fireworks anxiety is real — a quiet room and a plan.":"Keep pets comfortable with guests and heat.","family",3],
+    ["Fresh shopping","Two days out for perishables and ice.","food",2]];
+  }
+  if(n.indexOf("new year")>-1) return [
+    ["Tickets or reservations","New Year's Eve plans sell out about three weeks out.","travel",21],
+    ["Book a babysitter","Fourteen days out if kids are staying home.","family",14],
+    ["Transport plan for the night","Rideshare, designated driver, or a room nearby.","travel",7],
+    ["Jan 1 brunch groceries","In the house before the holiday, not after.","food",2],
+    ["Year-ahead goals and calendar setup","Birthdays, renewals, and big dates onto the radar.","family",1]];
+  return [
+    ["Set the total budget","Decide the spend before bookings and gifts start.","budget",30],
+    ["Book travel or lodging","Early booking is where the savings live.","travel",45],
+    ["Request time off work","Before the calendar fills around the date.","family",30],
+    ["Confirm who is coming and where they sleep","Guest list, rooms, and bedding sorted early.","guests",14],
+    ["Plan food and order specialty items","Menu first, then one organised shop.","food",10],
+    ["Gifts and cards ready","Ordered or bought with shipping time to spare.","gifts",10],
+    ["Pet care and mail hold if traveling","Booked before sitters fill up.","family",10],
+    ["House prep: cleaning, towels, extra seating","Guest-ready without a last-day scramble.","home",3],
+    ["Fresh groceries","Two to three days out.","food",3],
+    ["Day-before sweep","Everything checked once, calmly.","home",1]];
+}
+function startHolidayChecklist(holiday, notes){
+  var daysRemaining=daysUntil(holiday.date);
+  if(daysRemaining<0) return {error:holiday.name+" has already passed — pick the next holiday on the countdown."};
+  var existing=state.holidayTasks.filter(function(t){return t.holidayKey===holiday.key;});
+  var seen={}; existing.forEach(function(t){seen[normName(t.title)]=true;});
+  var plan=holidayPlaybook(holiday.name);
+  /* Scale to time remaining, as in the private Space. */
+  if(daysRemaining>90) plan=plan.filter(function(t){return t[3]>=30;}).slice(0,8);
+  var notesLow=(notes||"").toLowerCase();
+  var added=0;
+  plan.forEach(function(t){
+    if(seen[normName(t[0])]) return;
+    seen[normName(t[0])]=true;
+    var due=addDays(holiday.date,-Math.min(t[3],Math.max(daysRemaining,0)));
+    if(due<todayIso()) due=todayIso();
+    var details=t[1];
+    if(notesLow.indexOf("host")>-1&&t[2]==="guests") details+=" Sized for the gathering you described.";
+    if(notesLow.indexOf("travel")>-1&&t[2]==="travel") details+=" Matched to the trip you described.";
+    state.holidayTasks.push({id:nid(),holidayKey:holiday.key,holidayName:holiday.name,holidayDate:holiday.date,
+      title:t[0],details:details,category:t[2],dueDate:due,status:"open",source:"ai"});
+    added++;
+  });
+  logAudit("Holiday checklist for "+holiday.name+" ("+holiday.date+"): Heartaura added "+added+" task"+(added===1?"":"s")+" with deadlines, "+daysRemaining+" days out.");
+  return {added:added};
+}
+function holidaysHTML(){
+  var upcoming=upcomingHolidays(8);
+  var fromTasks=[];
+  state.holidayTasks.forEach(function(t){
+    if(!upcoming.some(function(h){return h.key===t.holidayKey;})
+      && !fromTasks.some(function(h){return h.key===t.holidayKey;})
+      && t.holidayDate>=todayIso())
+      fromTasks.push({key:t.holidayKey,name:t.holidayName,date:t.holidayDate});
+  });
+  var options=upcoming.concat(fromTasks)
+    .concat(ui.customHolidays.filter(function(c){return !upcoming.some(function(h){return h.key===c.key;});}))
+    .sort(function(a,b){return a.date.localeCompare(b.date);});
+  var holiday=options.filter(function(h){return h.key===ui.holidayKey;})[0]||nextHoliday();
+  var tasks=state.holidayTasks.filter(function(t){return t.holidayKey===holiday.key;})
+    .sort(function(a,b){return a.status===b.status?a.dueDate.localeCompare(b.dueDate):(a.status==="open"?-1:1);});
+  var doneCount=tasks.filter(function(t){return t.status==="done";}).length;
+  var days=daysUntil(holiday.date);
+  var groups=[
+    {label:"Do now — due this week",rows:tasks.filter(function(t){return t.status==="open"&&daysUntil(t.dueDate)<=7;})},
+    {label:"Coming up",rows:tasks.filter(function(t){return t.status==="open"&&daysUntil(t.dueDate)>7;})},
+    {label:"Done",rows:tasks.filter(function(t){return t.status==="done";})}];
+  var h='<div class="stack">'+holidayClock(holiday,{})
+    +'<section aria-label="Upcoming holidays"><h2 class="serif dsec">Upcoming holidays</h2>'
+    +'<p class="muted" style="margin-top:.25rem">Tap a holiday to see its countdown and checklist. Around each one, Heartaura knows what belongs on the list — shipping cutoffs, travel windows, meals, guests, budget — and sets every deadline so the last week stays calm.</p>'
+    +'<div class="chips">'
+    + options.map(function(x){
+      var xt=state.holidayTasks.filter(function(t){return t.holidayKey===x.key;});
+      return '<button type="button" aria-pressed="'+(x.key===holiday.key)+'" class="chip'+(x.key===holiday.key?" on":"")+'" data-action="holiday-pick" data-key="'+esc(x.key)+'">'
+        +esc(x.name)+' · '+(daysUntil(x.date)===0?"today":daysUntil(x.date)+"d")
+        +(xt.length?' <span style="color:var(--gold)">'+xt.filter(function(t){return t.status==="done";}).length+'/'+xt.length+'</span>':'')
+        +'</button>';}).join("")
+    +'</div><form class="inline-form" data-form="custom-holiday">'
+    +'<div><label class="lab" for="custom-holiday-name">Your own holiday or big day</label>'
+    +'<input id="custom-holiday-name" class="inp" placeholder="Family reunion · Anniversary · Graduation"></div>'
+    +'<div><label class="lab" for="custom-holiday-date">Date</label><input id="custom-holiday-date" type="date" class="inp"></div>'
+    +'<button type="submit" class="btn-ghost">Add to countdown</button></form></section>'
+    +'<section aria-label="'+esc(holiday.name)+' checklist" class="panel" style="height:auto">'
+    +'<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem">'
+    +'<h2 class="serif big">'+esc(holiday.name)+' checklist</h2>'
+    +'<p class="muted" style="font-weight:600">'+fmtDate(holiday.date)+' · '+(days===0?"today":"in "+days+" day"+(days===1?"":"s"))
+    +(tasks.length?' · '+doneCount+' of '+tasks.length+' done':'')+'</p></div>';
+  if(tasks.length) h+='<div class="progress" aria-hidden="true"><i style="width:'+(doneCount/tasks.length*100)+'%"></i></div>';
+  h+='<div style="margin-top:1rem;border-radius:.75rem;background:var(--bg);padding:1rem">'
+    +'<label class="lab" for="holiday-notes">'+(tasks.length===0?'Tell Heartaura how your family does '+esc(holiday.name):"Anything changed? Tell Heartaura, then ask what is missing")+'</label>'
+    +'<textarea id="holiday-notes" class="inp" rows="2" placeholder="Hosting 10 people · traveling to family · kids ages 6 and 9 · budget $800 · gifts mostly for grandkids…">'+esc(ui.holidayNotes)+'</textarea>'
+    +'<button type="button" class="btn-gold" style="margin-top:.75rem" data-action="holiday-start">'
+    +(tasks.length===0?'Start my '+esc(holiday.name)+' checklist':"Ask Heartaura what's missing for "+esc(holiday.name))+'</button>'
+    +'<p class="muted" style="margin-top:.5rem">'+(tasks.length===0
+      ?'Heartaura adds the right things for '+esc(holiday.name)+' at '+days+' days out, each with its own deadline.'
+      :'Heartaura checks the season, the days left, and your list — and adds only what is missing.')+'</p></div>';
+  if(!tasks.length) h+='<p class="muted" style="margin-top:1rem">Nothing on this checklist yet. Start it above, or add your first to-do below.</p>';
+  else h+=groups.filter(function(g){return g.rows.length;}).map(function(g){
+    return '<div class="hgroup"><h3>'+esc(g.label)+'</h3><ul class="htasks">'
+      + g.rows.map(function(t){
+        var due=daysUntil(t.dueDate);
+        return '<li><button type="button" aria-pressed="'+(t.status==="done")+'" aria-label="'+(t.status==="done"?"Reopen ":"Mark done: ")+esc(t.title)+'" class="tick'+(t.status==="done"?" done":"")+'" data-action="holiday-toggle" data-id="'+t.id+'">✓</button>'
+          +'<div class="htask-main"><div class="t'+(t.status==="done"?" done-t":"")+'">'+esc(t.title)+'</div>'
+          +(t.details?'<div class="d">'+esc(t.details)+'</div>':'')
+          +'<div class="c">'+esc(HOLIDAY_CATEGORY_LABELS[t.category]||t.category)+' · '+(t.source==="ai"?"Added by Heartaura":"Added by you")+'</div></div>'
+          +'<div class="htask-r"><div class="cd" style="color:'+(t.status==="done"?"var(--dim)":urgencyColor(due))+'">'+(t.status==="done"?"Done":countdownLabel(due))+'</div>'
+          +'<div class="by">by '+fmtDate(t.dueDate)+'</div>'
+          +'<button type="button" class="remove-link" aria-label="Remove '+esc(t.title)+'" data-action="holiday-remove" data-id="'+t.id+'">Remove</button></div></li>';
+      }).join("")+'</ul></div>';
+  }).join("");
+  h+='<form class="inline-form addtask" data-form="holiday-task" data-key="'+esc(holiday.key)+'" data-name="'+esc(holiday.name)+'" data-date="'+holiday.date+'">'
+    +'<div class="grow"><label class="lab" for="holiday-task-title">Add your own to-do</label>'
+    +'<input id="holiday-task-title" class="inp" placeholder="Pick up Grandma at the airport"></div>'
+    +'<div><label class="lab" for="holiday-task-due">Deadline</label><input id="holiday-task-due" type="date" class="inp" max="'+holiday.date+'"></div>'
+    +'<button type="submit" class="btn-navy">Add to-do</button></form>'
+    +(ui.holidayMsg?'<p role="status" class="msg">'+esc(ui.holidayMsg)+'</p>':'')
+    +'</section></div>';
+  return h;
+}
+function centsToInput(c){ return c==null?"":(c/100).toFixed(2); }
+function inputToCents(s){ var n=Number(String(s).replace(/[^0-9.]/g,"")); return String(s).trim()&&isFinite(n)?Math.round(n*100):null; }
+function receiptsHTML(){
+  var q=state.search.trim().toLowerCase();
+  var monthOf=function(r){return (r.receiptDate||r.createdAt).slice(0,7);};
+  var months=[]; state.receipts.forEach(function(r){var m=monthOf(r); if(months.indexOf(m)<0)months.push(m);});
+  months.sort().reverse();
+  var rows=state.receipts.filter(function(r){
+    return (ui.catFilter==="all"||r.category===ui.catFilter)
+      && (ui.monthFilter==="all"||monthOf(r)===ui.monthFilter)
+      && (!q || (r.merchant+" "+r.category+" "+r.notes+" "+r.items.map(function(i){return i.name;}).join(" ")).toLowerCase().indexOf(q)>-1);
+  });
+  var byCategory=RECEIPT_CATEGORIES.map(function(c){
+    var rs=state.receipts.filter(function(r){return r.category===c.id;});
+    return {id:c.id,label:c.label,count:rs.length,total:rs.reduce(function(s,r){return s+(r.totalCents||0);},0)};
+  }).filter(function(c){return c.count>0;});
+  var byMonth=months.slice(0,6).map(function(m){
+    return {month:m,total:state.receipts.filter(function(r){return monthOf(r)===m;}).reduce(function(s,r){return s+(r.totalCents||0);},0)};
+  });
+  var alerts=state.receipts.filter(function(r){return r.priceAlert;});
+  var subMap={};
+  state.receipts.filter(function(r){return (r.isSubscription||r.category==="subscription")&&r.totalCents!=null;})
+    .forEach(function(r){ subMap[r.merchant.toLowerCase()]=r; });
+  var subPrices=Object.keys(subMap).map(function(k){return subMap[k];});
+  var draft=ui.receiptDrafts[0]||null;
+
+  var h='<div class="stack"><section aria-label="Scan a receipt" class="receipt-hero">'
+    +'<h2 class="serif">Snap it. Heartaura reads the numbers.</h2>'
+    +'<p>Upload a photo of any receipt — Netflix, groceries, utilities, a big purchase. Heartaura pulls only the important numbers: merchant, date, total, tax, tip, items, renewal, warranty, and return deadlines. You confirm before anything saves, then bills, subscriptions, money leaks, paperwork, and the date radar update themselves.</p>'
+    +'<div class="btnrow" style="align-items:center">'
+    +'<label for="receipt-upload" class="upload-label">'+(ui.scanning>0?'Reading '+ui.scanning+' receipt'+(ui.scanning===1?"":"s")+'…':'Upload receipt photos')+'</label>'
+    +'<input id="receipt-upload" type="file" accept="image/*" multiple class="sr-only" aria-label="Upload receipt photos">'
+    +'<button type="button" class="btn-ghostw" data-action="receipt-blank">Add one by hand</button></div>'
+    +'<p class="priv">Privacy: scanning stores nothing. The extracted numbers save only when you confirm, and the photo itself is kept only if you tick “keep photo” — delete it anytime.</p>'
+    +(ui.receiptMsg?'<p role="status" style="margin-top:.75rem;font-weight:600;color:var(--gold-bright)">'+esc(ui.receiptMsg)+'</p>':'')
+    +(ui.lastUpdates.length?'<ul class="updates" aria-label="What Heartaura updated">'+ui.lastUpdates.map(function(u){return '<li>✓ '+esc(u)+'</li>';}).join("")+'</ul>':'')
+    +'</section>';
+
+  if(alerts.length) h+='<section aria-label="Subscription price changes" class="alertbox"><h3 class="serif">Price changes caught</h3><ul>'
+    +alerts.map(function(r){return '<li>• '+esc(r.priceAlert)+'</li>';}).join("")+'</ul></section>';
+
+  if(draft){
+    h+='<section aria-label="Confirm receipt" class="draftbox"><div class="draft-head"><div>'
+      +'<h3 class="serif">'+(draft.editingId!=null?"Edit receipt":"Check what Heartaura read")+'</h3>'
+      +'<p class="muted" style="margin-top:.25rem">Fix anything, then save.'+(ui.receiptDrafts.length>1?' '+(ui.receiptDrafts.length-1)+' more waiting after this one.':'')+'</p></div>'
+      +(draft.image?'<img src="'+draft.image.previewUrl+'" alt="Your receipt photo">':'')
+      +'</div><form class="f" data-form="receipt-draft">'
+      +'<div class="f2"><div><label class="lab" for="rc-merchant">Merchant</label><input id="rc-merchant" class="inp" value="'+esc(draft.merchant)+'" placeholder="Netflix"></div>'
+      +'<div><label class="lab" for="rc-category">Category</label><select id="rc-category" class="inp">'
+      + RECEIPT_CATEGORIES.map(function(c){return '<option value="'+c.id+'"'+(draft.category===c.id?" selected":"")+'>'+c.label+'</option>';}).join("")
+      +'</select></div></div>'
+      +'<div class="f5">'
+      +'<div><label class="lab" for="rc-date">Date</label><input id="rc-date" type="date" class="inp" value="'+esc(draft.receiptDate)+'"></div>'
+      +'<div><label class="lab" for="rc-total">Total ($)</label><input id="rc-total" type="number" step="0.01" min="0" class="inp" value="'+esc(draft.total)+'" placeholder="15.49"></div>'
+      +'<div><label class="lab" for="rc-subtotal">Subtotal ($)</label><input id="rc-subtotal" type="number" step="0.01" min="0" class="inp" value="'+esc(draft.subtotal)+'"></div>'
+      +'<div><label class="lab" for="rc-tax">Tax ($)</label><input id="rc-tax" type="number" step="0.01" min="0" class="inp" value="'+esc(draft.tax)+'"></div>'
+      +'<div><label class="lab" for="rc-tip">Tip ($)</label><input id="rc-tip" type="number" step="0.01" min="0" class="inp" value="'+esc(draft.tip)+'"></div></div>'
+      +'<div class="f4">'
+      +'<div><label class="lab" for="rc-pay">Paid with</label><input id="rc-pay" class="inp" value="'+esc(draft.paymentMethod)+'" placeholder="Visa"></div>'
+      +'<div><label class="lab" for="rc-last4">Card last 4</label><input id="rc-last4" inputmode="numeric" maxlength="4" class="inp" value="'+esc(draft.paymentLast4)+'" placeholder="1234"></div>'
+      +'<div><label class="lab" for="rc-renewal">Renews / next charge</label><input id="rc-renewal" type="date" class="inp" value="'+esc(draft.renewalDate)+'"></div>'
+      +'<div><label class="lab" for="rc-return">Return deadline</label><input id="rc-return" type="date" class="inp" value="'+esc(draft.returnDeadline)+'"></div></div>'
+      +'<div class="f2"><div><label class="lab" for="rc-warranty">Warranty ends</label><input id="rc-warranty" type="date" class="inp" value="'+esc(draft.warrantyEndDate)+'"></div>'
+      +'<div><label class="lab" for="rc-notes">Notes</label><input id="rc-notes" class="inp" value="'+esc(draft.notes)+'" placeholder="Plan name, billing period…"></div></div>'
+      +'<fieldset><legend>Line items</legend>'
+      + draft.items.map(function(item,i){
+        return '<div class="itemrow"><label class="sr-only" for="rc-item-'+i+'">Item '+(i+1)+' name</label>'
+          +'<input id="rc-item-'+i+'" class="inp" data-item-name="'+i+'" value="'+esc(item.name)+'">'
+          +'<label class="sr-only" for="rc-item-amt-'+i+'">Item '+(i+1)+' amount</label>'
+          +'<input id="rc-item-amt-'+i+'" type="number" step="0.01" min="0" class="inp amt" data-item-amt="'+i+'" value="'+esc(item.amount)+'">'
+          +'<button type="button" class="btn-ghost" aria-label="Remove item '+esc(item.name||String(i+1))+'" data-action="receipt-item-remove" data-i="'+i+'">✕</button></div>';
+      }).join("")
+      +'<div style="margin-top:.5rem"><button type="button" class="btn-ghost" data-action="receipt-item-add">+ Add item</button></div></fieldset>'
+      +'<div class="checks">'
+      +'<label><input type="checkbox" id="rc-issub"'+((draft.isSubscription||draft.category==="subscription")?" checked":"")+'> Recurring subscription</label>'
+      +(draft.editingId==null?'<label><input type="checkbox" id="rc-apply"'+(draft.applyUpdates?" checked":"")+'> Update bills, leaks, household, paperwork &amp; dates</label>':'')
+      +(draft.image?'<label><input type="checkbox" id="rc-keep"'+(draft.keepImage?" checked":"")+'> Keep the photo in the vault</label>':'')
+      +'</div><div style="display:flex;flex-wrap:wrap;gap:.5rem">'
+      +'<button type="submit" class="btn-navy">'+(draft.editingId!=null?"Save changes":"Confirm & save receipt")+'</button>'
+      +'<button type="button" class="btn-ghost" data-action="receipt-discard">'+(draft.editingId!=null?"Cancel edit":"Discard this one")+'</button>'
+      +'</div></form></section>';
+  }
+
+  if(subPrices.length) h+='<section aria-label="Subscription prices from receipts"><h3 class="serif" style="font-size:1.5rem;margin:0">What your subscriptions actually cost</h3><div class="subgrid">'
+    + subPrices.map(function(r){
+      return '<div class="subcard"><h4 class="serif">'+esc(r.merchant)+'</h4>'
+        +'<div class="serif amt">'+fmtCents(r.totalCents)+'<span>/mo</span></div>'
+        +'<p>'+(r.totalCents!=null?fmtCents(r.totalCents*12)+'/year':'')+(r.renewalDate?' · renews '+fmtDate(r.renewalDate):'')+'</p></div>';
+    }).join("")+'</div></section>';
+
+  h+='<section aria-label="Receipt vault"><div class="sec-head"><h3 class="serif" style="font-size:1.5rem;margin:0">Receipt vault</h3>'
+    +'<p class="muted">'+state.receipts.length+' saved · '+fmtCents(state.receipts.reduce(function(s,r){return s+(r.totalCents||0);},0))+' tracked</p></div>';
+  if(byCategory.length||byMonth.length){
+    h+='<div class="totals"><div class="card"><h4>Totals by category</h4><ul>'
+      +byCategory.map(function(c){return '<li><span>'+esc(c.label)+' <span style="color:var(--dim)">('+c.count+')</span></span><strong>'+fmtCents(c.total)+'</strong></li>';}).join("")
+      +'</ul></div><div class="card"><h4>Totals by month</h4><ul>'
+      +byMonth.map(function(m){return '<li><span>'+new Date(m.month+"-02T00:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</span><strong>'+fmtCents(m.total)+'</strong></li>';}).join("")
+      +'</ul></div></div>';
+  }
+  h+='<div class="chips" style="margin-top:1rem;align-items:center">'
+    + [{id:"all",label:"All categories"}].concat(RECEIPT_CATEGORIES).map(function(c){
+      return '<button type="button" aria-pressed="'+(ui.catFilter===c.id)+'" class="chip sm'+(ui.catFilter===c.id?" on":"")+'" data-action="receipt-cat" data-v="'+c.id+'">'+c.label+'</button>';}).join("")
+    +'<label class="sr-only" for="receipt-month">Filter by month</label>'
+    +'<select id="receipt-month" class="chip sm" style="color:var(--text)"><option value="all">All months</option>'
+    + months.map(function(m){return '<option value="'+m+'"'+(ui.monthFilter===m?" selected":"")+'>'+new Date(m+"-02T00:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</option>';}).join("")
+    +'</select></div>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">'+(state.receipts.length===0
+    ?"No receipts yet. Snap your Netflix bill, a grocery run, or that big purchase — Heartaura reads the numbers and keeps everything else updated."
+    :"No receipts match that filter.")+'</p>';
+  else h+=rows.map(function(r){
+    var cat=(RECEIPT_CATEGORIES.filter(function(c){return c.id===r.category;})[0]||{}).label||r.category;
+    var s='<article class="receipt"><div class="receipt-head"><div style="min-width:0"><h4 class="serif">'+esc(r.merchant)+'</h4>'
+      +'<p class="muted">'+esc(cat)+(r.receiptDate?' · '+fmtDate(r.receiptDate):'')
+      +(r.paymentMethod?' · '+esc(r.paymentMethod):'')+(r.paymentLast4?' ••'+esc(r.paymentLast4):'')
+      +(r.isSubscription?' · subscription':'')+'</p>';
+    if(r.taxCents!=null||r.tipCents!=null||r.subtotalCents!=null)
+      s+='<p class="muted">'+(r.subtotalCents!=null?'Subtotal '+fmtCents(r.subtotalCents):'')
+        +(r.taxCents!=null?' · Tax '+fmtCents(r.taxCents):'')+(r.tipCents!=null?' · Tip '+fmtCents(r.tipCents):'')+'</p>';
+    if(r.notes) s+='<p class="muted" style="margin-top:2px">'+esc(r.notes)+'</p>';
+    s+='</div><div class="serif total">'+fmtCents(r.totalCents)+'</div></div>';
+    if(r.priceAlert) s+='<p class="pricealert">'+esc(r.priceAlert)+'</p>';
+    s+='<div class="tagrow">'
+      +(r.renewalDate?'<span class="tag">Renews '+fmtDate(r.renewalDate)+' ('+countdownLabel(daysUntil(r.renewalDate))+')</span>':'')
+      +(r.returnDeadline?'<span class="tag">Return by '+fmtDate(r.returnDeadline)+' ('+countdownLabel(daysUntil(r.returnDeadline))+')</span>':'')
+      +(r.warrantyEndDate?'<span class="tag">Warranty to '+fmtDate(r.warrantyEndDate)+'</span>':'')+'</div>';
+    if(r.items.length) s+='<details><summary>'+r.items.length+' line item'+(r.items.length===1?"":"s")+'</summary><ul>'
+      +r.items.map(function(i){return '<li><span>'+esc(i.name)+'</span><span>'+fmtCents(i.amountCents)+'</span></li>';}).join("")+'</ul></details>';
+    if(r.hasImage&&r.imageUrl) s+='<details><summary>Receipt photo</summary><img src="'+r.imageUrl+'" alt="'+esc(r.merchant)+' receipt"></details>';
+    s+='<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">'
+      +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(r.merchant)+' receipt" data-action="receipt-edit" data-id="'+r.id+'">Edit</button>'
+      +(r.hasImage?'<button type="button" class="btn-ghost" aria-label="Delete photo for '+esc(r.merchant)+' receipt" data-action="receipt-delete-photo" data-id="'+r.id+'">Delete photo only</button>':'')
+      +'<button type="button" class="btn-ghost" aria-label="Delete '+esc(r.merchant)+' receipt" data-action="receipt-delete" data-id="'+r.id+'">Delete receipt</button>'
+      +'</div></article>';
+    return s;
+  }).join("");
+  return h+'</section></div>';
+}
+function peopleHTML(){
+  var q=state.search.trim().toLowerCase();
+  var rows=state.people.filter(function(p){
+    return !q || (p.name+" "+p.relation+" "+(ROLE_LABELS[p.role]||"")).toLowerCase().indexOf(q)>-1;
+  });
+  var h='<div class="split"><section aria-label="Life graph">'
+    +'<p class="muted">People, entities, and advisors Heartaura coordinates. Trusted contacts get alerted before a costly deadline when you cannot act. Advisors see only what you share in Advisor View.</p>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">Start with yourself, your spouse or partner, one trusted contact, and your advisor, CPA, and attorney.</p>';
+  else h+='<ul class="people">'+rows.map(function(p){
+    return '<li class="person"><div class="person-head"><h3 class="serif">'+esc(p.name)+'</h3><span class="role">'+esc(ROLE_LABELS[p.role]||p.role)+'</span></div>'
+      +(p.relation?'<p class="muted">'+esc(p.relation)+'</p>':'')
+      +(p.contact?'<p class="muted">'+esc(p.contact)+'</p>':'')
+      +(p.notes?'<p style="margin:.25rem 0 0;font-size:.875rem">'+esc(p.notes)+'</p>':'')
+      +'<button type="button" class="btn-ghost" style="margin-top:.75rem" aria-label="Remove '+esc(p.name)+'" data-action="person-remove" data-id="'+p.id+'">Remove</button></li>';
+  }).join("")+'</ul>';
+  h+='</section><section aria-label="Add to life graph" class="panel"><h2 class="serif">Add to the life graph</h2>'
+    +'<form class="f" data-form="person">'
+    +'<div><label class="lab" for="person-name">Name</label><input id="person-name" class="inp" placeholder="Alex Rivera"></div>'
+    +'<div><label class="lab" for="person-role">Role</label><select id="person-role" class="inp">'
+    + Object.keys(ROLE_LABELS).map(function(id){return '<option value="'+id+'"'+(id==="family"?" selected":"")+'>'+ROLE_LABELS[id]+'</option>';}).join("")
+    +'</select></div>'
+    +'<div><label class="lab" for="person-relation">Relation / firm</label><input id="person-relation" class="inp" placeholder="Sister · Rivera Tax Group"></div>'
+    +'<div><label class="lab" for="person-contact">Email or phone</label><input id="person-contact" class="inp" placeholder="alex@example.com"></div>'
+    +'<div><label class="lab" for="person-notes">What Heartaura coordinates with them</label><input id="person-notes" class="inp" placeholder="Tax windows, RMDs, estimates"></div>'
+    +'<div><button type="submit" class="btn-navy">Add to life graph</button></div>'
+    +(ui.peopleMsg?'<p role="status" class="msg" style="margin-top:0">'+esc(ui.peopleMsg)+'</p>':'')
+    +'</form></section></div>';
+  return h;
+}
+function vaultHTML(){
+  var q=state.search.trim().toLowerCase();
+  var docs=state.documents.filter(function(d){return !q||d.title.toLowerCase().indexOf(q)>-1;});
+  var leaks=state.leaks.filter(function(l){return !q||l.name.toLowerCase().indexOf(q)>-1;});
+  var activeC=state.leaks.filter(function(l){return l.status==="active";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
+  var savedC=state.leaks.filter(function(l){return l.status==="cancelled";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
+  var haveCount=state.documents.filter(function(d){return d.status==="have";}).length;
+  var h='<div class="vault-grid"><section aria-label="Document vault checklist" class="panel" style="height:auto">'
+    +'<h2 class="serif big">Document vault</h2><p class="muted" style="margin-top:.25rem">'
+    +(state.documents.length?haveCount+' of '+state.documents.length+' in place.':'The checklist your family would need on the hardest day.')+'</p>'
+    +'<div class="chips" style="margin-top:.75rem;gap:.375rem">'
+    + SUGGESTED_DOCS.filter(function(s){return !state.documents.some(function(d){return d.title===s.title;});}).map(function(s){
+      return '<button type="button" class="chip xs" data-action="doc-suggest" data-title="'+esc(s.title)+'" data-cat="'+s.category+'">+ '+esc(s.title)+'</button>';}).join("")
+    +'</div><ul class="doclist">'
+    + docs.map(function(d){
+      return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(d.title)+'</div>'
+        +'<div class="muted cap">'+esc(d.category)+(d.lastReviewed?' · reviewed '+fmtDate(d.lastReviewed):'')+'</div></div>'
+        +'<div class="seg">'
+        + ["have","review","missing"].map(function(s){
+          return '<button type="button" aria-pressed="'+(d.status===s)+'" aria-label="Mark '+esc(d.title)+' '+s+'" class="'+(d.status===s?"on":"")+'" data-action="doc-status" data-id="'+d.id+'" data-v="'+s+'">'+s+'</button>';}).join("")
+        +'<button type="button" aria-label="Remove '+esc(d.title)+'" data-action="doc-remove" data-id="'+d.id+'">✕</button>'
+        +'</div></li>';
+    }).join("")+'</ul>'
+    +'<form data-form="document" style="display:flex;flex-direction:column;gap:.5rem;margin-top:1rem">'
+    +'<label class="sr-only" for="doc-title">Document name</label><input id="doc-title" class="inp" placeholder="Add a document…">'
+    +'<div style="display:flex;gap:.5rem"><label class="sr-only" for="doc-cat">Document category</label>'
+    +'<select id="doc-cat" class="inp cap" style="width:auto">'
+    + ["estate","insurance","property","tax","identity","medical"].map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("")
+    +'</select><button type="submit" class="btn-navy">Add document</button></div></form></section>'
+    +'<section aria-label="Money leaks" class="panel" style="height:auto"><h2 class="serif big">Money leaks</h2>'
+    +'<p class="muted" style="margin-top:.25rem">Subscriptions, warranties, and fees on autopilot: <strong style="color:var(--text)">'+fmtCents(activeC)+'/month</strong> ('+fmtCents(activeC*12)+'/year). Scan a receipt and Heartaura keeps each price exact.'
+    +(savedC>0?' Stopped so far: <strong style="color:var(--sage)">'+fmtCents(savedC)+'/month</strong>.':'')+'</p>'
+    +'<ul class="doclist">'
+    + leaks.map(function(l){
+      return '<li><div><div style="font-weight:600;line-height:1.35" class="'+(l.status==="cancelled"?"done-t":"")+'">'+esc(l.name)+'</div>'
+        +'<div class="muted cap">'+esc(l.kind)+' · '+(l.monthlyCostCents!=null?fmtCents(l.monthlyCostCents):"$"+l.monthlyCost.toLocaleString())+'/mo'
+        +(l.renewalDate?' · renews '+fmtDate(l.renewalDate):'')+' · '+esc(l.status)+'</div></div>'
+        +'<div class="seg" style="gap:.375rem">'
+        +(l.status!=="cancelled"?'<button type="button" class="btn-ghost" data-action="leak-status" data-id="'+l.id+'" data-v="cancelled">Cancelled it</button>':'')
+        +(l.status==="active"?'<button type="button" class="btn-ghost" data-action="leak-status" data-id="'+l.id+'" data-v="kept">Worth keeping</button>':'')
+        +(l.status!=="active"?'<button type="button" class="btn-ghost" data-action="leak-status" data-id="'+l.id+'" data-v="active">Reopen</button>':'')
+        +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(l.name)+'" data-action="leak-remove" data-id="'+l.id+'">✕</button>'
+        +'</div></li>';
+    }).join("")+'</ul>'
+    +(leaks.length===0?'<p class="muted" style="margin-top:.75rem">Add the subscriptions and warranties you suspect are quietly charging you.</p>':'')
+    +'<form class="f" data-form="leak">'
+    +'<div class="f2"><div><label class="lab" for="leak-name">Name</label><input id="leak-name" class="inp" placeholder="Streaming bundle"></div>'
+    +'<div><label class="lab" for="leak-cost">Cost / month ($)</label><input id="leak-cost" type="number" min="0" class="inp" placeholder="29"></div></div>'
+    +'<div class="f2"><div><label class="lab" for="leak-kind">Type</label><select id="leak-kind" class="inp cap">'
+    + ["subscription","warranty","fee","insurance","other"].map(function(k){return '<option value="'+k+'">'+k+'</option>';}).join("")
+    +'</select></div><div><label class="lab" for="leak-renewal">Renewal date</label><input id="leak-renewal" type="date" class="inp"></div></div>'
+    +'<div><button type="submit" class="btn-navy">Track this leak</button></div></form>'
+    +(ui.vaultMsg?'<p role="status" class="msg">'+esc(ui.vaultMsg)+'</p>':'')
+    +'</section></div>';
+  return h;
+}
+function advisorHTML(){
+  var capital=sortedDates().filter(function(d){return d.status==="watching"&&["capital","tax","insurance"].indexOf(d.category)>-1;});
+  var advisors=state.people.filter(function(p){return ["advisor","cpa","attorney"].indexOf(p.role)>-1;});
+  var awaiting=state.paperwork.filter(function(p){return p.status==="prepared"||p.status==="inbox";});
+  var missing=state.documents.filter(function(d){return d.status!=="have";});
+  var total=capital.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
+  return '<div class="stack"><section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
+    +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you.</p>'
+    +(advisors.length?'<p class="coord">Coordinating with: '+esc(advisors.map(function(a){return a.name+" ("+ROLE_LABELS[a.role]+")";}).join(" · "))+'</p>':'')
+    +'</section><div class="vault-grid" style="margin-top:0">'
+    +'<section aria-label="Capital dates for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Timed money'+(total?' · '+fmtMoney(total)+' at stake':'')+'</h3>'
+    +(capital.length===0
+      ?'<p class="muted" style="margin-top:.5rem">Capital, tax, and insurance dates from your radar appear here for your advisor team.</p>'
+      :'<ul class="listbox" style="border:0;padding:0;margin-top:.5rem;background:transparent">'+capital.map(function(d){return '<li>'+dateRow(d,false)+'</li>';}).join("")+'</ul>')
+    +'</section><section aria-label="Open items for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Open items</h3>'
+    +'<ul class="openitems">'
+    +'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>'
+    +'<li><strong>'+missing.length+'</strong> vault '+(missing.length===1?"document":"documents")+' to complete'+(missing.length?': '+esc(missing.slice(0,3).map(function(d){return d.title;}).join("; ")):'')+'</li>'
+    +'<li><strong>'+state.people.length+'</strong> people and entities in the life graph</li></ul>'
+    +'<p class="muted" style="margin-top:1rem">Advisor plan ($199/mo) gives each client household its own radar and paperwork queue under the advisor\'s brand — deadline alerts land before clients miss.</p>'
+    +'</section></div></div>';
+}
+/* ---------------- Heartaura preparation (browser-local) ---------------- */
+function preparePaperwork(item){
+  var kindLabel=(PAPER_KINDS.filter(function(k){return k.id===item.kind;})[0]||{}).label||item.kind;
+  var due=item.dueDate?" by "+fmtDate(item.dueDate):"";
+  var byKind={
+    form:["Gather the information the form asks for — names, dates, and account or policy numbers from your vault.",
+          "Fill in every field; use [bracketed placeholders] only where a fact still needs confirming.",
+          "Sign and date where required, and keep a copy for the vault.",
+          "Submit through the channel the form specifies"+due+", and note the confirmation number."],
+    renewal:["Confirm the current terms and price before renewing — check for a quiet increase.",
+             "Compare against one alternative so the renewal is a choice, not a default.",
+             "Renew or switch"+due+", before any lapse in coverage or service.",
+             "File the new confirmation and set the next renewal on the Date Radar."],
+    claim:["Gather proof: photos, receipts, dates, and a short account of what happened.",
+           "Find the claim deadline and the exact submission channel.",
+           "File the claim"+due+" with copies of everything; keep originals.",
+           "Note the claim number and diary a follow-up in 14 days if no reply."],
+    dispute:["Pull the statement or bill showing the charge in question.",
+             "Write down what is wrong, the amount, and the outcome you want.",
+             "Send the dispute in writing"+due+" so there is a record.",
+             "Diary a follow-up date and keep every reply with the paperwork."],
+    refund:["Find the receipt and the return or refund deadline.",
+            "Confirm the refund method and any restocking or shipping terms.",
+            "Submit the return or refund request"+due+".",
+            "Check the refund lands; diary a follow-up if it has not in 10 business days."],
+    rebate:["Check the rebate terms: purchase window, postmark deadline, and required proof.",
+            "Copy the receipt and UPC or serial number before mailing anything.",
+            "Submit the rebate"+due+" exactly as the terms specify.",
+            "Diary the expected arrival and follow up if it slips."],
+    beneficiary:["List every account and policy and who is named on each today.",
+                 "Confirm primary and contingent beneficiaries match your current wishes.",
+                 "Submit any changes"+due+" and get written confirmation from each institution.",
+                 "File the confirmations in the vault and set the next review on the Date Radar."],
+    document:["Locate the current version and check names, dates, and signatures.",
+              "Note anything out of date — people, addresses, accounts, wishes.",
+              "Book the professional review if changes are needed"+due+".",
+              "File the final version in the vault and tell your trusted contact where it lives."]
+  };
+  var checklist=(byKind[item.kind]||byKind.form).slice();
+  if(item.details) checklist.unshift("Review what you told Heartaura: "+item.details);
+  if(item.amount!=null) checklist.push("Confirm the amount at stake ("+fmtMoney(item.amount)+") matches the paperwork before anything is sent.");
+  var draft="Hello,\n\nI am writing about "+item.title.toLowerCase()+" ("+kindLabel.toLowerCase()+")"
+    +(item.dueDate?", which is due "+fmtDate(item.dueDate):"")+". "
+    +(item.details?item.details+" ":"")
+    +"Please confirm the next step and anything you need from me — account or reference [number] — so this can be completed on time.\n\nThank you,\n[Your name]";
+  item.checklist=checklist.slice(0,7);
+  item.nextStep=checklist[0];
+  item.draft=draft;
+  item.status="prepared";
+  logAudit("Heartaura prepared: "+item.title+" — checklist, next step, and draft ready for approval.");
+}
+function applyReceiptUpdates(r){
+  var updates=[];
+  var dollars=r.totalCents!=null?Math.round(r.totalCents/100):null;
+  var subscriptionish=r.isSubscription||r.category==="subscription";
+  var key=normName(r.merchant);
+  if(subscriptionish||r.category==="bills"){
+    var existing=state.household.filter(function(x){return x.area==="bills"&&normName(x.title)===key;})[0];
+    var values={title:r.merchant,area:"bills",kind:subscriptionish?"subscription":"bill",
+      dueDate:r.renewalDate||(existing?existing.dueDate:null),amount:dollars,amountCents:r.totalCents,
+      recurrence:subscriptionish?"monthly":(existing?existing.recurrence:"monthly"),
+      details:"From receipt"+(r.receiptDate?" dated "+r.receiptDate:"")+(r.totalCents!=null?" — "+fmtCents(r.totalCents):"")+".",
+      status:"open"};
+    if(existing) Object.assign(existing,values);
+    else state.household.push(Object.assign({id:nid()},values));
+    updates.push((existing?"Updated":"Added")+" "+r.merchant+" in Bills & Subscriptions"+(r.totalCents!=null?" at "+fmtCents(r.totalCents):"")+(r.renewalDate?", renews "+r.renewalDate:"")+".");
+  }
+  if(subscriptionish&&r.totalCents!=null){
+    var lk=state.leaks.filter(function(l){return normName(l.name)===key;})[0];
+    var lv={name:r.merchant,monthlyCost:dollars||0,monthlyCostCents:r.totalCents,kind:"subscription",
+      status:"active",renewalDate:r.renewalDate||(lk?lk.renewalDate:null)};
+    if(lk) Object.assign(lk,lv); else state.leaks.push(Object.assign({id:nid()},lv));
+    updates.push("Money Leaks now tracks "+r.merchant+" at "+fmtCents(r.totalCents)+"/month.");
+  }
+  if(!subscriptionish&&r.category!=="bills"&&r.category!=="other"){
+    var areaMap={groceries:{area:"shopping",kind:"pantry"},shopping:{area:"shopping",kind:"shopping"},
+      household:{area:"shopping",kind:"shopping"},dining:{area:"shopping",kind:"shopping"},
+      travel:{area:"holidays",kind:"travel"},health:{area:"home",kind:"medical"},home:{area:"home",kind:"maintenance"}};
+    var mapped=areaMap[r.category];
+    if(mapped){
+      var title=r.merchant+" receipt";
+      var dupe=state.household.some(function(x){return x.title===title&&x.dueDate===r.receiptDate&&x.amountCents===r.totalCents;});
+      if(!dupe){
+        state.household.push({id:nid(),title:title,area:mapped.area,kind:mapped.kind,dueDate:r.receiptDate,
+          amount:dollars,amountCents:r.totalCents,recurrence:"once",
+          details:r.items.length?r.items.map(function(i){return i.name;}).slice(0,8).join(", "):"Recorded from receipt.",
+          status:"done"});
+        updates.push("Logged the "+r.merchant+" spend on the household board.");
+      }
+    }
+  }
+  var deadlines=[
+    {title:r.merchant+" renewal",due:r.renewalDate,category:"household",paperKind:subscriptionish?null:"renewal"},
+    {title:r.merchant+" warranty ends",due:r.warrantyEndDate,category:"documents",paperKind:"document"},
+    {title:r.merchant+" return deadline",due:r.returnDeadline,category:"household",paperKind:"refund"}];
+  deadlines.forEach(function(d){
+    if(!d.due) return;
+    if(!state.dates.some(function(x){return x.title===d.title&&x.dueDate===d.due&&x.status==="watching";})){
+      state.dates.push({id:nid(),title:d.title,category:d.category,dueDate:d.due,valueAtStake:dollars,owner:"",notes:"From receipt — Heartaura counts it down.",status:"watching"});
+      updates.push("Date Radar is watching: "+d.title+" ("+d.due+").");
+    }
+    if(d.paperKind&&!state.paperwork.some(function(p){return p.title===d.title&&p.dueDate===d.due&&p.status!=="done";})){
+      state.paperwork.push({id:nid(),title:d.title,kind:d.paperKind,dueDate:d.due,amount:dollars,
+        details:"From your "+r.merchant+" receipt"+(r.totalCents!=null?" ("+fmtCents(r.totalCents)+")":"")+".",
+        status:"inbox",checklist:[],nextStep:"",draft:""});
+      updates.push("Paperwork inbox: "+d.title+" is ready to prepare.");
+    }
+  });
+  return updates;
+}
+function rollForward(item){
+  var next=new Date(item.dueDate+"T00:00:00Z");
+  var today=new Date(); today.setUTCHours(0,0,0,0);
+  function advanceMonths(months){
+    var day=next.getUTCDate();
+    next.setUTCDate(1);
+    next.setUTCMonth(next.getUTCMonth()+months);
+    var lastDay=new Date(Date.UTC(next.getUTCFullYear(),next.getUTCMonth()+1,0)).getUTCDate();
+    next.setUTCDate(Math.min(day,lastDay));
+  }
+  do{
+    if(item.recurrence==="weekly") next.setUTCDate(next.getUTCDate()+7);
+    else if(item.recurrence==="monthly") advanceMonths(1);
+    else if(item.recurrence==="quarterly") advanceMonths(3);
+    else advanceMonths(12);
+  }while(next<=today);
+  return next.toISOString().slice(0,10);
+}
+
+/* ---------------- Render + events ---------------- */
+function render(keepScroll){
+  var y=window.scrollY;
+  var header='<header class="top"><div class="wrap">'
+    +'<button type="button" class="lockup" data-action="view" data-v="landing" aria-label="Heartaura home">'+mark(40)+'<span class="serif">Heartaura</span></button>'
+    +'<nav class="main" aria-label="Main">'
+    +'<button type="button" class="pill '+(state.view==="landing"?"on":"off")+'" data-action="view" data-v="landing">Overview</button>'
+    +'<button type="button" class="pill '+(state.view==="dashboard"?"dash-on":"dash-off")+'" data-action="view" data-v="dashboard">Dashboard</button>'
+    +'</nav></div></header>';
+  document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML());
+  if(keepScroll) window.scrollTo(0,y);
+  tickClocks();
+}
+function val(id){ var el=document.getElementById(id); return el?el.value:""; }
+function captureForms(){
+  /* Keep in-progress form entries across re-renders. */
+  if(document.getElementById("date-title")) ui.dateForm={title:val("date-title"),category:val("date-cat"),dueDate:val("date-due"),value:val("date-value"),owner:val("date-owner"),notes:val("date-notes")};
+  if(document.getElementById("paper-title")) ui.paperForm={title:val("paper-title"),kind:val("paper-kind"),dueDate:val("paper-due"),amount:val("paper-amount"),details:val("paper-details")};
+  if(document.getElementById("hh-title")) ui.hhForm={title:val("hh-title"),area:val("hh-area"),kind:val("hh-kind"),dueDate:val("hh-due"),amount:val("hh-amount"),recurrence:val("hh-recurrence"),details:val("hh-details")};
+  if(document.getElementById("holiday-notes")) ui.holidayNotes=val("holiday-notes");
+  if(document.getElementById("pack-anchor")) ui.packAnchor=val("pack-anchor")||ui.packAnchor;
+}
+function captureDraft(){
+  var d=ui.receiptDrafts[0];
+  if(!d||!document.getElementById("rc-merchant")) return;
+  d.merchant=val("rc-merchant"); d.category=val("rc-category"); d.receiptDate=val("rc-date");
+  d.total=val("rc-total"); d.subtotal=val("rc-subtotal"); d.tax=val("rc-tax"); d.tip=val("rc-tip");
+  d.paymentMethod=val("rc-pay"); d.paymentLast4=val("rc-last4"); d.renewalDate=val("rc-renewal");
+  d.returnDeadline=val("rc-return"); d.warrantyEndDate=val("rc-warranty"); d.notes=val("rc-notes");
+  d.items=d.items.map(function(item,i){
+    var n=document.querySelector('[data-item-name="'+i+'"]'), a=document.querySelector('[data-item-amt="'+i+'"]');
+    return {name:n?n.value:item.name,amount:a?a.value:item.amount};
+  });
+  var issub=document.getElementById("rc-issub"); if(issub) d.isSubscription=issub.checked;
+  var apply=document.getElementById("rc-apply"); if(apply) d.applyUpdates=apply.checked;
+  var keep=document.getElementById("rc-keep"); if(keep) d.keepImage=keep.checked;
+}
+function blankReceiptDraft(image){
+  return {key:Date.now()+Math.random(),editingId:null,merchant:"",receiptDate:todayIso(),
+    total:"",subtotal:"",tax:"",tip:"",category:"other",paymentMethod:"",paymentLast4:"",
+    items:[],isSubscription:false,renewalDate:"",warrantyEndDate:"",returnDeadline:"",notes:"",
+    image:image||null,keepImage:false,applyUpdates:true};
+}
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-action]");
+  if(!el) return;
+  var action=el.getAttribute("data-action");
+  var id=Number(el.getAttribute("data-id"));
+  captureForms(); captureDraft();
+  if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
+  else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
+  else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
+  else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
+  else if(action==="plan"){ ui.plan=el.getAttribute("data-plan"); render(true); }
+  else if(action==="export"){
+    var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),dates:state.dates,paperwork:state.paperwork,
+      household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
+      leaks:state.leaks,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
+      auditLog:state.audit},null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob); var a=document.createElement("a");
+    a.href=url; a.download="heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
+  }
+  else if(action==="add-pack"){
+    var pack=TEMPLATE_PACKS[Number(el.getAttribute("data-i"))];
+    var anchor=ui.packAnchor||todayIso();
+    pack.items.forEach(function(item){
+      state.dates.push({id:nid(),title:item.title,category:item.category,dueDate:addDays(anchor,item.offsetDays),
+        valueAtStake:null,owner:"",notes:pack.name+" template — adjust the date to yours.",status:"watching"});
+    });
+    logAudit(pack.name+" template pack added to the Date Radar.");
+    ui.packMsg=pack.name+" pack added to your Date Radar. Edit any date to make it yours.";
+    render(true);
+  }
+  else if(action==="date-filter"){ ui.dateFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="date-template"){
+    var t=DATE_TEMPLATES[Number(el.getAttribute("data-i"))];
+    ui.dateForm.title=t.title; ui.dateForm.category=t.category; render(true);
+  }
+  else if(action==="date-edit"){
+    var d=state.dates.filter(function(x){return x.id===id;})[0];
+    if(d){ ui.dateEditing=d; ui.dateForm={title:d.title,category:d.category,dueDate:d.dueDate,
+      value:d.valueAtStake!=null?String(d.valueAtStake):"",owner:d.owner,notes:d.notes}; render(true); }
+  }
+  else if(action==="date-cancel"){ ui.dateEditing=null; ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""}; render(true); }
+  else if(action==="date-status"){
+    var dd=state.dates.filter(function(x){return x.id===id;})[0];
+    if(dd){ dd.status=dd.status==="done"?"watching":"done"; logAudit("Date #"+id+" marked "+dd.status+"."); render(true); }
+  }
+  else if(action==="date-remove"){
+    state.dates=state.dates.filter(function(x){return x.id!==id;});
+    logAudit("Date #"+id+" removed from radar."); render(true);
+  }
+  else if(action==="paper-filter"){ ui.paperFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="paper-prepare"){
+    var p=state.paperwork.filter(function(x){return x.id===id;})[0];
+    if(p){ ui.preparingId=id; render(true);
+      setTimeout(function(){ preparePaperwork(p); ui.preparingId=null; render(true); },600); }
+  }
+  else if(action==="paper-status"){
+    var pp=state.paperwork.filter(function(x){return x.id===id;})[0];
+    if(pp){ pp.status=el.getAttribute("data-v"); logAudit("Paperwork "+pp.status+": "+pp.title); render(true); }
+  }
+  else if(action==="paper-edit"){
+    var pe=state.paperwork.filter(function(x){return x.id===id;})[0];
+    if(pe){ ui.paperEditing=pe; ui.paperForm={title:pe.title,kind:pe.kind,dueDate:pe.dueDate||"",
+      amount:pe.amount!=null?String(pe.amount):"",details:pe.details}; render(true); }
+  }
+  else if(action==="paper-cancel"){ ui.paperEditing=null; ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""}; render(true); }
+  else if(action==="paper-remove"){
+    state.paperwork=state.paperwork.filter(function(x){return x.id!==id;});
+    logAudit("Paperwork item #"+id+" removed."); render(true);
+  }
+  else if(action==="hh-filter"){ ui.hhFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="hh-area-card"){
+    var area=el.getAttribute("data-v");
+    ui.hhFilter=ui.hhFilter===area?"all":area;
+    ui.hhForm.area=area;
+    var def=HOUSEHOLD_AREAS.filter(function(a){return a.id===area;})[0];
+    if(def&&!def.kinds.some(function(k){return k.id===ui.hhForm.kind;})) ui.hhForm.kind=def.kinds[0].id;
+    render(true);
+  }
+  else if(action==="hh-template"){
+    ui.hhForm.title=el.getAttribute("data-title"); ui.hhForm.area=el.getAttribute("data-area");
+    ui.hhForm.kind=el.getAttribute("data-kind"); ui.hhForm.recurrence=el.getAttribute("data-rec");
+    render(true);
+  }
+  else if(action==="hh-edit"){
+    var x=state.household.filter(function(h){return h.id===id;})[0];
+    if(x){ ui.hhEditing=x; ui.hhForm={title:x.title,area:x.area,kind:x.kind,dueDate:x.dueDate||"",
+      amount:x.amount!=null?String(x.amount):"",recurrence:x.recurrence,details:x.details}; render(true); }
+  }
+  else if(action==="hh-cancel"){ ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""}; render(true); }
+  else if(action==="hh-status"){
+    var item=state.household.filter(function(h){return h.id===id;})[0];
+    var status=el.getAttribute("data-v");
+    if(item){
+      if(status==="done"&&item.recurrence!=="once"&&item.dueDate){
+        var nextDate=rollForward(item);
+        item.status="open"; item.dueDate=nextDate;
+        logAudit("Household completed and rolled forward: "+item.title+" — next "+item.recurrence+" cycle due "+nextDate+".");
+        ui.hhMsg=item.title+" done for this cycle — Heartaura has already scheduled the next "+item.recurrence+" one.";
+      } else {
+        item.status=status;
+        logAudit("Household "+(status==="done"?"completed":"reopened")+": "+item.title);
+        if(status==="done") ui.hhMsg=item.title+" completed.";
+      }
+      render(true);
+    }
+  }
+  else if(action==="hh-remove"){ state.household=state.household.filter(function(h){return h.id!==id;}); render(true); }
+  else if(action==="holiday-pick"){ ui.holidayKey=el.getAttribute("data-key"); ui.holidayMsg=""; render(true); }
+  else if(action==="holiday-start"){
+    var upcoming=upcomingHolidays(8);
+    var options=upcoming.concat(ui.customHolidays);
+    state.holidayTasks.forEach(function(t){
+      if(!options.some(function(h){return h.key===t.holidayKey;}))
+        options.push({key:t.holidayKey,name:t.holidayName,date:t.holidayDate});
+    });
+    var holiday=options.filter(function(h){return h.key===ui.holidayKey;})[0]||nextHoliday();
+    var r=startHolidayChecklist(holiday,ui.holidayNotes);
+    ui.holidayMsg=r.error?r.error:(r.added>0
+      ?"Heartaura added "+r.added+" "+(r.added===1?"task":"tasks")+" for "+holiday.name+", each with its deadline. Delete anything that does not fit your family."
+      :"Your "+holiday.name+" checklist already covers what Heartaura would add. Nothing new needed right now.");
+    render(true);
+  }
+  else if(action==="holiday-toggle"){
+    var t=state.holidayTasks.filter(function(x){return x.id===id;})[0];
+    if(t){ t.status=t.status==="done"?"open":"done"; render(true); }
+  }
+  else if(action==="holiday-remove"){ state.holidayTasks=state.holidayTasks.filter(function(x){return x.id!==id;}); render(true); }
+  else if(action==="receipt-blank"){ ui.receiptDrafts.push(blankReceiptDraft(null)); ui.receiptMsg=""; render(true); }
+  else if(action==="receipt-discard"){ ui.receiptDrafts.shift(); render(true); }
+  else if(action==="receipt-item-add"){ if(ui.receiptDrafts[0]) ui.receiptDrafts[0].items.push({name:"",amount:""}); render(true); }
+  else if(action==="receipt-item-remove"){
+    if(ui.receiptDrafts[0]) ui.receiptDrafts[0].items.splice(Number(el.getAttribute("data-i")),1);
+    render(true);
+  }
+  else if(action==="receipt-cat"){ ui.catFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="receipt-edit"){
+    var rc=state.receipts.filter(function(r){return r.id===id;})[0];
+    if(rc) ui.receiptDrafts.unshift({key:Date.now(),editingId:rc.id,merchant:rc.merchant,receiptDate:rc.receiptDate||"",
+      total:centsToInput(rc.totalCents),subtotal:centsToInput(rc.subtotalCents),tax:centsToInput(rc.taxCents),
+      tip:centsToInput(rc.tipCents),category:rc.category,paymentMethod:rc.paymentMethod,paymentLast4:rc.paymentLast4,
+      items:rc.items.map(function(i){return {name:i.name,amount:centsToInput(i.amountCents)};}),
+      isSubscription:rc.isSubscription,renewalDate:rc.renewalDate||"",warrantyEndDate:rc.warrantyEndDate||"",
+      returnDeadline:rc.returnDeadline||"",notes:rc.notes,image:null,keepImage:false,applyUpdates:false});
+    render(true);
+  }
+  else if(action==="receipt-delete"){
+    state.receipts=state.receipts.filter(function(r){return r.id!==id;});
+    logAudit("Receipt deleted."); render(true);
+  }
+  else if(action==="receipt-delete-photo"){
+    var rp=state.receipts.filter(function(r){return r.id===id;})[0];
+    if(rp){ rp.hasImage=false; rp.imageUrl=null; }
+    render(true);
+  }
+  else if(action==="person-remove"){ state.people=state.people.filter(function(p){return p.id!==id;}); render(true); }
+  else if(action==="doc-suggest"){
+    state.documents.push({id:nid(),title:el.getAttribute("data-title"),category:el.getAttribute("data-cat"),status:"missing",lastReviewed:null,notes:""});
+    logAudit("Vault: "+el.getAttribute("data-title")+" marked missing."); render(true);
+  }
+  else if(action==="doc-status"){
+    var doc=state.documents.filter(function(d){return d.id===id;})[0];
+    if(doc){ doc.status=el.getAttribute("data-v"); doc.lastReviewed=doc.status==="have"?todayIso():null; render(true); }
+  }
+  else if(action==="doc-remove"){ state.documents=state.documents.filter(function(d){return d.id!==id;}); render(true); }
+  else if(action==="leak-status"){
+    var lk=state.leaks.filter(function(l){return l.id===id;})[0];
+    if(lk){ lk.status=el.getAttribute("data-v"); logAudit("Money leak #"+id+" marked "+lk.status+"."); render(true); }
+  }
+  else if(action==="leak-remove"){ state.leaks=state.leaks.filter(function(l){return l.id!==id;}); render(true); }
+});
+
+document.addEventListener("submit",function(e){
+  var form=e.target.closest("[data-form]");
+  if(!form) return;
+  e.preventDefault();
+  var kind=form.getAttribute("data-form");
+  captureForms(); captureDraft();
+  if(kind==="waitlist"){
+    var email=val("waitlist-email").trim();
+    if(!email){ ui.waitMsg="Add your email to claim a founding place."; render(true); return; }
+    if(!state.waitlist.some(function(w){return w.email.toLowerCase()===email.toLowerCase();}))
+      state.waitlist.push({email:email,plan:ui.plan});
+    ui.waitMsg="You are in the founding cohort queue — position "+state.waitlist.length+". Heartaura will write when your household opens.";
+    render(true);
+  }
+  else if(kind==="date"){
+    var f=ui.dateForm;
+    if(!f.title.trim()){ ui.dateMsg="Give the date a name first."; render(true); return; }
+    if(!f.dueDate){ ui.dateMsg="Pick the due date so Heartaura can count down."; render(true); return; }
+    var payload={title:f.title.trim(),category:f.category,dueDate:f.dueDate,
+      valueAtStake:f.value?Math.round(Number(f.value)):null,owner:f.owner.trim(),notes:f.notes.trim()};
+    if(ui.dateEditing){ Object.assign(ui.dateEditing,payload); logAudit("Date updated: "+payload.title+" ("+payload.dueDate+")"); ui.dateMsg="Date updated."; }
+    else { state.dates.push(Object.assign({id:nid(),status:"watching"},payload));
+      logAudit("Date added to radar: "+payload.title+" ("+payload.dueDate+")"); ui.dateMsg="On the radar. Heartaura is watching it."; }
+    ui.dateEditing=null; ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""};
+    render(true);
+  }
+  else if(kind==="paper"){
+    var pf=ui.paperForm;
+    if(!pf.title.trim()){ ui.paperMsg="Name the paperwork first — for example, 'Home insurance claim'."; render(true); return; }
+    var pp={title:pf.title.trim(),kind:pf.kind,dueDate:pf.dueDate||null,
+      amount:pf.amount?Math.round(Number(pf.amount)):null,details:pf.details.trim()};
+    if(ui.paperEditing){ Object.assign(ui.paperEditing,pp); logAudit("Paperwork updated: "+pp.title); ui.paperMsg="Paperwork updated."; }
+    else { state.paperwork.push(Object.assign({id:nid(),status:"inbox",checklist:[],nextStep:"",draft:""},pp));
+      logAudit("Paperwork received: "+pp.title+" ("+pp.kind+")");
+      ui.paperMsg="In the inbox. Heartaura will prepare it for your approval."; }
+    ui.paperEditing=null; ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""};
+    render(true);
+  }
+  else if(kind==="household"){
+    var hf=ui.hhForm;
+    if(!hf.title.trim()){ ui.hhMsg="Name it first — a bill, a list, a plan, a task."; render(true); return; }
+    var hp={title:hf.title.trim(),area:hf.area,kind:hf.kind,dueDate:hf.dueDate||null,
+      amount:hf.amount?Math.round(Number(hf.amount)):null,recurrence:hf.recurrence,details:hf.details.trim()};
+    if(ui.hhEditing){ Object.assign(ui.hhEditing,hp); logAudit("Household updated: "+hp.title); ui.hhMsg="Household item updated."; }
+    else { state.household.push(Object.assign({id:nid(),amountCents:null,status:"open"},hp));
+      logAudit("Household ("+hp.area+"): "+hp.title+" added.");
+      ui.hhMsg="On the board. Heartaura will surface it in the weekly brief."; }
+    ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""};
+    render(true);
+  }
+  else if(kind==="custom-holiday"){
+    var name=val("custom-holiday-name").trim(), date=val("custom-holiday-date");
+    if(!name||!date){ ui.holidayMsg="Name your holiday and pick its date — a family reunion counts."; render(true); return; }
+    var def={key:"custom-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+date,name:name,date:date};
+    ui.customHolidays=ui.customHolidays.filter(function(c){return c.key!==def.key;});
+    ui.customHolidays.push(def);
+    ui.holidayKey=def.key;
+    ui.holidayMsg=def.name+" is on the countdown. Start its checklist below.";
+    render(true);
+  }
+  else if(kind==="holiday-task"){
+    var title=val("holiday-task-title").trim();
+    if(!title){ ui.holidayMsg="Name the to-do first."; render(true); return; }
+    state.holidayTasks.push({id:nid(),holidayKey:form.getAttribute("data-key"),
+      holidayName:form.getAttribute("data-name"),holidayDate:form.getAttribute("data-date"),
+      title:title,details:"",category:"other",
+      dueDate:val("holiday-task-due")||form.getAttribute("data-date"),status:"open",source:"user"});
+    ui.holidayMsg="Added to your checklist.";
+    render(true);
+  }
+  else if(kind==="receipt-draft"){
+    var d=ui.receiptDrafts[0];
+    if(!d) return;
+    if(!d.merchant.trim()){ ui.receiptMsg="Add the merchant name first — who charged you?"; render(true); return; }
+    var fields={merchant:d.merchant.trim(),receiptDate:d.receiptDate||null,
+      totalCents:inputToCents(d.total),subtotalCents:inputToCents(d.subtotal),
+      taxCents:inputToCents(d.tax),tipCents:inputToCents(d.tip),currency:"USD",category:d.category,
+      paymentMethod:d.paymentMethod.trim(),paymentLast4:d.paymentLast4.replace(/\D/g,"").slice(-4),
+      items:d.items.filter(function(i){return i.name.trim();}).map(function(i){return {name:i.name.trim(),amountCents:inputToCents(i.amount)};}),
+      isSubscription:d.isSubscription||d.category==="subscription",
+      renewalDate:d.renewalDate||null,warrantyEndDate:d.warrantyEndDate||null,
+      returnDeadline:d.returnDeadline||null,notes:d.notes.trim()};
+    if(d.editingId!=null){
+      var existing=state.receipts.filter(function(r){return r.id===d.editingId;})[0];
+      if(existing) Object.assign(existing,fields);
+      logAudit("Receipt updated: "+fields.merchant);
+      ui.lastUpdates=[fields.merchant+" receipt updated."];
+    } else {
+      var subscriptionish=fields.isSubscription||fields.category==="subscription"||fields.category==="bills";
+      var priceAlert="";
+      if(subscriptionish&&fields.totalCents!=null){
+        var prev=state.receipts.filter(function(r){return normName(r.merchant)===normName(fields.merchant)&&r.totalCents!=null;})[0];
+        if(prev&&prev.totalCents!==fields.totalCents){
+          var diff=fields.totalCents-prev.totalCents;
+          priceAlert=fields.merchant+" price "+(diff>0?"went up":"went down")+": "+fmtCents(prev.totalCents)+" → "+fmtCents(fields.totalCents)
+            +" ("+(diff>0?"+":"−")+fmtCents(Math.abs(diff))+"/month, "+(diff>0?"+":"−")+fmtCents(Math.abs(diff)*12)+"/year).";
+        }
+      }
+      var receipt=Object.assign({id:nid(),priceAlert:priceAlert,
+        hasImage:!!(d.keepImage&&d.image),imageUrl:d.keepImage&&d.image?d.image.previewUrl:null,
+        createdAt:new Date().toISOString()},fields);
+      state.receipts.unshift(receipt);
+      var updates=d.applyUpdates?applyReceiptUpdates(fields):[];
+      ui.lastUpdates=(priceAlert?[priceAlert]:[]).concat(updates);
+      logAudit("Receipt saved: "+fields.merchant+(fields.totalCents!=null?" "+fmtCents(fields.totalCents):"")+(priceAlert?" — "+priceAlert:""));
+    }
+    ui.receiptDrafts.shift();
+    ui.receiptMsg="Saved to your receipt vault.";
+    render(true);
+  }
+  else if(kind==="person"){
+    var pname=val("person-name").trim();
+    if(!pname){ ui.peopleMsg="Add a name first."; render(true); return; }
+    var role=val("person-role");
+    state.people.push({id:nid(),name:pname,role:role,relation:val("person-relation").trim(),
+      contact:val("person-contact").trim(),notes:val("person-notes").trim()});
+    logAudit("Life graph: "+pname+" added as "+role+".");
+    ui.peopleMsg="Added to your life graph.";
+    render(true);
+  }
+  else if(kind==="document"){
+    var dtitle=val("doc-title").trim();
+    if(!dtitle){ ui.vaultMsg="Name the document first."; render(true); return; }
+    state.documents.push({id:nid(),title:dtitle,category:val("doc-cat"),status:"missing",lastReviewed:null,notes:""});
+    logAudit("Vault: "+dtitle+" marked missing.");
+    render(true);
+  }
+  else if(kind==="leak"){
+    var lname=val("leak-name").trim();
+    if(!lname){ ui.vaultMsg="Name the subscription or fee first."; render(true); return; }
+    var cost=Math.round(Number(val("leak-cost"))||0);
+    state.leaks.push({id:nid(),name:lname,monthlyCost:cost,monthlyCostCents:null,kind:val("leak-kind"),
+      status:"active",renewalDate:val("leak-renewal")||null});
+    logAudit("Money leak tracked: "+lname+" at $"+cost+"/mo.");
+    ui.vaultMsg="Leak tracked. Heartaura watches the renewal.";
+    render(true);
+  }
+});
+
+document.addEventListener("input",function(e){
+  if(e.target.id==="dash-search"){
+    state.search=e.target.value;
+    var pos=e.target.selectionStart;
+    render(true);
+    var el=document.getElementById("dash-search");
+    if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} }
+  }
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="receipt-month"){ ui.monthFilter=e.target.value; render(true); }
+  if(e.target.id==="hh-area"){
+    captureForms();
+    var def=HOUSEHOLD_AREAS.filter(function(a){return a.id===ui.hhForm.area;})[0];
+    if(def&&!def.kinds.some(function(k){return k.id===ui.hhForm.kind;})) ui.hhForm.kind=def.kinds[0].id;
+    render(true);
+  }
+  if(e.target.id==="receipt-upload"){
+    var files=Array.prototype.slice.call(e.target.files||[]).slice(0,10);
+    e.target.value="";
+    if(!files.length) return;
+    captureForms(); captureDraft();
+    ui.receiptMsg=""; ui.lastUpdates=[];
+    files.forEach(function(file){
+      ui.scanning++;
+      var reader=new FileReader();
+      reader.onload=function(){
+        ui.scanning--;
+        ui.receiptDrafts.push(blankReceiptDraft({previewUrl:reader.result}));
+        render(true);
+      };
+      reader.onerror=function(){
+        ui.scanning--;
+        ui.receiptMsg="Heartaura could not read that receipt. Try a clearer, straight-on photo.";
+        render(true);
+      };
+      reader.readAsDataURL(file);
+    });
+    render(true);
+  }
+});
 render();
-
-const HOLIDAYS=[["New Year's Day",1,1],["Valentine's Day",2,14],["Mother's Day",5,0,2,0],["Father's Day",6,0,3,0],["Independence Day",7,4],["Labor Day",9,0,1,1],["Halloween",10,31],["Thanksgiving",11,0,4,4],["Christmas",12,25],["New Year's Eve",12,31]];
-function holidayDate(h,y){let[name,m,d,nth,dow]=h;if(d)return new Date(y,m-1,d);let first=new Date(y,m-1,1);let off=(dow-first.getDay()+7)%7;return new Date(y,m-1,1+off+(nth-1)*7)}
-function nextHolidays(){const now=new Date();now.setHours(0,0,0,0);return HOLIDAYS.map(h=>{let dt=holidayDate(h,now.getFullYear());if(dt<now)dt=holidayDate(h,now.getFullYear()+1);return{name:h[0],date:dt,days:Math.ceil((dt-now)/864e5)}}).sort((a,b)=>a.days-b.days)}
-function seasonalTasks(name,days){const t=[];
- const add=(when,title,note)=>{if(days<=when)t.push({title,note,due:Math.max(0,days-(when-Math.min(days,when)))})};
- // rules by days remaining: show tasks whose window is open
- const rules=[[90,'Set holiday budget + gift list','People, limits, charity and travel budget.'],[60,'Book travel + guest plan','Flights, rooms, guests, pet care, time off.'],[45,'Order gifts with shipping buffer','Check delivery dates before checkout.'],[30,'Cards, decor, meals plan','Cards list, decor inventory, menu and grocery list.'],[21,'Confirm guests + dietary needs','RSVPs, beds, allergies, meal count.'],[14,'Ship packages + wrap gifts','Last safe shipping window for most carriers.'],[7,'Groceries, prep, house reset','Meal prep list, cleaning, guest supplies.'],[3,'Final check: gifts, food, travel','Confirm times, charges, reservations.'],[1,'Tomorrow brief','Schedule, outfits, dishes, gifts ready.']];
- rules.forEach(r=>{if(days<=r[0])t.push({title:r[1],note:r[2],window:r[0]})});
- if(/Christmas|Thanksgiving|New Year/.test(name)){t.push({title:'Charity + tax year-end check',note:'Giving, receipts, Roth/tax windows with CPA before Dec 31.',window:45});t.push({title:'Benefits / open enrollment check',note:'Health, FSA/HSA, beneficiary and coverage deadlines.',window:60})}
- if(!t.length)t.push({title:'Early list started',note:'Budget, people, travel and gift ideas — HeartAura™ will tighten deadlines as the date approaches.',window:90});
- return t}
-function openHoliday(name){const h=nextHolidays().find(x=>x.name===name);if(!h)return;const tasks=seasonalTasks(name,h.days);
- document.getElementById('holidayPlan').innerHTML=`<h3>${esc(name)} — ${h.days} days</h3><p class="mut">${h.date.toDateString()} · AI seasonal checklist for ${h.days} days remaining.</p>`+
- tasks.map(t=>`<div class="item"><div><b>${esc(t.title)}</b><div class="mut">${esc(t.note)} · window ${t.window} days</div></div><button class="btn" onclick="addHolidayTask('${esc(name)}','${esc(t.title)}','${h.date.toISOString().slice(0,10)}')">Add todo</button></div>`).join('')+
- `<p><button class="btn" onclick="addAllHoliday('${esc(name)}')">Start full checklist</button></p>`;document.getElementById('holidayPlan').scrollIntoView({behavior:'smooth'})}
-function addHolidayTask(holiday,title,date){if(S.items.some(i=>i.cat==='holidays'&&i.title===holiday+': '+title))return;S.items.push({id:Date.now()+Math.random()+'',cat:'holidays',title:holiday+': '+title,date,amount:'',note:'AI seasonal rule · edit or complete in Holidays tab.'});save()}
-function addAllHoliday(name){const h=nextHolidays().find(x=>x.name===name);seasonalTasks(name,h.days).forEach(t=>addHolidayTask(name,t.title,h.date.toISOString().slice(0,10)));tab='holidays';render();location.href='dashboard.html#holidays'}
-function renderHolidays(){document.getElementById('holidayGrid').innerHTML=nextHolidays().slice(0,6).map(h=>`<div class="card" onclick="openHoliday('${esc(h.name)}')" style="cursor:pointer"><div class="price">${h.days}<span style="font-size:16px"> days</span></div><h3>${esc(h.name)}</h3><p class="mut">${h.date.toDateString()}<br>Tap to start checklist</p></div>`).join('')}
-renderHolidays();setInterval(renderHolidays,3600000);
-
-</script></body></html>
+</script>
+</body>
+</html>
