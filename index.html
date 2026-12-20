@@ -529,6 +529,7 @@ var MODULES=[
    Add a feature here and it appears there automatically. */
 var FEATURES=[
  {id:"ask-aura",name:"Ask Aura",tab:"aura",blurb:"Chat with Aura, upload paperwork, get setup help when you are stuck.",cta:"Ask Aura"},
+ {id:"muse-backend",name:"Step 1 — Get Muse",tab:"aura",blurb:"Muse is the backend behind your HeartAura build. Sign up with our referral link/code first, then set up HeartAura.",cta:"Start onboarding"},
  {id:"call-desk",name:"Aura Call Desk",tab:"calldesk",blurb:"Your Aura call queue and history — briefs, reschedule, and cancel in one place.",cta:"Open Call Desk"},
  {id:"never-hold",name:"Never Sit On Hold Again",tab:"hold",blurb:"Common Numbers dropdown plus Recent Numbers history with one-tap redial — Aura waits on hold, you take the human.",cta:"Queue a hold call"},
  {id:"family-calendar",name:"Family Calendar",tab:"calendar",blurb:"Dad, Mom, and each kid with their own color lane and multiple connected calendars — Gmail, work, Calendly.",cta:"Open Family Calendar"},
@@ -546,6 +547,9 @@ var FEATURES=[
 ];
 /* TODO Johnny: replace with your LegalShield referral/associate link so joins credit Harris Assurance. */
 var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
+/* TODO Johnny: replace with your Muse invite/referral link and code so client signups credit you. No code invented. */
+var MUSE_REFERRAL_URL="https://muse.ai/";
+var MUSE_REFERRAL_CODE="";
 function offeringsHTML(){
   return '<section aria-label="Everything Aura offers"><div class="sec-head"><h2 class="serif dsec">Everything Aura offers</h2>'
    +'<span class="muted">'+FEATURES.length+' offerings, one assistant</span></div>'
@@ -1430,10 +1434,24 @@ function auraCallHistoryHTML(){
       +'</article>'; }).join("");
   return h+'</div>';
 }
+function museOnboardingHTML(){
+  var h='<section class="panel" aria-label="HeartAura onboarding" style="margin:1rem 0;border-color:rgba(201,162,39,.55)">';
+  h+='<p class="steps" style="color:var(--gold-bright)">HeartAura onboarding</p>';
+  h+='<h3 class="serif" style="margin:.2rem 0">Step 1 — Get Muse (your HeartAura backend)</h3>';
+  h+='<p class="muted">Muse runs behind the scenes of your HeartAura build. Sign up with our referral link'
+    +(MUSE_REFERRAL_CODE?' and code <strong>'+esc(MUSE_REFERRAL_CODE)+'</strong>':'/code')
+    +' first, so your account is connected to your setup from day one.</p>';
+  h+='<p class="muted">Redeem the code within 48 hours: on mobile, <strong>Settings &gt; Redeem referral code</strong>; on muse.ai, <strong>Settings &gt; General &gt; Usage</strong>.</p>';
+  h+='<div class="btnrow2"><a class="btn-gold-sm" href="'+esc(MUSE_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Sign up for Muse</a></div>';
+  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 2 — Set up HeartAura</h3>';
+  h+='<p class="muted" style="margin:0">Then come back here: tap <strong>Set up my household</strong> below, or just tell Aura who is in the household, one bill that must never slip, and the next big date.</p>';
+  return h+'</section>';
+}
 function auraChatHTML(){
   var h='<section class="card"><div style="display:flex;gap:.9rem;align-items:center">';
   h+='<div aria-hidden="true" style="width:3rem;height:3rem;flex:none;border-radius:1rem;display:grid;place-items:center;font-size:1.35rem;color:var(--gold-bright);background:linear-gradient(145deg,#1a3260,var(--navy));border:1px solid rgba(201,162,39,.55)">♥</div>';
   h+='<div><h2 class="serif" style="margin:0">Aura</h2><p class="muted" style="margin:.1rem 0 0">Your built-in assistant — the same Aura who calls for you, waits on hold, and brings you in when a person is ready.</p></div></div>';
+  h+=museOnboardingHTML();
   h+='<div class="hold-banner" style="margin:1rem 0"><div><p class="hb-kicker">Stuck on something in HeartAura?</p>'
     +'<p style="margin:.25rem 0">Calendar will not connect, a bill looks wrong, paperwork is piling up — Aura can call and walk it with you.</p></div>'
     +auraCallButtonHTML("btn-gold")+'</div>';
