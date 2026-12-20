@@ -927,7 +927,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["advisor","Advisor View"]];
+  var tabs=[["overview","Overview"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -961,6 +961,7 @@ function dashboardHTML(){
   else if(state.tab==="people") h+=peopleHTML();
   else if(state.tab==="vault") h+=vaultHTML();
   else if(state.tab==="hold") h+=holdHTML();
+  else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without Johnny.</p><iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
   return h+'</main>';
 }
