@@ -1,84 +1,204 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aura Call Desk — Harris Assurance Group</title>
-<meta name="description" content="Screenshot a contact, give Aura direction, approve the call. Aura calls, asks, and warm-transfers Johnny when needed.">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b1730">
+<title>Aura Call Desk — Heartaura</title>
+<meta name="description" content="Warm up, drop a screenshot, brief Aura, approve. Aura calls, waits, and brings you in when a person is ready.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0B1730;--navy2:#102040;--gold:#C9A227;--cream:#FFF8E7;--ink:#16213a;--mut:#5b6b8c;--line:#d9e0ef;--ok:#177245;--warn:#9a6a00;--bad:#b42318}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2fa;color:var(--ink)}
-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px}header h1{margin:0;font-family:Georgia,serif}header p{color:#dbe4ff;margin:6px 0 0}.gold{color:var(--gold)}
-main{max-width:1100px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){main{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 24px rgba(11,23,48,.07)}h2{margin:0 0 12px;font-size:1.05rem}
-label{display:block;font-weight:650;font-size:.85rem;margin:12px 0 5px}input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}textarea{min-height:64px}
-.drop{border:2px dashed var(--gold);border-radius:14px;padding:18px;text-align:center;background:var(--cream);cursor:pointer}.drop img{max-width:100%;max-height:260px;border-radius:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;margin:8px 6px 0 0}.btn.gold{background:var(--gold);color:var(--navy)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8eefc;font-size:.78rem;font-weight:700}.pill.ok{background:#e2f4e9;color:var(--ok)}.pill.warn{background:#fff3d6;color:var(--warn)}
-pre{white-space:pre-wrap;background:var(--navy);color:#eaf0ff;padding:14px;border-radius:12px;font-size:.82rem;max-height:360px;overflow:auto}
-.job{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.job b{display:block}.mut{color:var(--mut);font-size:.86rem}.check{display:flex;gap:10px;align-items:flex-start;background:var(--cream);border:1px solid #ead9a0;padding:12px;border-radius:12px;margin-top:14px}.check input{width:auto;margin-top:3px}
+:root{color-scheme:dark;--bg:#070d1a;--navy:#0b1730;--navy2:#102040;--surface:#101a2e;--surface2:#16233c;--text:#eef1f6;--dim:#9aa8bf;--border:#24334f;--gold:#c9a227;--gold2:#e8c766;--cream:#f5ecd2;--sage:#7fb59c;--danger:#e08a7a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 480px at 85% -120px,rgba(201,162,39,.16),transparent 60%),radial-gradient(800px 500px at -10% 0,rgba(26,50,96,.55),transparent 55%),var(--bg);color:var(--text);font-family:"Public Sans",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1rem 3rem}
+header.top{background:linear-gradient(180deg,var(--navy2),var(--navy));border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1rem;padding-bottom:1rem}
+.lockup{display:flex;align-items:center;gap:.7rem}.mark{width:2.4rem;height:2.4rem;border-radius:.8rem;background:linear-gradient(145deg,#1a3260,var(--navy));border:1px solid rgba(201,162,39,.55);display:grid;place-items:center;color:var(--gold2);font-size:1.15rem}
+.lockup b{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.3rem;letter-spacing:.02em;display:block;line-height:1.1}
+.lockup span{color:var(--dim);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.35rem .8rem;font-size:.8rem;font-weight:700;color:var(--dim);background:rgba(255,255,255,.04)}
+.pill.ready{color:var(--navy);background:var(--gold);border-color:var(--gold)}
+.hero{padding:2.2rem 0 1.4rem}.eyebrow{color:var(--gold2);font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+h1{font-family:"Newsreader",Georgia,serif;font-weight:550;font-size:clamp(2rem,5vw,3.1rem);line-height:1.08;margin:.5rem 0 .6rem;max-width:18ch}
+h1 em{color:var(--gold2);font-style:italic}
+.hero p{color:var(--dim);max-width:56ch;margin:0;font-size:1.05rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:1.6rem 0}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}}
+.step{background:rgba(16,26,46,.72);border:1px solid var(--border);border-radius:1rem;padding:.9rem 1rem}
+.step i{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid rgba(201,162,39,.6);color:var(--gold2);font-style:normal;font-weight:800;font-size:.85rem;margin-bottom:.5rem}
+.step b{display:block;font-size:.95rem}.step span{color:var(--dim);font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:1.25rem;padding:1.4rem;box-shadow:0 18px 44px rgba(0,0,0,.32)}
+.card h2{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.45rem;margin:0 0 .3rem}
+.card .sub{color:var(--dim);font-size:.92rem;margin:0 0 1rem}
+label{display:block;font-weight:700;font-size:.85rem;margin:1rem 0 .4rem}
+label small{color:var(--dim);font-weight:500}
+input,textarea,select{width:100%;background:#0a1428;border:1px solid var(--border);border-radius:.8rem;color:var(--text);padding:.75rem .9rem;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+textarea{min-height:4.2rem;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.drop{border:1.5px dashed rgba(201,162,39,.65);background:rgba(201,162,39,.06);border-radius:1.1rem;padding:1.6rem 1rem;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{background:rgba(201,162,39,.12);border-color:var(--gold2)}
+.drop .big{font-size:1.7rem}.drop b{display:block;margin:.4rem 0 .2rem;font-size:1.02rem}.drop span{color:var(--dim);font-size:.88rem}
+.drop img{max-width:100%;max-height:240px;border-radius:.8rem;margin-top:.8rem;border:1px solid var(--border)}
+.found{border-color:var(--gold)!important;background:rgba(201,162,39,.08)!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.8rem 1.4rem;font-weight:800;font-size:.95rem;cursor:pointer;border:1px solid transparent;transition:.15s}
+.btn.gold{background:var(--gold);color:var(--navy)}.btn.gold:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}.btn.ghost:hover{border-color:var(--gold)}
+.btn.small{padding:.45rem .95rem;font-size:.85rem}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.3rem}
+.approve{display:flex;gap:.8rem;align-items:flex-start;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.45);border-radius:1rem;padding:1rem;margin-top:1.3rem;cursor:pointer}
+.approve input{width:1.25rem;height:1.25rem;margin-top:.15rem;accent-color:var(--gold);flex:none}
+.approve b{display:block}.approve span{color:var(--dim);font-size:.9rem}
+.msg{min-height:1.4rem;color:var(--gold2);font-size:.92rem;margin:.9rem 0 0}
+.note{color:var(--dim);font-size:.88rem}
+.job{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:1rem;padding:1rem;margin:.7rem 0}
+.job b{display:block;font-size:1rem}.job .why{color:var(--dim);font-size:.9rem;margin:.2rem 0 .6rem}
+.tag{display:inline-block;border-radius:999px;padding:.22rem .7rem;font-size:.76rem;font-weight:800;letter-spacing:.02em}
+.tag.ok{background:rgba(127,181,156,.18);color:#a8d8c2}.tag.wait{background:rgba(201,162,39,.16);color:var(--gold2)}
+.job .foot{display:flex;justify-content:space-between;align-items:center;gap:.7rem;margin-top:.7rem}
+.empty{border:1px dashed var(--border);border-radius:1rem;padding:1.4rem;text-align:center;color:var(--dim)}
+footer{color:var(--dim);font-size:.85rem;text-align:center;padding:2rem 1rem 0}
+footer b{color:var(--cream)}
 </style></head><body>
-<header><h1>🛡 Aura <span class="gold">Call Desk</span></h1>
-<p>Screenshot a contact → give Aura direction → you approve → Aura calls, asks, warm-transfers you when needed. <strong>No call without your explicit approval.</strong></p></header>
-<main>
-<section class="card"><h2>1 · Contact intake</h2>
-<div class="drop" id="drop" tabindex="0">📷 Drop / paste / tap screenshot — OCR extracts name, phone, email, company<input type="file" id="file" accept="image/*" hidden><div id="preview"></div></div>
-<label>Paste screenshot text (or type what you see) — phone &amp; email auto-fill</label>
-<textarea id="paste" placeholder="e.g. Jane Smith, Vancouver Public Schools, 360-555-0100, jane@example.com"></textarea>
-<div class="row"><div><label>Who *</label><input id="who" placeholder="Full name"></div><div><label>Phone *</label><input id="phone" placeholder="+1 360 555 0100"></div></div>
-<div class="row"><div><label>Email</label><input id="email" type="email"></div><div><label>Company / lane</label><input id="company" placeholder="Employer, carrier, PA, HeartAura…"></div></div>
-<label>Basics Aura already knows (confirm, don't re-ask)</label><textarea id="basics" placeholder="State, age/range, appointment, account last-4 only…"></textarea>
+<header class="top"><div class="wrap">
+<div class="lockup"><div class="mark">♥</div><div><b>Heartaura</b><span>Aura Call Desk</span></div></div>
+<span class="pill" id="statusPill">Aura is standing by</span>
+</div></header>
+<div class="wrap">
+<section class="hero">
+<div class="eyebrow">Never sit on hold again</div>
+<h1>Tell Aura who to call. <em>She waits. You don’t.</em></h1>
+<p>Drop a screenshot, say why she’s calling, approve it — Aura dials, works through the menus and the hold music, and brings you in the moment a person is ready. Nothing dials without your approval.</p>
+<div class="steps">
+<div class="step"><i>1</i><b>Warm up</b><span>Queue Muse so your upload is handled right away.</span></div>
+<div class="step"><i>2</i><b>Who to call</b><span>Screenshot, paste, or type the contact.</span></div>
+<div class="step"><i>3</i><b>Brief Aura</b><span>Why she’s calling and what to ask.</span></div>
+<div class="step"><i>4</i><b>Approve</b><span>She calls 8am–8pm their time, once a day.</span></div>
+</div>
 </section>
-<section class="card"><h2>2 · Direction brief</h2>
-<label>Mode</label><select id="mode"><option>General — Johnny directs</option><option>HeartAura onboarding</option><option>Command Center setup</option><option>PA/CAP intake</option><option>Never Sit On Hold Again</option></select>
-<label>Why are we calling? *</label><textarea id="why"></textarea>
-<label>Goal / done looks like *</label><textarea id="goal"></textarea>
-<label>Must ask</label><textarea id="mustask" placeholder="One per line"></textarea>
-<label>Must not / guardrails</label><textarea id="mustnot" placeholder="No advice, no price, no commitment…"></textarea>
-<div class="row"><div><label>Warm-transfer to Johnny when</label><select id="transfer"><option>Human asks / decision needed</option><option>Goal reached</option><option>Identity, payment or signature needed</option><option>Upset or confused</option><option>Never — summary only</option></select></div>
-<div><label>Call window</label><select id="window"><option>8am–8pm contact local</option><option>Weekday business hours</option><option>Johnny picks exact time</option></select></div></div>
-<div class="check"><input type="checkbox" id="approve"><label for="approve" style="margin:0">Johnny approval: I explicitly approve Aura calling this person for this reason. Only then may the <code>aura-general-yes</code> tag be applied in HighLevel.</label></div>
-<button class="btn" id="warm">🔥 Warm up Muse</button><button class="btn gold" id="save">Save to Call Desk queue</button><button class="btn ghost" id="copy">Copy HighLevel payload</button>
-<p class="mut" id="msg"></p><p class="mut" id="ocrmsg"></p></section>
-<section class="card"><h2>3 · HighLevel payload (Muse feeds this in)</h2><pre id="payload">Fill who / phone / why / goal…</pre>
-<p class="mut">Flow: upsert contact by phone → direction-brief note + <code>aura_*</code> fields → tag <code>aura-general-yes</code> <strong>only if approval checked</strong> → Aura workflow (Draft until Johnny publishes) → status/summary back here. Calling hours 8am–8pm contact-local, once/day.</p></section>
-<section class="card"><h2>4 · Queue &amp; status</h2><div id="queue"></div></section>
-</main>
+
+<div class="grid">
+<section class="card">
+<h2>Who should Aura call?</h2>
+<p class="sub">A screenshot of a contact card works — Social Security, insurance, a client, anyone.</p>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a contact screenshot">
+<div class="big">📷</div><b>Drop, paste, or tap for a screenshot</b>
+<span>Aura reads the name and number — you confirm before anything happens.</span>
+<input type="file" id="file" accept="image/*" hidden><div id="preview"></div></div>
+<label>…or paste text <small>— name, number and email fill in</small></label>
+<textarea id="paste" placeholder="Jane Smith, Vancouver Public Schools, 360-555-0100"></textarea>
+<div class="row"><div><label>Who *</label><input id="who" placeholder="Full name or office"></div>
+<div><label>Phone *</label><input id="phone" placeholder="+1 360 555 0100" inputmode="tel"></div></div>
+<div class="row"><div><label>Email <small>optional</small></label><input id="email" type="email"></div>
+<div><label>Company / lane <small>optional</small></label><input id="company" placeholder="Employer, carrier, office…"></div></div>
+<label>What Aura already knows <small>— she confirms it, never re-asks</small></label>
+<textarea id="basics" placeholder="State, appointment, account last 4 only…"></textarea>
+<p class="msg" id="ocrmsg"></p>
+</section>
+
+<section class="card">
+<h2>Brief Aura</h2>
+<p class="sub">Plain words. She asks what matters, skips what they don’t have handy, and notes what’s still needed.</p>
+<label>What kind of call is this?</label>
+<select id="mode"><option>General — I direct her</option><option>Never Sit On Hold Again</option><option>HeartAura onboarding</option><option>Command Center setup</option><option>Appointment intake</option></select>
+<label>Why is she calling? *</label><textarea id="why" placeholder="e.g. Get through to Social Security about my benefit start date"></textarea>
+<label>Done looks like *</label><textarea id="goal" placeholder="e.g. A person on the line, transferred to me"></textarea>
+<label>Must ask <small>one per line</small></label><textarea id="mustask"></textarea>
+<label>Must not <small>optional</small></label><textarea id="mustnot" placeholder="No advice, no price, no commitment…"></textarea>
+<div class="row"><div><label>Bring me in when</label><select id="transfer">
+<option>A person picks up</option><option>The goal is reached</option>
+<option>Identity, payment or signature needed</option><option>They’re upset or confused</option>
+<option>Never — summary only</option></select></div>
+<div><label>Call window</label><select id="window"><option>8am–8pm their time</option><option>Weekday business hours</option><option>I’ll pick the exact time</option></select></div></div>
+<label class="approve" for="approve"><input type="checkbox" id="approve">
+<span><b>Yes — Aura may call this person for this reason.</b>
+<span>Leave it unchecked to save a draft. No check, no call.</span></span></label>
+<div class="actions">
+<button class="btn ghost" id="warm">🔥 Warm up Muse</button>
+<button class="btn gold" id="save">Add to Aura’s queue</button>
+<button class="btn ghost" id="copy">Copy handoff</button>
+</div>
+<p class="msg" id="msg"></p>
+</section>
+
+<section class="card">
+<h2>Where Aura transfers</h2>
+<p class="sub">Your household profile — Aura brings the call to this number, whoever she’s calling for.</p>
+<div class="row"><div><label>Your name</label><input id="ownerName" placeholder="Johnny Harris"></div>
+<div><label>Your callback number</label><input id="ownerPhone" placeholder="+1 971 555 0100" inputmode="tel"></div></div>
+<label class="approve" for="advisorOk"><input type="checkbox" id="advisorOk">
+<span><b>My advisor may receive the transfer too</b>
+<span>Only if you turn this on. Otherwise the call comes to you alone.</span></span></label>
+<p class="note" id="ownerNote">Saved on this device. You verify identity yourself after Aura brings you in — she never shares passwords, PINs, or full account numbers.</p>
+</section>
+
+<section class="card">
+<h2>Aura’s queue</h2>
+<p class="sub">Approved calls are ready to dial in the next allowed window. Drafts wait for you.</p>
+<div id="queue"></div>
+</section>
+</div>
+<footer><b>Heartaura</b> · Aura introduces herself as an assistant, answers honestly if asked, and summarizes every call. You stay in charge.</footer>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-var $=function(id){return document.getElementById(id)},KEY="aura-call-desk:v1";
+var $=function(id){return document.getElementById(id)},KEY="aura-call-desk:v2",OWNER="aura-call-desk:owner:v1";
 function jobs(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
 function setJobs(j){localStorage.setItem(KEY,JSON.stringify(j))}
-function brief(){return{who:$("who").value.trim(),phone:$("phone").value.trim(),email:$("email").value.trim(),company:$("company").value.trim(),basics:$("basics").value.trim(),mode:$("mode").value,why:$("why").value.trim(),goal:$("goal").value.trim(),mustAsk:$("mustask").value.trim(),mustNot:$("mustnot").value.trim(),transfer:$("transfer").value,window:$("window").value,approved:$("approve").checked}}
-function payload(b){return{contact:{name:b.who,phone:b.phone,email:b.email||null,companyName:b.company||null,source:"Aura Call Desk"},
-note:"AURA DIRECTION BRIEF\nMode: "+b.mode+"\nWhy: "+b.why+"\nGoal: "+b.goal+"\nBasics known (confirm, don't re-ask): "+(b.basics||"—")+"\nMust ask:\n"+(b.mustAsk||"—")+"\nMust not: "+(b.mustNot||"No impersonation, secrets, advice or commitments without Johnny approval.")+"\nWarm-transfer Johnny when: "+b.transfer+"\nWindow: "+b.window+"\nSkip unknown answers, note needed/bring list, read back before saving.",
-customFields:{aura_mode:b.mode,aura_why:b.why,aura_goal:b.goal,aura_must_ask:b.mustAsk,aura_transfer_rule:b.transfer,aura_call_status:b.approved?"approved-queued":"draft-needs-johnny-approval"},
-tags:b.approved?["aura-general-yes"]:[],
-workflow:"Aura General Outbound (Draft — publish only on Johnny say-so)",
-guardrails:["No call unless Johnny explicitly approves this person/mode","8am-8pm contact local, max once/day","Assistant opener; disclose AI if asked/required","No SSN/password/PIN/OTP/full account numbers"]}}
-function render(){var b=brief();$("payload").textContent=JSON.stringify(payload(b),null,2);
-var j=jobs();$("queue").innerHTML=j.length?j.map(function(x,i){return '<div class="job"><b>'+esc(x.who)+' · '+esc(x.phone)+'</b><span class="pill '+(x.approved?"ok":"warn")+'">'+esc(x.status)+'</span> <span class="mut">'+esc(x.mode)+' — '+esc(x.why)+'</span><br><button class="btn ghost" data-del="'+i+'">Remove</button></div>'}).join(""):'<p class="mut">No call jobs yet. Screenshot a contact, direct Aura, approve.</p>';
-document.querySelectorAll("[data-del]").forEach(function(el){el.onclick=function(){var j=jobs();j.splice(+el.dataset.del,1);setJobs(j);render()}})}
 function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-["who","phone","email","company","basics","mode","why","goal","mustask","mustnot","transfer","window","approve"].forEach(function(id){$(id).addEventListener("input",render);$(id).addEventListener("change",render)});
+function owner(){return{name:$("ownerName").value.trim(),phone:$("ownerPhone").value.trim(),advisorOk:$("advisorOk").checked}}
+function saveOwner(){localStorage.setItem(OWNER,JSON.stringify(owner()));
+$("ownerNote").textContent=owner().phone?("Aura will warm-transfer to "+(owner().name||"you")+" at "+owner().phone+(owner().advisorOk?", advisor may receive it too.":".")+" You verify identity yourself after she brings you in."):"Saved on this device. You verify identity yourself after Aura brings you in — she never shares passwords, PINs, or full account numbers."}
+function brief(){var o=owner();return{who:$("who").value.trim(),phone:$("phone").value.trim(),email:$("email").value.trim(),company:$("company").value.trim(),basics:$("basics").value.trim(),mode:$("mode").value,why:$("why").value.trim(),goal:$("goal").value.trim(),mustAsk:$("mustask").value.trim(),mustNot:$("mustnot").value.trim(),transfer:$("transfer").value,window:$("window").value,approved:$("approve").checked,owner:o}}
+/* Handoff text for Muse — plain words, internal routing stays out of the page. */
+function handoff(b){return "Aura Call Desk handoff.\nCall: "+(b.who||"(coming)")+" · "+(b.phone||"(number coming)")+(b.company?" · "+b.company:"")+(b.email?" · "+b.email:"")+
+"\nKind of call: "+b.mode+"\nWhy: "+(b.why||"(coming)")+"\nDone looks like: "+(b.goal||"(coming)")+
+"\nAlready known (confirm, don't re-ask): "+(b.basics||"—")+"\nMust ask:\n"+(b.mustAsk||"—")+
+"\nMust not: "+(b.mustNot||"No impersonation, secrets, advice or commitments without my approval.")+
+"\nBring me in when: "+b.transfer+"\nTransfer to: "+(b.owner.name||"me")+(b.owner.phone?" at "+b.owner.phone:" (callback number in my profile)")+(b.owner.advisorOk?"; advisor may receive the transfer too":"; me alone")+
+"\nWindow: "+b.window+" (8am–8pm their time, once a day). Skip unknown answers, note what's needed, read back before saving."+
+"\n"+(b.approved?"APPROVED: I explicitly approve Aura calling this person for this reason. Load the contact and brief, then dial in the allowed window.":"DRAFT ONLY: do not call. I have not approved this call yet.")}
+function render(){var j=jobs();
+$("queue").innerHTML=j.length?j.map(function(x,i){
+return '<div class="job"><b>'+esc(x.who)+(x.company?' · '+esc(x.company):'')+'</b><div class="why">'+esc(x.why||x.mode)+'</div>'+
+'<span class="tag '+(x.approved?"ok":"wait")+'">'+esc(x.status)+'</span>'+
+'<div class="foot"><span class="note">'+esc(x.phone)+' · '+esc(x.mode)+'</span><button class="btn ghost small" data-del="'+i+'">Remove</button></div></div>'}).join("")
+:'<div class="empty">Nothing queued yet.<br>Warm up, drop a screenshot, brief Aura, approve.</div>';
+document.querySelectorAll("[data-del]").forEach(function(el){el.onclick=function(){var j=jobs();j.splice(+el.dataset.del,1);setJobs(j);render()}})}
 $("paste").addEventListener("input",function(){var t=this.value,ph=t.match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/),em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
 if(ph&&!$("phone").value)$("phone").value=ph[0];if(em&&!$("email").value)$("email").value=em[0];
-if(!$("who").value){var first=t.split(/[,\n]/)[0].trim();if(first&&first.length<60&&!/\d{3}/.test(first))$("who").value=first}render()});
+if(!$("who").value){var first=t.split(/[,\n]/)[0].trim();if(first&&first.length<60&&!/\d{3}/.test(first))$("who").value=first}});
 function extract(t){$("paste").value=t;var ph=t.match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/),em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
 if(ph)$("phone").value=ph[0];if(em)$("email").value=em[0];
 var lines=t.split(/\n/).map(function(x){return x.trim()}).filter(Boolean);
 for(var i=0;i<lines.length;i++){var L=lines[i];if(/^[A-Z][a-z]+( [A-Z][a-z'.-]+){1,3}$/.test(L)&&!/(Schools|Group|Office|Street|Avenue|Road)/.test(L)){$("who").value=L;break}}
-for(var j=0;j<lines.length;j++){if(/(Schools|School District|LLC|Inc\b|Group|Insurance|Financial|University|College|Hospital|Clinic)/i.test(lines[j])&&lines[j].length<70){$("company").value=lines[j];break}}
-["who","phone","email","company"].forEach(function(id){if($(id).value)$(id).style.borderColor="var(--gold)"});render();
-$("ocrmsg").textContent="OCR extracted — please confirm highlighted fields before saving. Aura never guesses."}
-function showFile(f){if(!f)return;var r=new FileReader();r.onload=function(){$("preview").innerHTML='<img alt="Contact screenshot" src="'+r.result+'"><p class="mut">Reading screenshot…</p>';
-if(window.Tesseract){Tesseract.recognize(r.result,"eng").then(function(res){extract(res.data.text||"")}).catch(function(){$("ocrmsg").textContent="OCR could not read it — paste text or type fields."})}
-else $("ocrmsg").textContent="OCR loading unavailable — paste text or type fields."};r.readAsDataURL(f)}
-$("drop").onclick=function(){$("file").click()};$("file").onchange=function(){showFile(this.files[0])};
+for(var j=0;j<lines.length;j++){if(/(Schools|School District|LLC|Inc\b|Group|Insurance|Financial|University|College|Hospital|Clinic|Social Security)/i.test(lines[j])&&lines[j].length<70){$("company").value=lines[j];break}}
+["who","phone","email","company"].forEach(function(id){if($(id).value)$(id).classList.add("found")});
+$("ocrmsg").textContent="Read it — check the highlighted fields, then brief Aura."}
+function showFile(f){if(!f)return;var r=new FileReader();r.onload=function(){
+$("preview").innerHTML='<img alt="Contact screenshot" src="'+r.result+'">';
+$("ocrmsg").textContent="Reading your screenshot…";
+if(window.Tesseract){Tesseract.recognize(r.result,"eng").then(function(res){extract(res.data.text||"")}).catch(function(){$("ocrmsg").textContent="Couldn’t read that one — paste the text or type the fields."})}
+else $("ocrmsg").textContent="Reader still loading — paste the text or type the fields."};r.readAsDataURL(f)}
+var drop=$("drop");drop.onclick=function(){$("file").click()};
+drop.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){showFile(e.dataTransfer.files[0])});
+$("file").onchange=function(){showFile(this.files[0])};
 document.addEventListener("paste",function(e){var items=(e.clipboardData||{}).items||[];for(var i=0;i<items.length;i++)if(items[i].type.indexOf("image")===0)showFile(items[i].getAsFile())});
-$("save").onclick=function(){var b=brief();if(!b.who||!b.phone||!b.why||!b.goal){$("msg").textContent="Need who, phone, why, goal.";return}
-b.status=b.approved?"Approved — ready for HighLevel tag":"Draft — needs Johnny approval";b.created=new Date().toISOString();var j=jobs();j.unshift(b);setJobs(j);render();
-$("msg").textContent=b.approved?"Saved approved. Send Muse the payload / screenshot and Aura gets fed into HighLevel.":"Saved draft. No tag, no call until you approve."};
-$("copy").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($("payload").textContent);$("msg").textContent="Payload copied."};
-$("warm").onclick=function(){var b=brief();var txt="Aura Call Desk — warm-up. I am about to upload/paste a contact screenshot or text. Extract who/phone/email/company, confirm fields with me, build direction brief (why/goal/must-ask/transfer), create/update HighLevel contact + aura_* fields + note, tag aura-general-yes ONLY if I explicitly approve the call. Mode: "+b.mode+". Why: "+(b.why||"(coming)")+". Goal: "+(b.goal||"(coming)")+".";
+$("save").onclick=function(){var b=brief();
+if(!b.who||!b.phone||!b.why||!b.goal){$("msg").textContent="Aura needs who, phone, why, and what done looks like.";return}
+if(b.approved&&!b.owner.phone){$("msg").textContent="Add your callback number under “Where Aura transfers” so she knows where to bring the call.";return}
+b.status=b.approved?"Approved — ready to dial":"Draft — waiting for your approval";b.created=new Date().toISOString();
+var j=jobs();j.unshift(b);setJobs(j);render();
+if(navigator.clipboard)navigator.clipboard.writeText(handoff(b));
+$("msg").textContent=b.approved?"Queued and handoff copied — paste it to Muse and Aura gets loaded.":"Saved as a draft. No call until you approve it."};
+$("copy").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(handoff(brief()));$("msg").textContent="Handoff copied — paste it to Muse."};
+$("warm").onclick=function(){var b=brief();
+var txt="Aura Call Desk — warm-up. I’m about to upload or paste a contact screenshot or text. Read who/phone/email/company, confirm the fields with me, help me brief Aura (why, goal, must-ask, when to bring me in), and load it ready to dial. Call only if I explicitly approve that person and reason. Kind of call: "+b.mode+". Why: "+(b.why||"(coming)")+".";
 if(navigator.clipboard)navigator.clipboard.writeText(txt);
-$("msg").innerHTML='<span class="pill ok">Muse warmed up — ready</span> Paste that in chat, then upload screenshot/text here or in chat.';
-var j=jobs();j.unshift({who:"Warm-up",phone:"—",mode:b.mode,why:"Awaiting screenshot/text",status:"Ready — Muse warmed up",approved:false,created:new Date().toISOString()});setJobs(j);render();$("msg").innerHTML='<span class="pill ok">Muse warmed up — ready</span> Handoff copied. Upload screenshot/text next.'};
-render();
+var pill=$("statusPill");pill.textContent="✓ Muse warmed up — ready";pill.classList.add("ready");
+$("msg").textContent="Warmed up and handoff copied — paste it in chat, then drop your screenshot here or there."};
+["ownerName","ownerPhone","advisorOk"].forEach(function(id){$(id).addEventListener("input",saveOwner);$(id).addEventListener("change",saveOwner)});
+try{var o=JSON.parse(localStorage.getItem(OWNER)||"{}");if(o.name)$("ownerName").value=o.name;if(o.phone)$("ownerPhone").value=o.phone;$("advisorOk").checked=!!o.advisorOk}catch(e){}
+saveOwner();render();
 </script></body></html>
