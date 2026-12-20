@@ -573,7 +573,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -593,21 +593,21 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
@@ -985,6 +985,7 @@ function dashboardHTML(){
   var nh=nextHoliday();
   var h='<main class="wrap dash"><div class="dash-head"><div><h1 class="serif">'+(CLIENT_MODE?esc(CLIENT_INITIALS)+' — Good day. Aura is watching.':'Good day. Aura is watching.')+'</h1>'
     +'<p>Alerts at 180 / 90 / 30 / 7 days. Aura prepares — you approve.</p></div>'
+    +auraCallButtonHTML("btn-gold-sm")
     +'<label class="sr-only" for="dash-search">Search dates, paperwork, household, people</label>'
     +'<input id="dash-search" class="search" placeholder="Search dates, bills, shopping…" value="'+esc(state.search)+'"></div>'
     +(DEMO_MODE
@@ -1006,6 +1007,7 @@ function dashboardHTML(){
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
       return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
+  if(ui.auraCallOpen&&state.tab!=="aura") h+=auraCallPanelHTML();
   if(state.tab==="overview") h+=overviewHTML();
   else if(state.tab==="holidays") h+=holidaysHTML();
   else if(state.tab==="receipts") h+=receiptsHTML();
@@ -1019,7 +1021,8 @@ function dashboardHTML(){
   else if(state.tab==="connections") h+=connectionsHTML();
   else if(state.tab==="calendar") h+=calendarHTML();
   else if(state.tab==="hold") h+=holdHTML();
-  else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p><iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
+  else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p>'
+      +'<div class="btnrow2" style="margin:.6rem 0">'+auraCallButtonHTML("btn-gold-sm")+'</div>'+auraCallPanelHTML()+auraCallHistoryHTML()+'<iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
   return h+'</main>';
 }
@@ -1259,10 +1262,73 @@ function auraReply(text){
   if(/hello|hi aura|hey/.test(t)) return {text:"Hi — I’m Aura. Want setup help, an upload read, a call queued, or your week in one list? Pick below or just tell me.",tab:null,cta:null};
   return {text:"Got it — noted. I can set up your household, read an upload, prepare paperwork, track a date, or call someone for you (with your approval). Which one shall we do first?",tab:null,cta:null};
 }
+
+/* Want a call from Aura? — stuck-help call requests.
+   Queue is browser-local in this pilot; Aura outbound dialing connects
+   with the HeartAura backend. The stuck topic rides in Aura's brief. */
+var AURA_CALL_TOPICS=[
+ ["getting-started","Getting started"],["calendar","Calendar connections"],["bills-dates","Bills & dates"],
+ ["paperwork","Paperwork"],["business","Business Suit"],["never-hold","Never Sit On Hold Again"],["other","Something else"]];
+var AURA_CALL_WHEN=[["now","Now / ASAP"],["today","Today"],["tomorrow","Tomorrow"],["pick","Pick a time"]];
+function auraCallTopicLabel(v){ var t=AURA_CALL_TOPICS.filter(function(x){return x[0]===v;})[0]; return t?t[1]:v; }
+function auraCallWhenLabel(r){
+  if(r.when==="pick"&&r.pickTime) return "At "+String(r.pickTime).replace("T"," ");
+  var w=AURA_CALL_WHEN.filter(function(x){return x[0]===r.when;})[0]; return w?w[1]:r.when; }
+function auraCallButtonHTML(cls){
+  var open=(state.auraCallRequests||[]).filter(function(r){return r.status==="requested";}).length;
+  return '<button type="button" class="'+(cls||"btn-gold-sm")+'" data-action="aura-call-open">Want a call from Aura?'
+    +(open?' <span class="badge">'+open+' requested</span>':'')+'</button>'; }
+function auraCallPanelHTML(){
+  if(!ui.auraCallOpen) return "";
+  var f=ui.auraCallForm;
+  var h='<section class="panel" aria-label="Want a call from Aura" style="margin:1rem 0;border-color:rgba(201,162,39,.55)">';
+  h+='<p class="steps" style="color:var(--gold-bright)">Stuck on something in HeartAura?</p>';
+  h+='<h2 class="serif" style="margin:.2rem 0">Want a call from Aura?</h2>';
+  h+='<p class="muted">Tell Aura where you are stuck. She calls, walks it with you, and gets you unstuck — the topic below goes straight into her brief before she dials.</p>';
+  if(ui.auraCallMsg) h+='<p role="status"><strong>'+esc(ui.auraCallMsg)+'</strong></p>';
+  h+='<form class="f" data-form="aura-call"><div class="f2">';
+  h+='<div><label class="lab" for="auracall-topic">What are you stuck on?</label><select id="auracall-topic" class="inp">'
+    +AURA_CALL_TOPICS.map(function(t){return '<option value="'+t[0]+'"'+(f.topic===t[0]?' selected':'')+'>'+esc(t[1])+'</option>';}).join("")+'</select></div>';
+  h+='<div><label class="lab" for="auracall-when">Best time</label><select id="auracall-when" class="inp">'
+    +AURA_CALL_WHEN.map(function(t){return '<option value="'+t[0]+'"'+(f.when===t[0]?' selected':'')+'>'+esc(t[1])+'</option>';}).join("")+'</select></div>';
+  h+='<div><label class="lab" for="auracall-phone">Phone number Aura should call</label><input id="auracall-phone" class="inp" type="tel" autocomplete="tel" placeholder="(555) 010-2438" value="'+esc(f.phone)+'"></div>';
+  h+='<div><label class="lab" for="auracall-name">Your name (optional)</label><input id="auracall-name" class="inp" autocomplete="name" placeholder="So Aura can say hello properly" value="'+esc(f.name)+'"></div>';
+  h+='<div><label class="lab" for="auracall-pick">Pick a time (if you chose Pick a time)</label><input id="auracall-pick" class="inp" type="datetime-local" value="'+esc(f.pickTime)+'"></div>';
+  h+='</div><div><label class="lab" for="auracall-details">Anything Aura should know first? (optional)</label>'
+    +'<input id="auracall-details" class="inp" placeholder="e.g. Mom\u2019s Gmail calendar will not connect" value="'+esc(f.details)+'"></div>';
+  h+='<label style="display:flex;gap:.5rem;align-items:flex-start;margin:.6rem 0"><input id="auracall-consent" type="checkbox" '+(f.consent?'checked':'')+'> <span>Aura may call this number to help me with the topic above.</span></label>';
+  h+='<div class="btnrow2"><button type="submit" class="btn-gold-sm">'+(ui.auraCallEditing?"Reschedule — Aura will call you":"Request the call — Aura will call you")+'</button>'
+    +'<button type="button" class="btn-ghost" data-action="aura-call-close">Close</button></div>';
+  h+='<p class="muted" style="margin:.6rem 0 0">Pilot note: requests queue in this browser today; Aura\u2019s outbound dialing connects with the HeartAura backend. No passwords, PINs, or account numbers — Aura never asks for those.</p>';
+  h+='</form>'+auraCallHistoryHTML()+'</section>';
+  return h;
+}
+function auraCallHistoryHTML(){
+  var rows=(state.auraCallRequests||[]).slice(0,8);
+  if(!rows.length) return '<p class="muted" style="margin:.8rem 0 0">No call requests yet. Stuck later? The button stays here in Ask Aura.</p>';
+  var h='<h3 class="serif" style="margin:1rem 0 .4rem">Call Desk — Aura call requests</h3><div class="stack">';
+  h+=rows.map(function(r){
+    var brief="Aura brief: stuck on "+auraCallTopicLabel(r.topic)+(r.details?" — "+r.details:"")+". Call "+(r.name?r.name+" at ":"")+r.phone+", "+auraCallWhenLabel(r).toLowerCase()+".";
+    return '<article class="rowcard"><div><strong>'+esc(auraCallTopicLabel(r.topic))+'</strong>'
+      +(r.example?' <span class="badge">example</span>':'')
+      +' · '+esc(r.status)+' · '+esc(auraCallWhenLabel(r))
+      +'<p class="muted" style="margin:.25rem 0">'+esc(brief)+'</p>'
+      +'<p class="muted" style="margin:0">Requested '+esc(String(r.createdAt||"").slice(0,16).replace("T"," "))+'</p></div>'
+      +(r.status==="requested"
+        ? '<div class="rowbtns"><button type="button" class="btn-ghost" data-action="aura-call-reschedule" data-id="'+r.id+'">Reschedule</button>'
+          +'<button type="button" class="btn-ghost" data-action="aura-call-cancel" data-id="'+r.id+'">Cancel request</button></div>'
+        : '<div class="rowbtns"><button type="button" class="btn-ghost" data-action="aura-call-remove" data-id="'+r.id+'">Remove</button></div>')
+      +'</article>'; }).join("");
+  return h+'</div>';
+}
 function auraChatHTML(){
   var h='<section class="card"><div style="display:flex;gap:.9rem;align-items:center">';
   h+='<div aria-hidden="true" style="width:3rem;height:3rem;flex:none;border-radius:1rem;display:grid;place-items:center;font-size:1.35rem;color:var(--gold-bright);background:linear-gradient(145deg,#1a3260,var(--navy));border:1px solid rgba(201,162,39,.55)">♥</div>';
   h+='<div><h2 class="serif" style="margin:0">Aura</h2><p class="muted" style="margin:.1rem 0 0">Your built-in assistant — the same Aura who calls for you, waits on hold, and brings you in when a person is ready.</p></div></div>';
+  h+='<div class="hold-banner" style="margin:1rem 0"><div><p class="hb-kicker">Stuck on something in HeartAura?</p>'
+    +'<p style="margin:.25rem 0">Calendar will not connect, a bill looks wrong, paperwork is piling up — Aura can call and walk it with you.</p></div>'
+    +auraCallButtonHTML("btn-gold")+'</div>';
+  h+=auraCallPanelHTML();
   h+='<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0">'+AURA_QUICK.map(function(q){
     return '<button type="button" class="btn-ghost" data-action="aura-quick" data-q="'+q[0]+'">'+esc(q[1])+'</button>'}).join("")+'</div>';
   h+='<div aria-live="polite" style="display:grid;gap:.7rem;max-height:26rem;overflow:auto;padding:.2rem">';
@@ -2880,6 +2946,7 @@ function captureForms(){
   if(document.getElementById("conn-person")) ui.connPerson=val("conn-person");
   if(document.getElementById("import-person")) ui.importPerson=val("import-person");
   if(document.getElementById("provider-name")) ui.providerForm={name:val("provider-name"),kind:val("provider-kind")||"utility"};
+  if(document.getElementById("auracall-topic")) ui.auraCallForm={topic:val("auracall-topic"),details:val("auracall-details"),phone:val("auracall-phone"),when:val("auracall-when"),pickTime:val("auracall-pick"),name:val("auracall-name"),consent:document.getElementById("auracall-consent").checked};
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
 function captureDraft(){
@@ -2921,7 +2988,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -3126,7 +3193,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -3364,6 +3431,17 @@ document.addEventListener("click",function(e){
       kind:lk2.kind,renewal:lk2.renewalDate||""};
       state.view="dashboard"; state.tab="vault"; render(true); focusForm("leak-name"); }
   }
+  else if(action==="aura-call-open"){ ui.auraCallOpen=true; ui.auraCallMsg=""; render(true); focusForm("auracall-topic"); }
+  else if(action==="aura-call-close"){ ui.auraCallOpen=false; ui.auraCallEditing=null; render(true); }
+  else if(action==="aura-call-cancel"){ var acr=(state.auraCallRequests||[]).filter(function(x){return x.id===id;})[0];
+    if(acr){ acr.status="cancelled"; acr.updatedAt=new Date().toISOString(); logAudit("Aura call request cancelled: "+auraCallTopicLabel(acr.topic)+".");
+      ui.auraCallMsg="Call request cancelled. Aura will not call."; if(ui.auraCallEditing&&ui.auraCallEditing.id===id) ui.auraCallEditing=null; render(true); } }
+  else if(action==="aura-call-reschedule"){ var are=(state.auraCallRequests||[]).filter(function(x){return x.id===id;})[0];
+    if(are){ ui.auraCallEditing=are; ui.auraCallOpen=true;
+      ui.auraCallForm={topic:are.topic,details:are.details||"",phone:are.phone,when:are.when,pickTime:are.pickTime||"",name:are.name||"",consent:true};
+      ui.auraCallMsg="Pick a new time — Aura will call you then."; render(true); focusForm("auracall-when"); } }
+  else if(action==="aura-call-remove"){ state.auraCallRequests=(state.auraCallRequests||[]).filter(function(x){return x.id!==id;});
+    ui.auraCallMsg="Removed from call request history."; render(true); }
   else if(action==="hold-preset"){
     var hp=HOLD_PRESETS[el.getAttribute("data-v")];
     if(hp){ ui.holdForm.preset=el.getAttribute("data-v"); ui.holdForm.company=hp.company; ui.holdForm.number=hp.number; ui.holdForm.department=hp.department; ui.holdForm.reason=hp.reason; }
@@ -3583,6 +3661,29 @@ document.addEventListener("submit",function(e){
     ui.holdForm={preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false};
     render(true);
   }
+  else if(kind==="aura-call"){
+    var acf=ui.auraCallForm;
+    var acDigits=String(acf.phone||"").replace(/\D/g,"");
+    if(acDigits.length<7){ ui.auraCallMsg="Add the phone number Aura should call."; render(true); return; }
+    if(acf.when==="pick"&&!acf.pickTime){ ui.auraCallMsg="Pick a date and time, or choose Now / Today / Tomorrow."; render(true); return; }
+    if(!acf.consent){ ui.auraCallMsg="Check the consent box so Aura may call this number."; render(true); return; }
+    if(!state.auraCallRequests) state.auraCallRequests=[];
+    var acPayload={topic:acf.topic,details:acf.details.trim(),phone:acf.phone.trim(),when:acf.when,
+      pickTime:acf.when==="pick"?acf.pickTime:"",name:acf.name.trim(),
+      consent:{call:true,recordedAt:new Date().toISOString()},
+      brief:"Stuck on "+auraCallTopicLabel(acf.topic)+(acf.details.trim()?" — "+acf.details.trim():"")};
+    if(ui.auraCallEditing){ Object.assign(ui.auraCallEditing,acPayload);
+      ui.auraCallEditing.status="requested"; ui.auraCallEditing.updatedAt=new Date().toISOString();
+      logAudit("Aura call rescheduled: "+auraCallTopicLabel(acPayload.topic)+" ("+auraCallWhenLabel(ui.auraCallEditing)+").");
+      ui.auraCallMsg="Aura will call you — "+auraCallWhenLabel(ui.auraCallEditing).toLowerCase()+", about "+auraCallTopicLabel(acPayload.topic).toLowerCase()+".";
+      ui.auraCallEditing=null; }
+    else { var acNew=Object.assign({id:nid(),status:"requested",createdAt:new Date().toISOString()},acPayload);
+      state.auraCallRequests.unshift(acNew);
+      logAudit("Aura call requested: "+auraCallTopicLabel(acPayload.topic)+" ("+auraCallWhenLabel(acNew)+").");
+      ui.auraCallMsg="Aura will call you — "+auraCallWhenLabel(acNew).toLowerCase()+", about "+auraCallTopicLabel(acPayload.topic).toLowerCase()+". Your request is in the Call Desk queue."; }
+    ui.auraCallForm={topic:acf.topic,details:"",phone:acf.phone,when:"now",pickTime:"",name:acf.name,consent:false};
+    render(true);
+  }
   else if(kind==="member"){
     var mname=ui.memberForm.name.trim();
     if(!mname){ ui.calMsg="Add a name first."; render(true); return; }
@@ -3766,7 +3867,7 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
       if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
@@ -3973,6 +4074,7 @@ function seedDemo(){
     {id:nid(),title:"Hold queue — carrier billing question",kind:"hold",dueDate:addDays(t,2),amount:null,details:"Example — Aura calls the carrier, waits on hold, warm-transfers the human.",status:"open"},
     {id:nid(),title:"Invoice #1040 — paid and filed",kind:"invoice",dueDate:addDays(t,-6),amount:975,details:"Example — paid, receipt in the vault.",status:"done"}
   ]};
+  state.auraCallRequests=[{id:nid(),topic:"calendar",details:"Example — Mom\u2019s Gmail calendar will not connect",phone:"555-010-2438",when:"today",pickTime:"",name:"Alex Rivera",status:"requested",example:true,createdAt:new Date().toISOString(),consent:{call:true,recordedAt:new Date().toISOString()},brief:"Stuck on Calendar connections — Example"}];
   state.audit=[];
   /* Next holiday gets a real Aura checklist, partly done. */
   startHolidayChecklist(nextHoliday(),"hosting family");
@@ -4055,7 +4157,7 @@ function seedDemo(){
   ui.docForm={title:"",category:"estate",status:"missing",notes:""};
   ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""};
   ui.htForm={title:"",dueDate:"",details:"",category:"other"};
-  ui.customForm={name:"",date:""}; ui.holdEditing=null; ui.holdMsg="";
+  ui.customForm={name:"",date:""}; ui.holdEditing=null; ui.holdMsg=""; ui.auraCallOpen=false; ui.auraCallEditing=null; ui.auraCallMsg=""; ui.auraCallForm={topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false};
 }
 if(DEMO_MODE) seedDemo(); else loadClient();
 
