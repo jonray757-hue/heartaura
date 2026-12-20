@@ -263,6 +263,15 @@ label.lab{display:block;font-size:.875rem;font-weight:600;margin-bottom:.25rem}
 .paper h3{margin:0;font-weight:600;line-height:1.35;font-size:1rem;font-family:"Public Sans",sans-serif}
 .status{border-radius:999px;padding:.25rem .625rem;font-size:.75rem;font-weight:700;background:var(--bg);color:var(--dim)}
 .status.prep{background:var(--gold-bright);color:var(--navy)}
+.hold-card{border:1px solid rgba(201,162,39,.55);background:linear-gradient(135deg,var(--navy),#16294f);border-radius:1rem;padding:1.25rem;color:#fff}
+.hold-card h2{margin:0}.hold-card p{color:rgba(255,255,255,.82)}
+.hold-presets{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0}
+.hold-timeline{list-style:none;padding:0;margin:.75rem 0 0;border-left:2px solid var(--border)}
+.hold-timeline li{position:relative;padding:.25rem 0 .65rem 1rem;color:var(--dim);font-size:.875rem}
+.hold-timeline li:before{content:"";position:absolute;left:-6px;top:.55rem;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.hold-timeline b{color:var(--text)}
+.consent-box{border:1px solid var(--border);border-radius:.75rem;padding:.75rem;background:var(--bg)}
+.consent-box label{display:flex;gap:.5rem;align-items:flex-start;font-size:.875rem;margin-top:.5rem}
 .checkbox-box{margin-top:.75rem;border-radius:.75rem;background:var(--bg);padding:.75rem;font-size:.875rem}
 .checkbox-box ol{margin:.375rem 0 0;padding-left:1.25rem}
 .checkbox-box li{margin-top:.25rem}
@@ -422,6 +431,7 @@ var MODULES=[
  {name:"Paperwork, Handled",tab:"paperwork",cta:"Try the paperwork queue",body:"Forms, renewals, claims, refunds, and rebates. Drop it in the inbox; Heartaura prepares the checklist and draft. You approve, and only then it moves."},
  {name:"Important Dates",tab:"dates",cta:"Open the Date Radar",body:"Passports, licenses, warranties, insurance deadlines — and, for households with investments, surrender periods, maturities, and tax windows watched with the value at stake on each date."},
  {name:"Documents & Trusted People",tab:"vault",cta:"Open the vault",body:"Will, policies, deeds, and the people who matter — family, a trusted contact, and, when you need them, your advisor, CPA, and attorney."},
+ {name:"Never Sit On Hold Again",tab:"hold",cta:"Send Aura to hold for you",body:"Social Security, IRS, insurance, airline, or utility hold music — Aura calls, works the menu, waits on hold, gets a human, and warm-transfers them to you. You verify your identity yourself, only after the transfer."},
  {name:"The Weekly Brief",tab:"overview",cta:"See your weekly brief",body:"Every Sunday, in plain language: bills due, shopping to clear, school and holiday clocks, what needs a decision, and what can wait. Prepared for you, approved by you."}];
 var AUDIT_QS=[
  {q:"Do you know every bill and subscription coming due this month — and what each one charges?",gap:"Bills & subscriptions — surprises hiding in autopay"},
@@ -431,7 +441,7 @@ var AUDIT_QS=[
  {q:"Could your spouse or a trusted person find every policy, account, and document within an hour?",gap:"Documents scattered — no single vault checklist"},
  {q:"If you have investments or policies with end dates, do you know when each one unlocks, matures, or expires?",gap:"Timed money unwatched — surrender, maturity, and lockup dates"}];
 var PLANS=[
- {id:"household",name:"Household",price:20,blurb:"For everyday families: bills, shopping, holidays, school, home, dates, and paperwork — the whole household, run.",features:["Date Radar + Paperwork Autopilot","Receipt scanning — prices tracked to the cent","Bills, shopping, holidays, home & family","Weekly Brief + trusted contact"]},
+ {id:"household",name:"Household",price:20,blurb:"For everyday families: bills, shopping, holidays, school, home, dates, and paperwork — the whole household, run.",features:["Never Sit On Hold Again — Aura waits, you talk to the human","Date Radar + Paperwork Autopilot","Receipt scanning — prices tracked to the cent","Bills, shopping, holidays, home & family","Weekly Brief + trusted contact"]},
  {id:"wealth",name:"Wealth",price:49,blurb:"The premium layer inside Heartaura, for households with investments, policies, and timed money to watch.",features:["Everything in Household","Capital dates with value-at-stake alerts","Advisor, CPA & attorney coordination"]},
  {id:"advisor",name:"Advisor",price:199,blurb:"For advisors who want every client family looked after between meetings.",features:["Client date radars under your brand","Paperwork queue per household","Deadline alerts before clients miss"]}];
 var TEMPLATE_PACKS=[
@@ -525,7 +535,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], audit:[], waitlist:[],
+  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -544,20 +554,21 @@ var ui = {
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
-  clientMsg:"", wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
+  clientMsg:"", holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
     if(d.client) state.client=Object.assign(state.client,d.client);
     if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
@@ -891,7 +902,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"]];
+  var tabs=[["overview","Overview"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["advisor","Advisor View"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -912,6 +923,7 @@ function dashboardHTML(){
       if(t[0]==="receipts"&&priceAlerts.length) badge='<span class="badge red">'+priceAlerts.length+' price change'+(priceAlerts.length===1?"":"s")+'</span>';
       if(t[0]==="paperwork"&&toApprove.length) badge='<span class="badge">'+toApprove.length+' to approve</span>';
       if(t[0]==="holidays") badge='<span class="badge">'+daysUntil(nh.date)+'d to '+esc(nh.name)+'</span>';
+      if(t[0]==="hold"){var holdActive=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;}).length; if(holdActive) badge='<span class="badge">'+holdActive+' active</span>';}
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
       return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
@@ -923,6 +935,7 @@ function dashboardHTML(){
   else if(state.tab==="household") h+=householdHTML();
   else if(state.tab==="people") h+=peopleHTML();
   else if(state.tab==="vault") h+=vaultHTML();
+  else if(state.tab==="hold") h+=holdHTML();
   else if(state.tab==="advisor") h+=advisorHTML();
   return h+'</main>';
 }
@@ -984,6 +997,7 @@ function overviewHTML(){
     +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="household">Household board</button>'
     +'<button type="button" class="btn-ghostw-sm" data-action="export">Export my data</button></div></section>';
 
+  h+=holdOverviewCard();
   h+='<section aria-label="Household execution summary"><div class="sec-head"><h2 class="serif dsec">The household, run</h2>'
     +'<button type="button" class="link-gold" data-action="tab" data-tab="household">Open the household board →</button></div><div class="areas">'
     + HOUSEHOLD_AREAS.map(function(a){
@@ -1019,6 +1033,67 @@ function overviewHTML(){
     return '<li><b>'+new Date(a.createdAt).toLocaleDateString()+'</b> — '+esc(a.message)+'</li>';}).join("")+'</ul>';
   h+='</section></div>';
   return h;
+}
+
+var HOLD_PRESETS={
+ ssa:{label:"Social Security (SSA)",company:"Social Security Administration",number:"1-800-772-1213",department:"Benefits / claims",reason:"Check benefit or claim status"},
+ irs:{label:"IRS",company:"Internal Revenue Service",number:"1-800-829-1040",department:"Individual tax help",reason:"Tax account or notice question"},
+ insurance:{label:"Insurance",company:"",number:"",department:"Claims / member services",reason:"Claim or coverage question"},
+ airline:{label:"Airline",company:"",number:"",department:"Reservations / changes",reason:"Flight change or refund"},
+ utility:{label:"Utility",company:"",number:"",department:"Billing / service",reason:"Bill or service question"},
+ other:{label:"Other company",company:"",number:"",department:"",reason:""}
+};
+var HOLD_STATUS={queued:"Queued for Aura",dialing:"Aura dialing",ivr:"Working the menu","on-hold":"Aura on hold for you",human:"Human reached — transferring",transferred:"Warm-transferred to you",completed:"Completed",cancelled:"Cancelled","needs-you":"Needs you"};
+function holdEvent(label){return {at:new Date().toISOString(),label:label};}
+function holdOverviewCard(){
+ var active=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;});
+ var latest=active[0]||state.holdCalls[0];
+ return '<section class="hold-card" aria-label="Never Sit On Hold Again"><p class="steps" style="color:var(--gold-bright)">Never Sit On Hold Again</p>'
+  +'<h2 class="serif">Aura waits on hold. You talk to the human.</h2>'
+  +'<p>Social Security, IRS, insurance, airline, utility — Aura calls, navigates the menu, sits through hold music, gets the right person, then warm-transfers them to you. Identity verification stays with you, after the transfer.</p>'
+  +(latest?'<p><strong>'+esc(latest.company)+'</strong> · '+esc(HOLD_STATUS[latest.status]||latest.status)+' · '+esc(latest.reason)+'</p>':'<p>No hold call queued yet.</p>')
+  +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="hold">Queue a hold call</button></div></section>';
+}
+function holdHTML(){
+ var f=ui.holdForm;
+ var h='<div class="split"><section aria-label="Hold call queue"><div class="hold-card"><p class="steps" style="color:var(--gold-bright)">Never Sit On Hold Again</p>'
+  +'<h2 class="serif">Send Aura into the phone tree.</h2><p>Aura identifies itself as your AI assistant, asks for the right department, waits on hold, and warm-transfers a human to your callback number. Aura never impersonates you and never gives passwords, PINs, SSNs, login codes, or full account numbers.</p></div>';
+ if(!state.holdCalls.length) h+='<p class="muted" style="margin-top:1rem">No hold calls yet. Queue Social Security, IRS, insurance, an airline, a utility, or any number where hold music lives.</p>';
+ h+=state.holdCalls.map(function(x){
+  var active=["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;
+  return '<article class="paper"><div class="paper-head"><div><h3>'+esc(x.company)+'</h3><p class="muted">'+esc(x.reason)
+   +(x.department?' · '+esc(x.department):'')+' · '+esc(x.number)+(x.accountLast4?' · account ending '+esc(x.accountLast4):'')
+   +'</p><p class="muted">Warm transfer to '+esc(x.callbackName||"you")+' at '+esc(x.callbackPhone)+(x.window?' · '+esc(x.window):'')+' · max hold '+esc(x.maxHold)+' min</p></div>'
+   +'<span class="status'+(active?' prep':'')+'">'+esc(HOLD_STATUS[x.status]||x.status)+'</span></div>'
+   +'<ol class="hold-timeline">'+(x.timeline||[]).map(function(e){return '<li><b>'+esc(e.label)+'</b><br>'+new Date(e.at).toLocaleString()+'</li>';}).join("")+'</ol>'
+   +'<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">'
+   +(active?'<button type="button" class="btn-ghost" data-action="hold-cancel" data-id="'+x.id+'">Cancel request</button>':'')
+   +(x.status==="transferred"?'<button type="button" class="btn-navy" data-action="hold-complete" data-id="'+x.id+'">Mark completed</button>':'')
+   +'<button type="button" class="btn-ghost" data-action="hold-edit" data-id="'+x.id+'">Edit</button>'
+   +'<button type="button" class="btn-ghost" data-action="hold-remove" data-id="'+x.id+'">Remove</button></div></article>';
+ }).join("");
+ if(ui.holdMsg) h+='<p role="status" class="msg">'+esc(ui.holdMsg)+'</p>';
+ h+='</section><section aria-label="Queue a hold call" class="panel"><h2 class="serif">'+(ui.holdEditing?"Edit hold call":"Queue a hold call")+'</h2>'
+  +'<div class="hold-presets">'+Object.keys(HOLD_PRESETS).map(function(k){return '<button type="button" class="chip xs'+(f.preset===k?' on':'')+'" data-action="hold-preset" data-v="'+k+'">'+esc(HOLD_PRESETS[k].label)+'</button>';}).join("")+'</div>'
+  +'<form class="f" data-form="hold">'
+  +'<div><label class="lab" for="hold-company">Company / agency</label><input id="hold-company" class="inp" value="'+esc(f.company)+'" placeholder="Social Security Administration"></div>'
+  +'<div class="f2"><div><label class="lab" for="hold-number">Number Aura should call</label><input id="hold-number" class="inp" inputmode="tel" value="'+esc(f.number)+'" placeholder="1-800-772-1213"></div>'
+  +'<div><label class="lab" for="hold-department">Department / menu path</label><input id="hold-department" class="inp" value="'+esc(f.department)+'" placeholder="Benefits, claims, billing…"></div></div>'
+  +'<div><label class="lab" for="hold-reason">Reason for the call</label><input id="hold-reason" class="inp" value="'+esc(f.reason)+'" placeholder="What should the human help with?"></div>'
+  +'<div class="f2"><div><label class="lab" for="hold-last4">Account last 4 only (optional)</label><input id="hold-last4" class="inp" inputmode="numeric" maxlength="4" value="'+esc(f.accountLast4)+'" placeholder="1234"></div>'
+  +'<div><label class="lab" for="hold-max">Max hold (minutes)</label><input id="hold-max" class="inp" type="number" min="5" max="240" value="'+esc(f.maxHold)+'"></div></div>'
+  +'<div class="f2"><div><label class="lab" for="hold-callback-name">Warm-transfer to</label><input id="hold-callback-name" class="inp" value="'+esc(f.callbackName)+'" placeholder="Your name"></div>'
+  +'<div><label class="lab" for="hold-callback-phone">Callback phone</label><input id="hold-callback-phone" class="inp" inputmode="tel" value="'+esc(f.callbackPhone)+'" placeholder="Best number to reach you"></div></div>'
+  +'<div><label class="lab" for="hold-window">When should Aura call?</label><input id="hold-window" class="inp" value="'+esc(f.window)+'" placeholder="Now, weekday mornings, after 2pm…"></div>'
+  +'<div class="consent-box"><strong>Consent &amp; identity guardrails</strong>'
+  +'<label><input type="checkbox" id="hold-consent-call" '+(f.consentCall?'checked':'')+'> I authorize Aura, identifying itself as my AI assistant, to call this number and navigate the menu/hold for this reason.</label>'
+  +'<label><input type="checkbox" id="hold-consent-transfer" '+(f.consentTransfer?'checked':'')+'> When a human answers, warm-transfer them to my callback number and brief them first.</label>'
+  +'<label><input type="checkbox" id="hold-consent-identity" '+(f.consentIdentity?'checked':'')+'> I understand identity verification is mine alone after transfer. Aura must not impersonate me or provide passwords, PINs, SSNs, login codes, or full account numbers.</label></div>'
+  +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.holdEditing?"Save changes":"Queue Aura to hold for me")+'</button>'
+  +(ui.holdEditing?'<button type="button" class="btn-ghost" data-action="hold-cancel-edit">Cancel edit</button>':'')+'</div>'
+  +'<p class="muted">Pilot note: requests save to this dashboard queue. Aura dialing starts when the HighLevel outbound workflow is connected for your household — no call is placed from this page yet.</p>'
+  +'</form></section></div>';
+ return h;
 }
 function datesHTML(){
   var q=state.search.trim().toLowerCase();
@@ -1910,6 +1985,7 @@ function captureForms(){
   if(document.getElementById("doc-title")) ui.docForm={title:val("doc-title"),category:val("doc-cat"),status:val("doc-status")||ui.docForm.status,notes:document.getElementById("doc-notes")?val("doc-notes"):ui.docForm.notes};
   if(document.getElementById("leak-name")) ui.leakForm={name:val("leak-name"),cost:val("leak-cost"),kind:val("leak-kind"),renewal:val("leak-renewal")};
   if(document.getElementById("holiday-task-title")) ui.htForm={title:val("holiday-task-title"),dueDate:val("holiday-task-due"),details:document.getElementById("holiday-task-details")?val("holiday-task-details"):ui.htForm.details,category:document.getElementById("holiday-task-category")?val("holiday-task-category"):ui.htForm.category};
+  if(document.getElementById("hold-company")) ui.holdForm={preset:ui.holdForm.preset,company:val("hold-company"),number:val("hold-number"),reason:val("hold-reason"),department:val("hold-department"),accountLast4:val("hold-last4"),callbackName:val("hold-callback-name"),callbackPhone:val("hold-callback-phone"),window:val("hold-window"),maxHold:val("hold-max"),consentCall:document.getElementById("hold-consent-call").checked,consentTransfer:document.getElementById("hold-consent-transfer").checked,consentIdentity:document.getElementById("hold-consent-identity").checked};
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
 function captureDraft(){
@@ -1951,7 +2027,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.audit=[];ui.customHolidays=[];
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];ui.customHolidays=[];
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -2010,6 +2086,10 @@ function executeDelete(c){
     state.documents=state.documents.filter(function(x){return x.id!==id;});
     if(ui.docEditing&&ui.docEditing.id===id){ ui.docEditing=null; ui.docForm={title:"",category:"estate",status:"missing",notes:""}; }
     logAudit("Vault: document #"+id+" removed."); ui.vaultMsg="Document removed from the vault checklist.";
+  } else if(c.kind==="hold"){
+    state.holdCalls=state.holdCalls.filter(function(x){return x.id!==id;});
+    if(ui.holdEditing&&ui.holdEditing.id===id){ ui.holdEditing=null; }
+    logAudit("Hold call request removed."); ui.holdMsg="Hold call removed.";
   } else if(c.kind==="leak"){
     state.leaks=state.leaks.filter(function(x){return x.id!==id;});
     if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
@@ -2056,7 +2136,7 @@ document.addEventListener("click",function(e){
   else if(action==="export"){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
-      leaks:state.leaks,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
+      leaks:state.leaks,holdCalls:state.holdCalls,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
       auditLog:state.audit},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
@@ -2287,6 +2367,29 @@ document.addEventListener("click",function(e){
       kind:lk2.kind,renewal:lk2.renewalDate||""};
       state.view="dashboard"; state.tab="vault"; render(true); focusForm("leak-name"); }
   }
+  else if(action==="hold-preset"){
+    var hp=HOLD_PRESETS[el.getAttribute("data-v")];
+    if(hp){ ui.holdForm.preset=el.getAttribute("data-v"); ui.holdForm.company=hp.company; ui.holdForm.number=hp.number; ui.holdForm.department=hp.department; ui.holdForm.reason=hp.reason; }
+    render(true);
+  }
+  else if(action==="hold-edit"){
+    var he=state.holdCalls.filter(function(x){return x.id===id;})[0];
+    if(he){ ui.holdEditing=he; ui.holdForm={preset:he.preset||"other",company:he.company,number:he.number,reason:he.reason,department:he.department||"",accountLast4:he.accountLast4||"",callbackName:he.callbackName||"",callbackPhone:he.callbackPhone||"",window:he.window||"",maxHold:String(he.maxHold||60),consentCall:true,consentTransfer:true,consentIdentity:true};
+      state.view="dashboard"; state.tab="hold"; render(true); focusForm("hold-company"); }
+  }
+  else if(action==="hold-cancel-edit"){ ui.holdEditing=null; render(true); }
+  else if(action==="hold-cancel"){
+    var hc=state.holdCalls.filter(function(x){return x.id===id;})[0];
+    if(hc){ hc.status="cancelled"; hc.timeline.push(holdEvent("Cancelled by you")); logAudit("Hold call cancelled: "+hc.company); ui.holdMsg="Hold call cancelled."; render(true); }
+  }
+  else if(action==="hold-complete"){
+    var hm=state.holdCalls.filter(function(x){return x.id===id;})[0];
+    if(hm){ hm.status="completed"; hm.timeline.push(holdEvent("Completed after warm transfer")); logAudit("Hold call completed: "+hm.company); render(true); }
+  }
+  else if(action==="hold-remove"){
+    var hr=state.holdCalls.filter(function(x){return x.id===id;})[0];
+    askDelete("hold",id,'Remove "'+(hr?hr.company:"this hold call")+'" request?');
+  }
   else if(action==="leak-cancel"){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; render(true); }
   else if(action==="leak-remove"){
     var lkr=state.leaks.filter(function(l){return l.id===id;})[0];
@@ -2429,6 +2532,29 @@ document.addEventListener("submit",function(e){
     ui.receiptMsg="Saved to your receipt vault.";
     render(true);
   }
+  else if(kind==="hold"){
+    var hf2=ui.holdForm;
+    var digits=function(v){return String(v||"").replace(/\D/g,"");};
+    if(!hf2.company.trim()){ ui.holdMsg="Name the company or agency first."; render(true); return; }
+    if(digits(hf2.number).length<7){ ui.holdMsg="Add the number Aura should call."; render(true); return; }
+    if(!hf2.reason.trim()){ ui.holdMsg="Add the reason so Aura asks for the right department."; render(true); return; }
+    if(hf2.accountLast4 && !/^\d{4}$/.test(hf2.accountLast4.trim())){ ui.holdMsg="Account reference must be last 4 digits only — never the full number."; render(true); return; }
+    if(digits(hf2.callbackPhone).length<7){ ui.holdMsg="Add your callback phone for the warm transfer."; render(true); return; }
+    if(!hf2.consentCall||!hf2.consentTransfer||!hf2.consentIdentity){ ui.holdMsg="Check all three consent boxes so Aura can call, hold, and warm-transfer safely."; render(true); return; }
+    var hpayload={preset:hf2.preset,company:hf2.company.trim(),number:hf2.number.trim(),reason:hf2.reason.trim(),
+      department:hf2.department.trim(),accountLast4:hf2.accountLast4.trim(),callbackName:hf2.callbackName.trim(),
+      callbackPhone:hf2.callbackPhone.trim(),window:hf2.window.trim(),maxHold:Math.max(5,Math.min(240,Number(hf2.maxHold)||60)),
+      consent:{call:true,transfer:true,identityByClient:true,recordedAt:new Date().toISOString()}};
+    if(ui.holdEditing){ Object.assign(ui.holdEditing,hpayload); ui.holdEditing.timeline.push(holdEvent("Request updated"));
+      logAudit("Hold call updated: "+hpayload.company); ui.holdMsg="Hold call updated."; }
+    else { state.holdCalls.unshift(Object.assign({id:nid(),status:"queued",createdAt:new Date().toISOString(),
+      timeline:[holdEvent("Queued — Aura will call, navigate the menu, and hold for you"),holdEvent("Identity verification reserved for you after warm transfer")]},hpayload));
+      logAudit("Never Sit On Hold Again queued: "+hpayload.company+" — "+hpayload.reason);
+      ui.holdMsg="Queued. Aura will hold; you take the human."; }
+    ui.holdEditing=null;
+    ui.holdForm={preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false};
+    render(true);
+  }
   else if(kind==="person"){
     var pname=ui.personForm.name.trim();
     if(!pname){ ui.peopleMsg="Add a name first."; render(true); return; }
@@ -2535,7 +2661,7 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
       if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
@@ -2555,7 +2681,7 @@ function applyDeepLink(){
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
       state.view="dashboard";
       var tab=params.get("tab")||hashParts[1];
-      if(["overview","holidays","receipts","dates","paperwork","household","people","vault","advisor"].indexOf(tab)>-1)
+      if(["overview","holidays","receipts","dates","paperwork","household","people","vault","hold","advisor"].indexOf(tab)>-1)
         state.tab=tab;
       return true;
     }
@@ -2697,6 +2823,11 @@ function seedDemo(){
     {key:"example-senior-year",name:"Last day of senior year",date:seniorYear}
   ];
   state.holidayTasks=[];
+  state.holdCalls=[{id:nid(),preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",
+    reason:"Check benefit statement mailing",department:"Benefits / claims",accountLast4:"",callbackName:"Alex Rivera",
+    callbackPhone:"555-010-2438",window:"Weekday morning",maxHold:60,status:"on-hold",createdAt:new Date().toISOString(),
+    consent:{call:true,transfer:true,identityByClient:true,recordedAt:new Date().toISOString()},
+    timeline:[holdEvent("Example queued — Aura called SSA"),holdEvent("Example: menu navigated to Benefits"),holdEvent("Example: Aura on hold so Alex does not have to be"),holdEvent("Identity verification reserved for Alex after warm transfer")]}];
   state.audit=[];
   /* Next holiday gets a real Heartaura checklist, partly done. */
   startHolidayChecklist(nextHoliday(),"hosting family");
@@ -2732,7 +2863,7 @@ function seedDemo(){
   ui.docForm={title:"",category:"estate",status:"missing",notes:""};
   ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""};
   ui.htForm={title:"",dueDate:"",details:"",category:"other"};
-  ui.customForm={name:"",date:""};
+  ui.customForm={name:"",date:""}; ui.holdEditing=null; ui.holdMsg="";
 }
 if(DEMO_MODE) seedDemo(); else loadClient();
 
