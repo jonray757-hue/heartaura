@@ -573,7 +573,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -600,14 +600,14 @@ function logAudit(message){ state.audit.unshift({id:nid(),message:message,create
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
@@ -1134,6 +1134,94 @@ var HOLD_PRESETS={
 };
 var HOLD_STATUS={queued:"Queued for Aura",dialing:"Aura dialing",ivr:"Working the menu","on-hold":"Aura on hold for you",human:"Human reached — transferring",transferred:"Warm-transferred to you",completed:"Completed",cancelled:"Cancelled","needs-you":"Needs you"};
 function holdEvent(label){return {at:new Date().toISOString(),label:label};}
+/* Common Numbers — published customer-service numbers, verified 2026-12-20
+   against each company's/agency's official contact page (see backend spec
+   for per-number source). Directory is data, not code: backend serves this
+   same shape from common_numbers so numbers can be corrected without a deploy. */
+var COMMON_NUMBERS=[
+ {group:"Carriers & insurance",items:[
+  {id:"geico",label:"GEICO",company:"GEICO",number:"1-800-841-3000",department:"Claims / policy service",reason:"Claim or policy question"},
+  {id:"progressive",label:"Progressive",company:"Progressive",number:"1-800-776-4737",department:"Claims / policy service",reason:"Claim or policy question"},
+  {id:"statefarm",label:"State Farm",company:"State Farm",number:"1-800-782-8332",department:"Claims / policy service",reason:"Claim or policy question"},
+  {id:"allstate",label:"Allstate",company:"Allstate",number:"1-800-255-7828",department:"Claims / policy service",reason:"Claim or policy question"},
+  {id:"usaa",label:"USAA",company:"USAA",number:"1-800-531-8722",department:"Member services",reason:"Account or claim question"}]},
+ {group:"Banks & cards",items:[
+  {id:"bofa",label:"Bank of America",company:"Bank of America",number:"1-800-432-1000",department:"Account service",reason:"Account or card question"},
+  {id:"chase-cards",label:"Chase — credit cards",company:"Chase",number:"1-800-432-3117",department:"Credit card service",reason:"Card account question"},
+  {id:"chase-bank",label:"Chase — personal banking",company:"Chase",number:"1-800-935-9935",department:"Personal banking",reason:"Checking / savings question"},
+  {id:"amex",label:"American Express",company:"American Express",number:"1-800-528-4800",department:"Card service",reason:"Card account question"}]},
+ {group:"Airlines & travel",items:[
+  {id:"delta",label:"Delta Air Lines",company:"Delta Air Lines",number:"1-800-221-1212",department:"Reservations / changes",reason:"Flight change or refund"},
+  {id:"american",label:"American Airlines",company:"American Airlines",number:"1-800-433-7300",department:"Reservations / changes",reason:"Flight change or refund"},
+  {id:"united",label:"United Airlines",company:"United Airlines",number:"1-800-864-8331",department:"Reservations / changes",reason:"Flight change or refund"},
+  {id:"southwest",label:"Southwest Airlines",company:"Southwest Airlines",number:"1-800-435-9792",department:"Reservations / changes",reason:"Flight change or refund"}]},
+ {group:"Utilities, phone & internet",items:[
+  {id:"verizon",label:"Verizon",company:"Verizon",number:"1-800-922-0204",department:"Customer service",reason:"Bill or service question"},
+  {id:"att-wireless",label:"AT&T — wireless",company:"AT&T",number:"1-800-331-0500",department:"Wireless service",reason:"Bill or service question"},
+  {id:"att-home",label:"AT&T — internet / TV / home phone",company:"AT&T",number:"1-800-288-2020",department:"Internet / TV / landline",reason:"Bill or service question"},
+  {id:"tmobile",label:"T-Mobile",company:"T-Mobile",number:"1-800-937-8997",department:"Customer care",reason:"Bill or service question"},
+  {id:"spectrum",label:"Spectrum",company:"Spectrum",number:"1-833-949-0036",department:"Account / billing",reason:"Bill or service question"},
+  {id:"xfinity",label:"Xfinity (Comcast)",company:"Xfinity",number:"1-800-934-6489",department:"Customer service",reason:"Bill or service question"}]},
+ {group:"Healthcare",items:[
+  {id:"medicare",label:"Medicare",company:"Medicare",number:"1-800-633-4227",department:"Member help",reason:"Coverage or claim question"},
+  {id:"uhc",label:"UnitedHealthcare",company:"UnitedHealthcare",number:"1-866-633-2446",department:"Member services",reason:"Coverage or claim question"},
+  {id:"caremark",label:"CVS Caremark",company:"CVS Caremark",number:"1-800-552-8159",department:"Pharmacy benefits",reason:"Prescription or coverage question"},
+  {id:"walgreens",label:"Walgreens",company:"Walgreens",number:"1-800-925-4733",department:"Customer service",reason:"Prescription or order question"},
+  {id:"kaiser-ca",label:"Kaiser Permanente (California)",company:"Kaiser Permanente",number:"1-800-464-4000",department:"Member services — California",reason:"Coverage or appointment question"}]},
+ {group:"Government",items:[
+  {id:"ssa",label:"Social Security (SSA)",company:"Social Security Administration",number:"1-800-772-1213",department:"Benefits / claims",reason:"Check benefit or claim status"},
+  {id:"irs",label:"IRS — individuals",company:"Internal Revenue Service",number:"1-800-829-1040",department:"Individual tax help",reason:"Tax account or notice question"},
+  {id:"irs-biz",label:"IRS — business",company:"Internal Revenue Service",number:"1-800-829-4933",department:"Business tax help",reason:"Business tax account question"},
+  {id:"usps",label:"USPS",company:"US Postal Service",number:"1-800-275-8777",department:"Customer service",reason:"Mail or package question"},
+  {id:"va",label:"VA (MyVA411)",company:"Department of Veterans Affairs",number:"1-800-698-2411",department:"Veterans services",reason:"Benefits or services question"}]},
+ {group:"Retailers",items:[
+  {id:"amazon",label:"Amazon",company:"Amazon",number:"1-888-280-4331",department:"Customer service",reason:"Order or account question"},
+  {id:"walmart",label:"Walmart",company:"Walmart",number:"1-800-925-6278",department:"Customer service",reason:"Order or store question"},
+  {id:"target",label:"Target",company:"Target",number:"1-800-440-0680",department:"Guest relations",reason:"Order or store question"}]}
+];
+function commonById(id){
+  for(var g=0;g<COMMON_NUMBERS.length;g++)
+    for(var i=0;i<COMMON_NUMBERS[g].items.length;i++)
+      if(COMMON_NUMBERS[g].items[i].id===id) return COMMON_NUMBERS[g].items[i];
+  return null;
+}
+/* Recent Numbers — every queued number is remembered (browser-local now,
+   per mode: demo in-memory, owner/client in their own storage key) so a
+   redial is one tap. Backend: call_history rows, same fields. */
+function recordHoldHistory(call){
+  if(!state.holdHistory) state.holdHistory=[];
+  var entry={id:nid(),callId:call.id,company:call.company,number:call.number,
+    department:call.department||"",reason:call.reason,accountLast4:call.accountLast4||"",
+    callbackName:call.callbackName||"",callbackPhone:call.callbackPhone||"",
+    window:call.window||"",maxHold:call.maxHold||60,status:call.status,
+    at:new Date().toISOString()};
+  state.holdHistory=state.holdHistory.filter(function(x){return x.callId!==call.id;});
+  state.holdHistory.unshift(entry);
+  if(state.holdHistory.length>50) state.holdHistory=state.holdHistory.slice(0,50);
+}
+function syncHoldHistory(call){
+  if(!state.holdHistory) return;
+  state.holdHistory.forEach(function(x){ if(x.callId===call.id){ x.status=call.status; x.at=new Date().toISOString(); } });
+}
+function recentNumbersHTML(){
+  var rows=(state.holdHistory||[]);
+  var h='<section aria-label="Recent numbers" class="panel" style="margin-top:1rem"><div class="sec-head"><h2 class="serif dsec">Recent Numbers</h2>'
+    +(rows.length?'<button type="button" class="btn-ghost" data-action="hold-history-clear">Clear history</button>':'')
+    +'</div><p class="muted">Every number Aura queues is saved here'+(DEMO_MODE?' (demo examples — simulated, nothing dialed)':' on this device')+' — redial in one tap when the first call drops or the answer changes.</p>';
+  if(!rows.length) h+='<p class="muted">No recent numbers yet. Queue a call and it lands here for one-tap redial.</p>';
+  h+=rows.map(function(x){
+    return '<article class="paper"><div class="paper-head"><div><h3>'+esc(x.company)+'</h3>'
+      +'<p class="muted">'+esc(x.number)+(x.department?' · '+esc(x.department):'')+'</p>'
+      +'<p class="muted">'+esc(x.reason)+' · '+new Date(x.at).toLocaleString()+'</p></div>'
+      +'<span class="status">'+esc(HOLD_STATUS[x.status]||x.status)+'</span></div>'
+      +'<div class="rowbtns" style="margin-top:.75rem;padding-bottom:0">'
+      +'<button type="button" class="btn-navy" data-action="hold-redial" data-id="'+x.id+'">Redial / Requeue</button>'
+      +'<button type="button" class="btn-ghost" data-action="hold-history-remove" data-id="'+x.id+'">Remove</button>'
+      +'</div></article>';
+  }).join("");
+  return h+'</section>';
+}
+
 function holdOverviewCard(){
  var active=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;});
  var latest=active[0]||state.holdCalls[0];
@@ -1715,7 +1803,9 @@ function calendarHTML(){
 function holdHTML(){
  var f=ui.holdForm;
  var h='<div class="split"><section aria-label="Hold call queue"><div class="hold-card"><p class="steps" style="color:var(--gold-bright)">Never Sit On Hold Again</p>'
-  +'<h2 class="serif">Send Aura into the phone tree.</h2><p>Aura identifies herself as your assistant, asks for the right department, waits on hold, and warm-transfers a human to your callback number. Aura never impersonates you and never gives passwords, PINs, SSNs, login codes, or full account numbers.</p></div>';
+  +'<h2 class="serif">Send Aura into the phone tree.</h2><p>Aura identifies herself as your assistant, asks for the right department, waits on hold, and warm-transfers a human to your callback number. Aura never impersonates you and never gives passwords, PINs, SSNs, login codes, or full account numbers.</p>'
+  +'<p class="muted">Flow: pick a common number or enter one → purpose → Aura queues → dialing → menu → on hold → human reached → warm transfer to you.</p>'
+  +(DEMO_MODE?'<p class="muted"><strong>Demo — simulated queue.</strong> Example calls only; no number is dialed from the demo.</p>':'')+'</div>';
  if(!state.holdCalls.length) h+='<p class="muted" style="margin-top:1rem">No hold calls yet. Queue Social Security, IRS, insurance, an airline, a utility, or any number where hold music lives.</p>';
  h+=state.holdCalls.map(function(x){
   var active=["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;
@@ -1731,8 +1821,15 @@ function holdHTML(){
    +'<button type="button" class="btn-ghost" data-action="hold-remove" data-id="'+x.id+'">Remove</button></div></article>';
  }).join("");
  if(ui.holdMsg) h+='<p role="status" class="msg">'+esc(ui.holdMsg)+'</p>';
+ h+=recentNumbersHTML();
  h+='</section><section aria-label="Queue a hold call" class="panel"><h2 class="serif">'+(ui.holdEditing?"Edit hold call":"Queue a hold call")+'</h2>'
-  +'<div class="hold-presets">'+Object.keys(HOLD_PRESETS).map(function(k){return '<button type="button" class="chip xs'+(f.preset===k?' on':'')+'" data-action="hold-preset" data-v="'+k+'">'+esc(HOLD_PRESETS[k].label)+'</button>';}).join("")+'</div>'
+  +'<div><label class="lab" for="hold-common">Common Numbers — drag down, pick one (or enter any number below)</label>'
+  +'<select id="hold-common" class="inp"><option value="">Choose a company / agency…</option>'
+  +COMMON_NUMBERS.map(function(g){return '<optgroup label="'+esc(g.group)+'">'
+    +g.items.map(function(it){return '<option value="'+it.id+'"'+(f.preset===it.id?' selected':'')+'>'+esc(it.label)+' — '+esc(it.number)+'</option>';}).join("")
+    +'</optgroup>';}).join("")
+  +'<option value="other"'+(f.preset==="other"?' selected':'')+'>Other company — I will enter the number</option></select>'
+  +'<p class="muted">Published customer-service numbers, verified Dec 20, 2026. The number on your card, bill, or ID card always wins — edit it below if yours differs.</p></div>'
   +'<form class="f" data-form="hold">'
   +'<div><label class="lab" for="hold-company">Company / agency</label><input id="hold-company" class="inp" value="'+esc(f.company)+'" placeholder="Social Security Administration"></div>'
   +'<div class="f2"><div><label class="lab" for="hold-number">Number Aura should call</label><input id="hold-number" class="inp" inputmode="tel" value="'+esc(f.number)+'" placeholder="1-800-772-1213"></div>'
@@ -2753,7 +2850,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -2820,6 +2917,8 @@ function executeDelete(c){
     state.holdCalls=state.holdCalls.filter(function(x){return x.id!==id;});
     if(ui.holdEditing&&ui.holdEditing.id===id){ ui.holdEditing=null; }
     logAudit("Hold call request removed."); ui.holdMsg="Hold call removed.";
+  } else if(c.kind==="hold-history-clear"){
+    state.holdHistory=[]; logAudit("Recent Numbers history cleared."); ui.holdMsg="Recent Numbers cleared.";
   } else if(c.kind==="conn-disconnect"){
     var dc=connById(c.key); if(state.connections) delete state.connections[c.key];
     logAudit("Connection disconnected: "+(dc?dc.name:c.key)+"."); ui.connMsg=(dc?dc.name:"Connection")+" disconnected. Imported data stays until you remove it in the Import Center."; ui.connModal=null;
@@ -2936,7 +3035,7 @@ document.addEventListener("click",function(e){
   else if(action==="export"){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
-      leaks:state.leaks,holdCalls:state.holdCalls,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
+      leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
       auditLog:state.audit},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
@@ -3188,11 +3287,25 @@ document.addEventListener("click",function(e){
   else if(action==="hold-cancel-edit"){ ui.holdEditing=null; render(true); }
   else if(action==="hold-cancel"){
     var hc=state.holdCalls.filter(function(x){return x.id===id;})[0];
-    if(hc){ hc.status="cancelled"; hc.timeline.push(holdEvent("Cancelled by you")); logAudit("Hold call cancelled: "+hc.company); ui.holdMsg="Hold call cancelled."; render(true); }
+    if(hc){ hc.status="cancelled"; syncHoldHistory(hc); hc.timeline.push(holdEvent("Cancelled by you")); logAudit("Hold call cancelled: "+hc.company); ui.holdMsg="Hold call cancelled."; render(true); }
   }
   else if(action==="hold-complete"){
     var hm=state.holdCalls.filter(function(x){return x.id===id;})[0];
-    if(hm){ hm.status="completed"; hm.timeline.push(holdEvent("Completed after warm transfer")); logAudit("Hold call completed: "+hm.company); render(true); }
+    if(hm){ hm.status="completed"; syncHoldHistory(hm); hm.timeline.push(holdEvent("Completed after warm transfer")); logAudit("Hold call completed: "+hm.company); render(true); }
+  }
+  else if(action==="hold-redial"){
+    var rh=(state.holdHistory||[]).filter(function(x){return x.id===id;})[0];
+    if(rh){ ui.holdEditing=null;
+      ui.holdForm={preset:"other",company:rh.company,number:rh.number,reason:rh.reason,department:rh.department||"",accountLast4:rh.accountLast4||"",callbackName:rh.callbackName||"",callbackPhone:rh.callbackPhone||"",window:rh.window||"",maxHold:String(rh.maxHold||60),consentCall:false,consentTransfer:false,consentIdentity:false};
+      ui.holdMsg="Loaded "+rh.company+" "+rh.number+" from Recent Numbers. Check the three consent boxes and tap Queue — Aura redials from there.";
+      state.view="dashboard"; state.tab="hold"; render(true); focusForm("hold-reason"); }
+  }
+  else if(action==="hold-history-remove"){
+    state.holdHistory=(state.holdHistory||[]).filter(function(x){return x.id!==id;});
+    ui.holdMsg="Removed from Recent Numbers."; render(true);
+  }
+  else if(action==="hold-history-clear"){
+    askDelete("hold-history-clear",null,"Clear Recent Numbers?","This removes your saved redial history on this device. Queued and past hold calls stay.","Clear history");
   }
   else if(action==="hold-remove"){
     var hr=state.holdCalls.filter(function(x){return x.id===id;})[0];
@@ -3369,10 +3482,11 @@ document.addEventListener("submit",function(e){
       department:hf2.department.trim(),accountLast4:hf2.accountLast4.trim(),callbackName:hf2.callbackName.trim(),
       callbackPhone:hf2.callbackPhone.trim(),window:hf2.window.trim(),maxHold:Math.max(5,Math.min(240,Number(hf2.maxHold)||60)),
       consent:{call:true,transfer:true,identityByClient:true,recordedAt:new Date().toISOString()}};
-    if(ui.holdEditing){ Object.assign(ui.holdEditing,hpayload); ui.holdEditing.timeline.push(holdEvent("Request updated"));
+    if(ui.holdEditing){ Object.assign(ui.holdEditing,hpayload); recordHoldHistory(ui.holdEditing); ui.holdEditing.timeline.push(holdEvent("Request updated"));
       logAudit("Hold call updated: "+hpayload.company); ui.holdMsg="Hold call updated."; }
-    else { state.holdCalls.unshift(Object.assign({id:nid(),status:"queued",createdAt:new Date().toISOString(),
-      timeline:[holdEvent("Queued — Aura will call, navigate the menu, and hold for you"),holdEvent("Identity verification reserved for you after warm transfer")]},hpayload));
+    else { var newHold=Object.assign({id:nid(),status:"queued",createdAt:new Date().toISOString(),
+      timeline:[holdEvent("Queued — Aura will call, navigate the menu, and hold for you"),holdEvent("Identity verification reserved for you after warm transfer")]},hpayload);
+      state.holdCalls.unshift(newHold); recordHoldHistory(newHold);
       logAudit("Never Sit On Hold Again queued: "+hpayload.company+" — "+hpayload.reason);
       ui.holdMsg="Queued. Aura will hold; you take the human."; }
     ui.holdEditing=null;
@@ -3531,6 +3645,15 @@ document.addEventListener("change",function(e){
   }
 });
 document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="hold-common"){
+    captureForms();
+    var cid=e.target.value, cit=commonById(cid);
+    if(cit){ ui.holdForm.preset=cid; ui.holdForm.company=cit.company; ui.holdForm.number=cit.number;
+      ui.holdForm.department=cit.department; if(!ui.holdForm.reason) ui.holdForm.reason=cit.reason;
+      ui.holdMsg=cit.label+" loaded — "+cit.number+". Add the purpose and your callback, check consent, and Aura queues it."; }
+    else if(cid==="other"){ ui.holdForm.preset="other"; ui.holdForm.company=""; ui.holdForm.number=""; ui.holdForm.department=""; }
+    render(true); if(cid==="other") focusForm("hold-company"); return;
+  }
   if(e.target&&e.target.getAttribute&&e.target.getAttribute("data-perm")){
     state.client.advisorPermissions[e.target.getAttribute("data-perm")]=e.target.checked;
     ui.clientMsg="Advisor permissions saved."; saveClient(); return;
@@ -3538,7 +3661,7 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
       if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
@@ -3728,6 +3851,10 @@ function seedDemo(){
     callbackPhone:"555-010-2438",window:"Weekday morning",maxHold:60,status:"on-hold",createdAt:new Date().toISOString(),
     consent:{call:true,transfer:true,identityByClient:true,recordedAt:new Date().toISOString()},
     timeline:[holdEvent("Example queued — Aura called SSA"),holdEvent("Example: menu navigated to Benefits"),holdEvent("Example: Aura on hold so Alex does not have to be"),holdEvent("Identity verification reserved for Alex after warm transfer")]}];
+  state.holdHistory=[
+    {id:nid(),callId:state.holdCalls[0].id,company:"Social Security Administration",number:"1-800-772-1213",department:"Benefits / claims",reason:"Check benefit statement mailing",accountLast4:"",callbackName:"Alex Rivera",callbackPhone:"555-010-2438",window:"Weekday morning",maxHold:60,status:"on-hold",at:new Date().toISOString()},
+    {id:nid(),callId:"example-delta",company:"Delta Air Lines",number:"1-800-221-1212",department:"Reservations / changes",reason:"Example: flight change — human warm-transferred",accountLast4:"",callbackName:"Alex Rivera",callbackPhone:"555-010-2438",window:"",maxHold:60,status:"completed",at:new Date(Date.now()-86400000).toISOString()}
+  ];
   state.business={name:"Rivera Family Studio (example)",items:[
     {id:nid(),title:"Invoice #1042 — Martinez remodel consult",kind:"invoice",dueDate:addDays(t,4),amount:2400,details:"Example — sent, Aura nudges before it ages.",status:"open"},
     {id:nid(),title:"Invoice #1043 — Chen brand package",kind:"invoice",dueDate:addDays(t,11),amount:1850,details:"Example — deposit received, balance due.",status:"open"},
