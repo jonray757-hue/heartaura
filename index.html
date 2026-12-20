@@ -15,21 +15,16 @@
 <meta property="og:url" content="https://comcenter.harrisassurancegroup.com/heartaura/" />
 <meta property="og:title" content="Everything your household runs, in one place." />
 <meta property="og:description" content="Aura knows your household — and keeps it running. Bills, shopping, holidays, school, home, important dates, and the paperwork pile — Aura keeps track of it all, reminds you before anything slips, and prepares the work for your approval. You stay in charge; nothing gets forgotten." />
-<!-- Interim share thumbnail: live SVG first, remote PNG second (expires 2026-12-22) until og-image.png upload lands. -->
+<!-- Share thumbnail: HeartAura-hosted permanent SVG. -->
 <meta property="og:image" content="https://comcenter.harrisassurancegroup.com/heartaura/og-image.svg?v=4" />
 <meta property="og:image:type" content="image/svg+xml" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Heartaura — Aura knows your household — and keeps it running. Bills, shopping, holidays, school, home, important dates, and the paperwork pile — Aura keeps track of it all, reminds you before anything slips, and prepares the work for your approval. You stay in charge; nothing gets forgotten." />
-<meta property="og:image" content="https://muse.ai/files/1408081315730206/1281846441141680/sqrfydhjuyvlb4xr4mqrkovm/og-image.png" />
-<meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Heartaura — Aura knows your household — and keeps it running. Bills, shopping, holidays, school, home, important dates, and the paperwork pile — Aura keeps track of it all, reminds you before anything slips, and prepares the work for your approval. You stay in charge; nothing gets forgotten." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Everything your household runs, in one place." />
 <meta name="twitter:description" content="Aura knows your household — and keeps it running. Bills, shopping, holidays, school, home, important dates, and the paperwork pile — Aura keeps track of it all, reminds you before anything slips, and prepares the work for your approval. You stay in charge; nothing gets forgotten." />
-<meta name="twitter:image" content="https://muse.ai/files/1408081315730206/1281846441141680/sqrfydhjuyvlb4xr4mqrkovm/og-image.png" />
+<meta name="twitter:image" content="https://comcenter.harrisassurancegroup.com/heartaura/og-image.svg?v=4" />
 <meta name="twitter:image:alt" content="Heartaura — Aura knows your household — and keeps it running. Bills, shopping, holidays, school, home, important dates, and the paperwork pile — Aura keeps track of it all, reminds you before anything slips, and prepares the work for your approval. You stay in charge; nothing gets forgotten." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,8 +179,9 @@ h2.sec{font-size:1.875rem;margin:0;line-height:1.2}
 .waitform input{width:100%;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);padding:.625rem 1rem;color:#fff}
 .waitform input::placeholder{color:rgba(255,255,255,.4)}
 .waitform button{flex-shrink:0}
-.waitembed{margin-top:2rem;max-width:36rem;background:#fff;border-radius:1rem;overflow:hidden}
-.waitembed iframe{display:block;width:100%;height:430px;border:0}
+.waitclaim{margin-top:1.5rem;max-width:36rem;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.waitclaim .note{font-size:.875rem;color:rgba(255,255,255,.7);margin:0}
+.waitclaim a.btn-gold{text-decoration:none;display:inline-block}
 .faq details{padding:1rem 0;border-top:1px solid var(--border)}
 .faq details:first-of-type{margin-top:1.5rem}
 .faq summary{cursor:pointer;font-weight:600}
@@ -953,13 +949,10 @@ function landingHTML(){
         +'<p>'+esc(p.blurb)+'</p><ul>'+p.features.map(function(f){return '<li>✓ '+esc(f)+'</li>';}).join("")+'</ul></button>';
     }).join("")
     +'</div>'
-    +(OWNER_MODE
-      ? '<form class="waitform" data-form="waitlist"><label class="sr-only" for="waitlist-email">Email for the founding cohort</label>'
-        +'<input id="waitlist-email" type="email" placeholder="you@example.com" autocomplete="email">'
-        +'<button type="submit" class="btn-gold">Claim '+esc(plan.name)+' founding place</button></form>'
-      : (function(){var lbl={household:"Household $9.99 founding",wealth:"Wealth $19.99 founding",advisor:"Advisor-VPFO $199"}[ui.plan]||ui.plan;
-          var q="heartaura_plan="+encodeURIComponent(lbl)+"&contact.heartaura_plan="+encodeURIComponent(lbl)+"&uE2jUBchYOStRQ7oh3zS="+encodeURIComponent(lbl)+"&utm_source="+encodeURIComponent("HeartAura demo");
-          return '<div class="waitembed"><iframe src="https://link.msgsndr.com/widget/form/OYgsx0NyVnUhDKVa6Rbe?'+q+'" id="inline-OYgsx0NyVnUhDKVa6Rbe" data-layout="{\'id\':\'INLINE\'}" data-trigger-type="alwaysShow" data-activation-type="alwaysActivated" data-deactivation-type="neverDeactivate" data-form-name="HeartAura Founding Waitlist" data-height="430" data-layout-iframe-id="inline-OYgsx0NyVnUhDKVa6Rbe" data-form-id="OYgsx0NyVnUhDKVa6Rbe" title="Claim '+esc(plan.name)+' founding place"></iframe></div>';})())
+    +(function(){var lbl={household:"Household $9.99 founding",wealth:"Wealth $19.99 founding",advisor:"Advisor-VPFO $199"}[ui.plan]||ui.plan;
+        var url="https://join.harrisassurancegroup.com/heartaura-waitlist?heartaura_plan="+encodeURIComponent(lbl);
+        if(OWNER_MODE) return '<div class="waitclaim"><p class="note">Owner/client mode \u2014 founding waitlist capture runs on the public demo, so nothing is submitted here. <a href="'+url+'" target="_blank" rel="noopener" style="color:var(--gold-bright)">View the public waitlist form</a></p></div>';
+        return '<div class="waitclaim"><a class="btn-gold" href="'+url+'">Claim '+esc(plan.name)+' founding place \u2192</a><p class="note">'+esc(lbl)+' \u00b7 founding price locked for the first 1,000 families.</p></div>';})()
     +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
     +'</div></section>';
 
@@ -3505,8 +3498,9 @@ document.addEventListener("submit",function(e){
     render(true);
   }
   else if(kind==="waitlist"){
-    /* Demo capture is the official HighLevel widget iframe (custom POST is Cloudflare-blocked).
-       This form only renders in owner/client mode, where nothing is submitted. */
+    /* Founding waitlist capture runs on the HighLevel funnel page
+       (join.harrisassurancegroup.com/heartaura-waitlist), same as the other join forms.
+       No waitlist form renders here; owner/client mode submits nothing. */
     ui.waitMsg="Owner/client mode \u2014 founding waitlist capture runs on the public demo, so nothing was submitted here.";
     render(true);
   }
@@ -4167,19 +4161,8 @@ function seedDemo(){
 }
 if(DEMO_MODE) seedDemo(); else loadClient();
 
-window.addEventListener("message",function(e){
-  try{
-    if(!/(msgsndr\.com|leadconnectorhq\.com)$/.test(new URL(e.origin).hostname)) return;
-    var d=typeof e.data==="string"?e.data:JSON.stringify(e.data||{});
-    if(/form.?submit|submitted|success/i.test(d) && DEMO_MODE){
-      ui.waitMsg="You are in the founding cohort queue. Aura will write when your household opens.";
-      render(true);
-    }
-  }catch(_){}
-});
 applyDeepLink();
 render();
 </script>
-<script src="https://link.msgsndr.com/js/form_embed.js"></script>
 </body>
 </html>

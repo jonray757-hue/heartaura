@@ -68,7 +68,7 @@ footer b{color:var(--cream)}
 <h1>Tell Aura who to call. <em>She waits. You don’t.</em></h1>
 <p>Drop a screenshot, say why she’s calling, approve it — Aura dials, works through the menus and the hold music, and brings you in the moment a person is ready. Nothing dials without your approval.</p>
 <div class="steps">
-<div class="step"><i>1</i><b>Warm up</b><span>Queue Muse so your upload is handled right away.</span></div>
+<div class="step"><i>1</i><b>Warm up</b><span>Queue Aura so your upload is handled right away.</span></div>
 <div class="step"><i>2</i><b>Who to call</b><span>Screenshot, paste, or type the contact.</span></div>
 <div class="step"><i>3</i><b>Brief Aura</b><span>Why she’s calling and what to ask.</span></div>
 <div class="step"><i>4</i><b>Approve</b><span>She calls 8am–8pm their time, once a day.</span></div>
@@ -112,7 +112,7 @@ footer b{color:var(--cream)}
 <span><b>Yes — Aura may call this person for this reason.</b>
 <span>Leave it unchecked to save a draft. No check, no call.</span></span></label>
 <div class="actions">
-<button class="btn ghost" id="warm">🔥 Warm up Muse</button>
+<button class="btn ghost" id="warm">🔥 Warm up Aura</button>
 <button class="btn gold" id="save">Add to Aura’s queue</button>
 <button class="btn ghost" id="copy">Copy handoff</button>
 </div>
@@ -148,7 +148,7 @@ function owner(){return{name:$("ownerName").value.trim(),phone:$("ownerPhone").v
 function saveOwner(){localStorage.setItem(OWNER,JSON.stringify(owner()));
 $("ownerNote").textContent=owner().phone?("Aura will warm-transfer to "+(owner().name||"you")+" at "+owner().phone+(owner().advisorOk?", advisor may receive it too.":".")+" You verify identity yourself after she brings you in."):"Saved on this device. You verify identity yourself after Aura brings you in — she never shares passwords, PINs, or full account numbers."}
 function brief(){var o=owner();return{who:$("who").value.trim(),phone:$("phone").value.trim(),email:$("email").value.trim(),company:$("company").value.trim(),basics:$("basics").value.trim(),mode:$("mode").value,why:$("why").value.trim(),goal:$("goal").value.trim(),mustAsk:$("mustask").value.trim(),mustNot:$("mustnot").value.trim(),transfer:$("transfer").value,window:$("window").value,approved:$("approve").checked,owner:o}}
-/* Handoff text for Muse — plain words, internal routing stays out of the page. */
+/* Handoff text for Aura — plain words, internal routing stays out of the page. */
 function handoff(b){return "Aura Call Desk handoff.\nCall: "+(b.who||"(coming)")+" · "+(b.phone||"(number coming)")+(b.company?" · "+b.company:"")+(b.email?" · "+b.email:"")+
 "\nKind of call: "+b.mode+"\nWhy: "+(b.why||"(coming)")+"\nDone looks like: "+(b.goal||"(coming)")+
 "\nAlready known (confirm, don't re-ask): "+(b.basics||"—")+"\nMust ask:\n"+(b.mustAsk||"—")+
@@ -191,12 +191,12 @@ if(b.approved&&!b.owner.phone){$("msg").textContent="Add your callback number un
 b.status=b.approved?"Approved — ready to dial":"Draft — waiting for your approval";b.created=new Date().toISOString();
 var j=jobs();j.unshift(b);setJobs(j);render();
 if(navigator.clipboard)navigator.clipboard.writeText(handoff(b));
-$("msg").textContent=b.approved?"Queued and handoff copied — paste it to Muse and Aura gets loaded.":"Saved as a draft. No call until you approve it."};
-$("copy").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(handoff(brief()));$("msg").textContent="Handoff copied — paste it to Muse."};
+$("msg").textContent=b.approved?"Queued and handoff copied — paste it to Aura and she gets loaded.":"Saved as a draft. No call until you approve it."};
+$("copy").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(handoff(brief()));$("msg").textContent="Handoff copied — paste it to Aura."};
 $("warm").onclick=function(){var b=brief();
 var txt="Aura Call Desk — warm-up. I’m about to upload or paste a contact screenshot or text. Read who/phone/email/company, confirm the fields with me, help me brief Aura (why, goal, must-ask, when to bring me in), and load it ready to dial. Call only if I explicitly approve that person and reason. Kind of call: "+b.mode+". Why: "+(b.why||"(coming)")+".";
 if(navigator.clipboard)navigator.clipboard.writeText(txt);
-var pill=$("statusPill");pill.textContent="✓ Muse warmed up — ready";pill.classList.add("ready");
+var pill=$("statusPill");pill.textContent="✓ Aura warmed up — ready";pill.classList.add("ready");
 $("msg").textContent="Warmed up and handoff copied — paste it in chat, then drop your screenshot here or there."};
 ["ownerName","ownerPhone","advisorOk"].forEach(function(id){$(id).addEventListener("input",saveOwner);$(id).addEventListener("change",saveOwner)});
 try{var o=JSON.parse(localStorage.getItem(OWNER)||"{}");if(o.name)$("ownerName").value=o.name;if(o.phone)$("ownerPhone").value=o.phone;$("advisorOk").checked=!!o.advisorOk}catch(e){}
