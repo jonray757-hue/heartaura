@@ -413,6 +413,15 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .import-table th,.import-table td{border-bottom:1px solid var(--border);padding:.45rem .4rem;text-align:left;vertical-align:top}
 .import-table input[type=text],.import-table input[type=number]{width:7rem}
 .table-scroll{overflow-x:auto}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;margin-top:.5rem}
+.cal-dow{color:var(--dim);font-size:.75rem;font-weight:800;text-align:center}
+.cal-cell{min-height:3.2rem;border:1px solid var(--border);border-radius:.6rem;padding:.3rem;font-size:.75rem;overflow:hidden}
+.cal-cell.empty{border:0}
+.cal-cell.today{border-color:var(--gold);background:rgba(201,162,39,.08)}
+.cal-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.25rem;vertical-align:middle}
+.cal-mini-title{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.cal-mini-title{display:none}.cal-cell{min-height:2.2rem}}
 </style>
 </head>
 <body>
@@ -562,7 +571,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[], connections:{}, imports:[], customProviders:[],
+  receipts:[], holidayTasks:[], holdCalls:[], audit:[], waitlist:[], connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -581,21 +590,21 @@ var ui = {
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
-  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calEditing:null, calMsg:"", openCal:null, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,connections:state.connections,imports:state.imports,customProviders:state.customProviders,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
-    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders})); }catch(_){}
+    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
     if(d.client) state.client=Object.assign(state.client,d.client);
@@ -673,7 +682,18 @@ function finishWizard(){
   state.client.setupDone=true; state.client.setupStep=5;
   logAudit("Client setup wizard finished for "+CLIENT_INITIALS+"."); ui.clientMsg="Setup saved on this device.";
 }
-function sortedDates(){ return state.dates.slice().sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);}); }
+/* Soonest first everywhere: most overdue / due today at the very top,
+   then today, then soonest future. Done items sink to the bottom.
+   Recomputed from actual target dates on every render, so adds/edits
+   and the passage of time re-sort automatically. */
+function sortBySoonest(items,getDate,isDone){
+  return items.slice().sort(function(a,b){
+    var da=isDone&&isDone(a)?1:0, db=isDone&&isDone(b)?1:0;
+    if(da!==db) return da-db;
+    return String(getDate(a)).localeCompare(String(getDate(b)));
+  });
+}
+function sortedDates(){ return sortBySoonest(state.dates,function(d){return d.dueDate;},function(d){return d.status==="done";}); }
 
 /* Holidays */
 function nthWeekday(year,month,weekday,n){ var d=new Date(year,month,1); d.setDate(1+((weekday-d.getDay()+7)%7)+(n-1)*7); return d; }
@@ -755,7 +775,7 @@ function compactClock(item,scope,expanded,dash){
     +' aria-label="'+esc(item.name)+', '+fmtDate(item.date)+'. '+(expanded?"Hide":"Show")+' its checklist">'
     +'<span class="rclock-main"><span class="rclock-title">'+esc(item.name)+'</span>'
     +'<span class="rclock-sub"><span class="gold">'+fmtDate(item.date)+'</span>'
-    +(item.note?' · '+esc(item.note):'')+'</span></span>'
+    +(daysUntil(item.date)<0&&!item.done?' · <strong style="color:var(--danger)">'+Math.abs(daysUntil(item.date))+'d overdue</strong>':(daysUntil(item.date)===0&&!item.done?' · <strong style="color:var(--gold)">Due today</strong>':''))+(item.note?' · '+esc(item.note):'')+'</span></span>'
     +'<span class="mini-cells" aria-hidden="true">'
     +cells.map(function(c){return '<span class="mini-cell"><b class="serif" data-cell="'+c[1]+'">'
       +String(c[0]).padStart(2,"0")+'</b><span>'+c[1]+'</span></span>';}).join("")
@@ -780,6 +800,7 @@ function compactClock(item,scope,expanded,dash){
 }
 /* One open at a time per scope; the first row starts open where defaultOpen. */
 function compactClockList(items,scope,dash,defaultOpen){
+  items=sortBySoonest(items,function(i){return i.date;},function(i){return i.done;});
   var open=ui.openClocks[scope];
   if(open===undefined) open=defaultOpen&&items.length?items[0].key:"none";
   return '<div class="rclock-list">'
@@ -937,7 +958,7 @@ function dateClockItem(d){
   var cat=(CATEGORIES.filter(function(c){return c.id===d.category;})[0]||{}).label||d.category;
   var note=[cat,d.owner,d.valueAtStake!=null?fmtMoney(d.valueAtStake)+" at stake":"",d.status==="done"?"Done":""]
     .filter(Boolean).join(" · ");
-  return {key:"radar-date-"+d.id,name:d.title,date:d.dueDate,note:note,playbookKind:"date",
+  return {key:"radar-date-"+d.id,name:d.title,date:d.dueDate,note:note,playbookKind:"date",done:d.status==="done",
     extraHTML:(d.notes?'<p class="notes">'+esc(d.notes)+'</p>':"")+dateControls(d)};
 }
 function dateControls(d){
@@ -948,7 +969,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["connections","Connections"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["people","Life Graph"],["vault","Vault & Leaks"],["hold","Never on Hold"],["calldesk","Aura Call Desk"],["advisor","Advisor View"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -971,6 +992,7 @@ function dashboardHTML(){
       if(t[0]==="holidays") badge='<span class="badge">'+daysUntil(nh.date)+'d to '+esc(nh.name)+'</span>';
       if(t[0]==="hold"){var holdActive=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;}).length; if(holdActive) badge='<span class="badge">'+holdActive+' active</span>';}
       if(t[0]==="connections"){var connOn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&state.connections[k].status==="connected";}).length; if(connOn) badge='<span class="badge">'+connOn+' connected</span>';}
+      if(t[0]==="calendar"){var calSoon=(state.calendarEvents||[]).filter(function(e){return e.status!=="done"&&daysUntil(calNextDate(e))<=7;}).length; if(calSoon) badge='<span class="badge">'+calSoon+' this week</span>';}
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
       return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
@@ -984,6 +1006,7 @@ function dashboardHTML(){
   else if(state.tab==="vault") h+=vaultHTML();
   else if(state.tab==="aura") h+=auraChatHTML();
   else if(state.tab==="connections") h+=connectionsHTML();
+  else if(state.tab==="calendar") h+=calendarHTML();
   else if(state.tab==="hold") h+=holdHTML();
   else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p><iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
@@ -1027,6 +1050,7 @@ function overviewHTML(){
     if(leaksC>0) lines.push('Money leaks run <strong>'+fmtCents(leaksC)+'/month</strong> ('+fmtCents(leaksC*12)+'/year)'+(savedC>0?' — you have already stopped <strong>'+fmtCents(savedC)+'/month</strong>':'')+'.');
     if(hhWeek.length) lines.push('<strong>'+hhWeek.length+'</strong> household '+(hhWeek.length===1?"item lands":"items land")+' this week: '+esc(hhWeek.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
     if(billsDue.length) lines.push('<strong>'+billsDue.length+'</strong> '+(billsDue.length===1?"bill or subscription comes":"bills and subscriptions come")+' due within 30 days'+(billsTotal?', totaling <strong>$'+billsTotal.toLocaleString()+'</strong>':'')+'.');
+    var calLine=calendarOverviewLine(); if(calLine) lines.push(calLine);
     if(shoppingOpen.length) lines.push('Shopping &amp; pantry: <strong>'+shoppingOpen.length+'</strong> open '+(shoppingOpen.length===1?"item":"items")+' — '+esc(shoppingOpen.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
     if(holidayOpen.length) lines.push('Holidays, travel &amp; guests: <strong>'+holidayOpen.length+'</strong> open '+(holidayOpen.length===1?"plan":"plans")+(holidayOpen.some(function(x){return x.amount;})?', budget <strong>$'+holidayOpen.reduce(function(s,x){return s+(x.amount||0);},0).toLocaleString()+'</strong>':'')+'.');
     var nh=nextHoliday(), nhDays=daysUntil(nh.date);
@@ -1110,6 +1134,7 @@ function holdOverviewCard(){
 var AURA_QUICK=[
  ["discovery","What do you most need help with?","Start here: What do you most need help with right now? What keeps you up at night? What takes the most time out of your day? What calls do you keep putting off? What stuff do you forget? Answer any one — skip the rest. I map it to Date Radar, bills, Never on Hold, paperwork, receipts, or holidays, and we pick one win first.","aura","Answer Aura"],
  ["connect","Connect my accounts","Connect email, calendar, bank and cards, Rocket Money or another tracking tool, and your documents — I spot bills, renewals, receipts, and deadlines for your approval. You sign in at the provider, never by giving me a password. Statement, tracker, and calendar imports work today in the Import Center.","connections","Open Connections"],
+ ["calendar","Family calendar","Birthdays with the age they are turning, anniversaries, appointments, school dates — tell me who and when, or connect each person’s calendar and I count it all down with checklists.","calendar","Open Family Calendar"],
  ["setup","Set up my household","Let’s set you up. Tell me who’s in the household, one bill that must never slip, and the next big date — or tap a starter pack and I’ll load the clocks.","overview","See setup starters"],
  ["upload","Upload something","Drop a photo, screenshot, or PDF below. Receipts go to Receipts, forms to Paperwork, a contact screenshot to my Call Desk — I’ll tell you where each one lands.","receipts","Open Receipts"],
  ["receipt","Scan a receipt","Snap it straight-on. I read merchant, total, tax, renewal and warranty dates, and update your bills and subscriptions to the exact price.","receipts","Scan a receipt"],
@@ -1123,7 +1148,7 @@ function auraReply(text){
   var t=(text||"").toLowerCase();
   for(var i=0;i<AURA_QUICK.length;i++){
     var q=AURA_QUICK[i];
-    var keys={connect:["connect","gmail","outlook","calendar","plaid","rocket money","monarch","copilot","ynab","bank","statement","import"],setup:["setup","set up","start","new household","onboard"],upload:["upload","photo","screenshot","file","pdf"],
+    var keys={calendar:["calendar","birthday","anniversary","family date"],connect:["connect","gmail","outlook","calendar","plaid","rocket money","monarch","copilot","ynab","bank","statement","import"],setup:["setup","set up","start","new household","onboard"],upload:["upload","photo","screenshot","file","pdf"],
       receipt:["receipt","netflix","subscription price"],paperwork:["paperwork","form","renewal","claim","letter"],
       call:["call ","phone","ring"],hold:["hold","social security","irs","insurance","airline"],
       brief:["week","brief","needs me","summary"],dates:["date","birthday","deadline","expire","renew"]}[q[0]]||[];
@@ -1262,6 +1287,7 @@ function connModalHTML(){
    +'<li>Read-only where the provider allows. Aura spots items and brings them to you for approval.</li>'
    +'<li>Disconnect anytime from the card. Imported data can be removed in the Import Center.</li></ol>'
    +'<p class="muted">'+esc(c.method)+'</p>'
+   +(c.group==="calendar"&&state.familyMembers&&state.familyMembers.length?'<label class="lab" for="conn-person">Whose calendar is this?</label><select id="conn-person" class="inp">'+'<option value="">Whole household</option>'+state.familyMembers.map(function(m){return '<option value="'+m.id+'"'+(String(ui.connPerson)===String(m.id)?" selected":"")+'>'+esc(m.name)+' ('+esc(calRoleLabel(m.role))+')</option>';}).join("")+'</select>':"")
    +'<p class="muted"><strong style="color:var(--text)">Pilot note:</strong> live account linking opens with HeartAura accounts, so this page does not run a sign-in or sync yet. Two things work today: mark this connection for your household so Aura tracks it in setup, and import a statement, tracker export, calendar, or document in the Import Center — that data lands in your dashboard right away.</p>'
    +(st.status==="connected"?'<p role="status" class="msg">Marked connected for this household'+(st.lastSync?' · '+esc(new Date(st.lastSync).toLocaleDateString()):'')+'.</p>':'')
    +'<div class="btnrow2" style="margin-top:1rem">'
@@ -1311,7 +1337,8 @@ function importPreviewHTML(){
     h+='<div class="table-scroll"><table class="import-table"><thead><tr><th>Keep</th><th>Event</th><th>Date</th></tr></thead><tbody>'
      +pv.events.slice(0,60).map(function(ev,i){
         return '<tr><td><input type="checkbox" data-ev-keep="'+i+'" checked aria-label="Keep '+esc(ev.title)+'"></td><td>'+esc(ev.title)+'</td><td>'+fmtDate(ev.date)+'</td></tr>';}).join("")
-     +'</tbody></table></div><p class="muted">Confirming adds the checked events to Date Radar as countdowns with checklists.</p>';
+     +'</tbody></table></div>'+((state.familyMembers&&state.familyMembers.length)?'<label class="lab" for="import-person">Whose calendar is this?</label><select id="import-person" class="inp">'+'<option value="">Whole household</option>'+state.familyMembers.map(function(m){return '<option value="'+m.id+'"'+(String(ui.importPerson)===String(m.id)?" selected":"")+'>'+esc(m.name)+' ('+esc(calRoleLabel(m.role))+')</option>';}).join("")+'</select>':"")
+     +'<p class="muted">Confirming adds the checked events to the Family Calendar and Date Radar as countdowns with checklists.</p>';
   } else {
     h+='<form class="f" data-form="import-doc"><div><label class="lab" for="imp-title">Title Aura files it under</label>'
      +'<input id="imp-title" class="inp" value="'+esc(pv.title||"")+'"></div>'
@@ -1461,13 +1488,17 @@ function confirmImport(){
     pv.events.slice(0,60).forEach(function(ev,i){
       var keep=document.querySelector('[data-ev-keep="'+i+'"]');
       if(keep&&!keep.checked) return;
-      if(state.dates.some(function(d){return normName(d.title)===normName(ev.title)&&d.dueDate===ev.date;})) return;
-      state.dates.push({id:nid(),title:ev.title,category:"family",dueDate:ev.date,valueAtStake:null,
-        owner:"",notes:"Imported from your calendar — Aura counts it down with a checklist.",status:"watching",importId:importId});
+      var personId=ui.importPerson?Number(ui.importPerson):null;
+      if((state.calendarEvents||[]).some(function(x){return normName(x.title)===normName(ev.title)&&x.date===ev.date&&String(x.personId||"")===String(personId||"");})) return;
+      var calEv={id:nid(),title:ev.title,personId:personId,kind:/birthday/i.test(ev.title)?"birthday":(/anniversary/i.test(ev.title)?"anniversary":(/dentist|doctor|medical/i.test(ev.title)?"medical":(/school|senior|recital|game/i.test(ev.title)?"school":"family"))),
+        date:ev.date,recurrence:/birthday|anniversary/i.test(ev.title)?"yearly":"once",birthYear:null,
+        notes:"Imported from your calendar — Aura counts it down with a checklist.",status:"open",importId:importId};
+      state.calendarEvents.push(calEv); syncCalendarToRadar(calEv);
       created++;
     });
-    summary=created+" calendar events added to Date Radar";
-    ui.connMsg="Import confirmed. "+created+" events are on Date Radar with countdowns.";
+    var impMember=ui.importPerson?calMember(Number(ui.importPerson)):null;
+    summary=created+" calendar events added to Family Calendar and Date Radar"+(impMember?" for "+impMember.name:"");
+    ui.connMsg="Import confirmed. "+created+" events are on the Family Calendar and Date Radar with countdowns.";
   } else {
     var title=(val("imp-title")||pv.title||pv.fileName).trim();
     var amtC=inputToCents(val("imp-amount")), date=val("imp-date");
@@ -1486,6 +1517,185 @@ function confirmImport(){
   }
   logAudit("Import confirmed: "+label+" — "+summary+".");
   ui.importPreview=null; saveClient();
+}
+
+/* ---------------- Family Calendar ----------------
+   Each family member gets a color lane. Birthdays, anniversaries,
+   appointments, school, work/travel, and family dates count down like
+   Date Radar, expand to a checklist, and sync into Date Radar + the
+   Weekly Brief. Calendar connections/imports can be assigned to a person. */
+var CAL_COLORS=["#c9a227","#7fb59c","#e08a7a","#8ab4e0","#c39bd3","#f0c674","#82c7c0","#e6a2b8"];
+var CAL_ROLES=[["dad","Husband / Dad"],["mom","Wife / Mom"],["kid","Kid"],["grandparent","Grandparent"],["family","Other family"],["household","Whole household"]];
+var CAL_KINDS=[["birthday","Birthday"],["anniversary","Anniversary"],["medical","Doctor / dentist"],["school","School"],["work","Work / travel"],["family","Family date"],["other","Other"]];
+function calMember(id){ return (state.familyMembers||[]).filter(function(m){return m.id===id;})[0]; }
+function calRoleLabel(r){ return (CAL_ROLES.filter(function(x){return x[0]===r;})[0]||["",r])[1]; }
+function calKindLabel(k){ return (CAL_KINDS.filter(function(x){return x[0]===k;})[0]||["",k])[1]; }
+function calNextDate(ev){
+  var d=ev.date; if(!d) return todayIso();
+  if(ev.recurrence==="once"||!ev.recurrence) return d;
+  var guard=0;
+  while(d<todayIso()&&guard++<600){
+    if(ev.recurrence==="weekly") d=addDays(d,7);
+    else if(ev.recurrence==="monthly"){ var m=new Date(d+"T00:00:00"); m.setMonth(m.getMonth()+1); d=isoLocal(m); }
+    else { var y=new Date(d+"T00:00:00"); y.setFullYear(y.getFullYear()+1); d=isoLocal(y); }
+  }
+  return d;
+}
+function calAgeTurning(ev){
+  if(ev.kind!=="birthday"||!ev.birthYear) return null;
+  return Number(calNextDate(ev).slice(0,4))-Number(ev.birthYear);
+}
+function calChecklist(ev){
+  if(ev.kind==="birthday") return ["Gift picked and bought","Card written and mailed in time","Dinner or celebration booked","Cake / flowers ordered"];
+  if(ev.kind==="anniversary") return ["Reservation booked","Gift or card ready","Sitter arranged if needed"];
+  if(ev.kind==="medical") return ["Forms and insurance card ready","Questions list written","Coverage checked","Ride / time off arranged"];
+  if(ev.kind==="school") return ["Forms signed and fees paid","Supplies / outfit ready","Photos planned","Teacher gift or thank-you note"];
+  if(ev.kind==="work") return ["Travel booked","Bag packed","Household cover arranged","Documents in hand"];
+  return ["Plan made","People told","Gift or supplies ready"];
+}
+function syncCalendarToRadar(ev){
+  var member=calMember(ev.personId);
+  var title=(member?member.name+" — ":"")+ev.title;
+  var next=calNextDate(ev);
+  var existing=state.dates.filter(function(d){return d.calendarEventId===ev.id;})[0];
+  if(ev.status==="done"&&ev.recurrence==="once"){
+    if(existing) state.dates=state.dates.filter(function(d){return d.id!==existing.id;});
+    return;
+  }
+  if(existing){ existing.title=title; existing.dueDate=next; existing.status="watching";
+    existing.notes="Family calendar — "+calKindLabel(ev.kind)+(calAgeTurning(ev)?", turning "+calAgeTurning(ev):"")+". Aura counts it down with a checklist."; }
+  else state.dates.push({id:nid(),title:title,category:"family",dueDate:next,valueAtStake:null,
+    owner:member?member.name:"",notes:"Family calendar — "+calKindLabel(ev.kind)+(calAgeTurning(ev)?", turning "+calAgeTurning(ev):"")+". Aura counts it down with a checklist.",
+    status:"watching",calendarEventId:ev.id});
+}
+function calendarOverviewLine(){
+  var upcoming=(state.calendarEvents||[]).filter(function(e){return e.status!=="done";})
+    .map(function(e){return {ev:e,next:calNextDate(e)};})
+    .filter(function(x){return daysUntil(x.next)<=30;})
+    .sort(function(a,b){return a.next.localeCompare(b.next);});
+  if(!upcoming.length) return "";
+  var first=upcoming[0], member=calMember(first.ev.personId);
+  return '<strong>'+upcoming.length+'</strong> family calendar '+(upcoming.length===1?"date lands":"dates land")
+    +' within 30 days — next: '+esc((member?member.name+" — ":"")+first.ev.title)+' on '+fmtDate(first.next)
+    +(calAgeTurning(first.ev)?' (turning '+calAgeTurning(first.ev)+')':'')+'.';
+}
+function calMonthMini(){
+  var now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  var first=new Date(y,m,1), startDow=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
+  var byDay={};
+  (state.calendarEvents||[]).forEach(function(ev){
+    var next=calNextDate(ev);
+    if(Number(next.slice(0,4))===y&&Number(next.slice(5,7))===m+1){
+      var day=Number(next.slice(8,10)); (byDay[day]=byDay[day]||[]).push(ev);
+    }
+  });
+  var cells="";
+  for(var i=0;i<startDow;i++) cells+='<div class="cal-cell empty"></div>';
+  for(var day=1;day<=daysIn;day++){
+    var evs=byDay[day]||[];
+    cells+='<div class="cal-cell'+(day===now.getDate()?' today':'')+'"><b>'+day+'</b>'
+      +evs.slice(0,2).map(function(ev){ var mem=calMember(ev.personId);
+        return '<span class="cal-dot" style="background:'+esc(mem?mem.color:"#c9a227")+'" title="'+esc(ev.title)+'"></span><span class="cal-mini-title">'+esc(ev.title)+'</span>';}).join("")
+      +(evs.length>2?'<span class="cal-mini-title">+'+(evs.length-2)+' more</span>':'')+'</div>';
+  }
+  return '<section class="panel" aria-label="Month view"><h3 class="serif" style="margin-top:0">'
+    +now.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</h3>'
+    +'<div class="cal-grid cal-dow">'+["Su","Mo","Tu","We","Th","Fr","Sa"].map(function(d){return '<div>'+d+'</div>';}).join("")+'</div>'
+    +'<div class="cal-grid">'+cells+'</div></section>';
+}
+function calEventHTML(x){
+  var ev=x.ev, member=calMember(ev.personId), open=ui.openCal===ev.id;
+  var age=calAgeTurning(ev);
+  var h='<article class="conn-card" style="border-left:6px solid '+esc(member?member.color:"#c9a227")+'">'
+   +'<span class="conn-status'+(daysUntil(x.next)<=7?" on":"")+'">'+(x.ev.status==="done"?"Done":(daysUntil(x.next)<0?Math.abs(daysUntil(x.next))+"d overdue":countdownLabel(daysUntil(x.next))))+' · '+fmtDate(x.next)+'</span>'
+   +'<h3>'+esc(ev.title)+(age?' — turning '+age:'')+'</h3>'
+   +'<p>'+esc(member?member.name+" · "+calRoleLabel(member.role):"Whole household")+' · '+esc(calKindLabel(ev.kind))
+   +' · '+(ev.recurrence==="once"?"one-time":"repeats "+ev.recurrence)+(ev.status==="done"?" · done":"")+'</p>'
+   +(ev.notes?'<p>'+esc(ev.notes)+'</p>':'')
+   +'<div class="conn-actions"><button type="button" class="btn-navy" data-action="cal-toggle" data-id="'+ev.id+'">'+(open?"Hide checklist":"Checklist & details")+'</button>'
+   +'<button type="button" class="btn-ghost" data-action="cal-edit" data-id="'+ev.id+'">Edit</button>'
+   +(ev.status!=="done"?'<button type="button" class="btn-ghost" data-action="cal-complete" data-id="'+ev.id+'">Mark done</button>'
+     :'<button type="button" class="btn-ghost" data-action="cal-reopen" data-id="'+ev.id+'">Reopen</button>')
+   +'<button type="button" class="btn-ghost" data-action="cal-remove" data-id="'+ev.id+'">Remove</button></div>';
+  if(open){
+    h+='<div class="checkbox-box"><strong>Aura’s checklist</strong><ol>'
+     +calChecklist(ev).map(function(c){return '<li>'+esc(c)+'</li>';}).join("")+'</ol>'
+     +'<p style="margin-top:.5rem">On Date Radar as a countdown'+(ev.kind==="birthday"?" and in holiday gift planning":"")+'. Aura surfaces it in the Weekly Brief as it gets close.</p></div>';
+  }
+  return h+'</article>';
+}
+function calendarHTML(){
+  var members=state.familyMembers||[];
+  var f=ui.calForm, mf=ui.memberForm;
+  var rows=(state.calendarEvents||[])
+    .filter(function(e){return ui.calFilter==="all"||String(e.personId)===String(ui.calFilter);})
+    .map(function(e){return {ev:e,next:calNextDate(e)};})
+    .sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0; if(da!==db) return da-db; return a.next.localeCompare(b.next); });
+  var groups=[["This week",rows.filter(function(x){return daysUntil(x.next)<=7;})],
+              ["This month",rows.filter(function(x){var d=daysUntil(x.next);return d>7&&d<=31;})],
+              ["Later",rows.filter(function(x){return daysUntil(x.next)>31;})]];
+  var h='<div class="stack"><section aria-label="Family calendar"><div class="sec-head"><h2 class="serif dsec">Family Calendar</h2>'
+   +'<span class="muted">Every person, every date, one radar</span></div>'
+   +'<p class="muted" style="margin-top:.25rem">Birthdays with the age they are turning, anniversaries, doctor and dentist visits, school dates, work and travel — each family member gets a color lane, and Aura counts every date down with a checklist. Connect or import a calendar per person in Connections.</p>'
+   +(ui.calMsg?'<p role="status" class="msg">'+esc(ui.calMsg)+'</p>':'')
+   +'<div class="chips" style="margin-top:.75rem">'
+   +'<button type="button" class="chip sm'+(ui.calFilter==="all"?" on":"")+'" data-action="cal-filter" data-v="all">All family</button>'
+   +members.map(function(m){
+      return '<button type="button" class="chip sm'+(String(ui.calFilter)===String(m.id)?" on":"")+'" data-action="cal-filter" data-v="'+m.id+'">'
+       +'<span class="cal-dot" style="background:'+esc(m.color)+'"></span> '+esc(m.name)+'</button>';}).join("")
+   +'</div></section>';
+  if(!members.length){
+    h+='<section class="brief" aria-label="Add your family"><h2 class="serif">Add your family</h2>'
+     +'<p>Start with the people Aura should watch dates for — Dad, Mom, each kid by name, grandparents. Each person gets their own color and calendar lane, and you can connect or import their calendar in Connections.</p></section>';
+  }
+  h+=calMonthMini();
+  groups.forEach(function(g){
+    if(!g[1].length) return;
+    h+='<section aria-label="'+g[0]+'"><h2 class="serif dsec">'+g[0]+'</h2><div class="conn-grid">'
+     +g[1].map(calEventHTML).join("")+'</div></section>';
+  });
+  if(!rows.length) h+='<p class="muted">No family dates yet. Add a birthday, anniversary, appointment, or school date below and Aura starts the countdown.</p>';
+  /* Family members */
+  h+='<section class="panel" aria-label="Family members"><h2 class="serif" style="margin-top:0">Family members</h2>';
+  if(members.length) h+='<ul class="auditlog">'+members.map(function(m){
+    var count=(state.calendarEvents||[]).filter(function(e){return e.personId===m.id;}).length;
+    var conn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&String(state.connections[k].personId)===String(m.id);})
+      .map(function(k){var c=connById(k);return c?c.name:k;});
+    return '<li><span class="cal-dot" style="background:'+esc(m.color)+'"></span> <b>'+esc(m.name)+'</b> — '+esc(calRoleLabel(m.role))
+     +' · '+count+' dates'+(conn.length?' · calendar: '+esc(conn.join(", ")):'')
+     +' <button type="button" class="btn-ghost" data-action="member-edit" data-id="'+m.id+'">Edit</button>'
+     +' <button type="button" class="btn-ghost" data-action="member-remove" data-id="'+m.id+'">Remove</button></li>';}).join("")+'</ul>';
+  h+='<form class="f" data-form="member"><div class="f2"><div><label class="lab" for="member-name">Name</label>'
+   +'<input id="member-name" class="inp" value="'+esc(mf.name)+'" placeholder="e.g. Dad, Mom, Mia, Grandma Rose"></div>'
+   +'<div><label class="lab" for="member-role">Role</label><select id="member-role" class="inp">'
+   +CAL_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(mf.role===r[0]?" selected":"")+'>'+r[1]+'</option>';}).join("")
+   +'</select></div></div><div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'
+   +(ui.memberEditing?"Save member":"Add family member")+'</button>'
+   +(ui.memberEditing?'<button type="button" class="btn-ghost" data-action="member-cancel">Cancel edit</button>':'')+'</div></form></section>';
+  /* Add event */
+  h+='<section class="panel" aria-label="Add a family date"><h2 class="serif" style="margin-top:0">'
+   +(ui.calEditing?"Edit family date":"Add a family date")+'</h2>'
+   +'<form class="f" data-form="calendar">'
+   +'<div><label class="lab" for="cal-title">What is it?</label><input id="cal-title" class="inp" value="'+esc(f.title)+'" placeholder="Mom’s birthday, dentist, first day of school…"></div>'
+   +'<div class="f2"><div><label class="lab" for="cal-person">Whose date?</label><select id="cal-person" class="inp">'
+   +'<option value="">Whole household</option>'
+   +members.map(function(m){return '<option value="'+m.id+'"'+(String(f.personId)===String(m.id)?" selected":"")+'>'+esc(m.name)+' ('+esc(calRoleLabel(m.role))+')</option>';}).join("")
+   +'</select></div><div><label class="lab" for="cal-kind">Type</label><select id="cal-kind" class="inp">'
+   +CAL_KINDS.map(function(k){return '<option value="'+k[0]+'"'+(f.kind===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")
+   +'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="cal-date">Date</label><input id="cal-date" type="date" class="inp" value="'+esc(f.date)+'"></div>'
+   +'<div><label class="lab" for="cal-recurrence">Repeats</label><select id="cal-recurrence" class="inp">'
+   +[["once","One-time"],["yearly","Yearly"],["monthly","Monthly"],["weekly","Weekly"]].map(function(r){
+      return '<option value="'+r[0]+'"'+(f.recurrence===r[0]?" selected":"")+'>'+r[1]+'</option>';}).join("")
+   +'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="cal-birthyear">Birth year (birthdays — Aura shows age turning)</label>'
+   +'<input id="cal-birthyear" type="number" min="1900" max="2100" class="inp" value="'+esc(f.birthYear)+'" placeholder="e.g. 2012"></div>'
+   +'<div><label class="lab" for="cal-notes">Notes</label><input id="cal-notes" class="inp" value="'+esc(f.notes)+'" placeholder="Gift idea, location, what to bring…"></div></div>'
+   +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.calEditing?"Save changes":"Put it on the family calendar")+'</button>'
+   +(ui.calEditing?'<button type="button" class="btn-ghost" data-action="cal-cancel">Cancel edit</button>':'')+'</div>'
+   +'<p class="muted">Saved dates flow into Date Radar and the Weekly Brief automatically. Birthdays also join holiday gift planning.</p>'
+   +'</form></section></div>';
+  return h;
 }
 
 function holdHTML(){
@@ -2420,6 +2630,10 @@ function captureForms(){
   if(document.getElementById("leak-name")) ui.leakForm={name:val("leak-name"),cost:val("leak-cost"),kind:val("leak-kind"),renewal:val("leak-renewal")};
   if(document.getElementById("holiday-task-title")) ui.htForm={title:val("holiday-task-title"),dueDate:val("holiday-task-due"),details:document.getElementById("holiday-task-details")?val("holiday-task-details"):ui.htForm.details,category:document.getElementById("holiday-task-category")?val("holiday-task-category"):ui.htForm.category};
   if(document.getElementById("hold-company")) ui.holdForm={preset:ui.holdForm.preset,company:val("hold-company"),number:val("hold-number"),reason:val("hold-reason"),department:val("hold-department"),accountLast4:val("hold-last4"),callbackName:val("hold-callback-name"),callbackPhone:val("hold-callback-phone"),window:val("hold-window"),maxHold:val("hold-max"),consentCall:document.getElementById("hold-consent-call").checked,consentTransfer:document.getElementById("hold-consent-transfer").checked,consentIdentity:document.getElementById("hold-consent-identity").checked};
+  if(document.getElementById("cal-title")) ui.calForm={title:val("cal-title"),personId:val("cal-person"),kind:val("cal-kind"),date:val("cal-date"),recurrence:val("cal-recurrence"),birthYear:val("cal-birthyear"),notes:val("cal-notes")};
+  if(document.getElementById("member-name")) ui.memberForm={name:val("member-name"),role:val("member-role")||"kid"};
+  if(document.getElementById("conn-person")) ui.connPerson=val("conn-person");
+  if(document.getElementById("import-person")) ui.importPerson=val("import-person");
   if(document.getElementById("provider-name")) ui.providerForm={name:val("provider-name"),kind:val("provider-kind")||"utility"};
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
@@ -2462,7 +2676,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];state.connections={};state.imports=[];state.customProviders=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.audit=[];state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -2534,11 +2748,25 @@ function executeDelete(c){
     state.leaks=state.leaks.filter(function(x){return x.importId!==id;});
     state.dates=state.dates.filter(function(x){return x.importId!==id;});
     state.documents=state.documents.filter(function(x){return x.importId!==id;});
+    state.calendarEvents=(state.calendarEvents||[]).filter(function(x){return x.importId!==id;});
+    state.dates=state.dates.filter(function(d){return !(d.calendarEventId&&!(state.calendarEvents||[]).some(function(x){return x.id===d.calendarEventId;}));});
     state.imports=(state.imports||[]).filter(function(x){return x.id!==id;});
     logAudit("Imported data removed: "+(im?im.label:"import")+"."); ui.connMsg="Imported data removed from bills, Money Leaks, Date Radar, and the Vault.";
   } else if(c.kind==="provider-remove"){
     state.customProviders=(state.customProviders||[]).filter(function(x){return x.id!==id;});
     ui.connMsg="Provider removed from the watch list.";
+  } else if(c.kind==="cal-event"){
+    state.calendarEvents=(state.calendarEvents||[]).filter(function(x){return x.id!==id;});
+    state.dates=state.dates.filter(function(d){return d.calendarEventId!==id;});
+    if(ui.calEditing&&ui.calEditing.id===id) ui.calEditing=null;
+    ui.calMsg="Family date removed from Calendar and Date Radar.";
+  } else if(c.kind==="member"){
+    var removedEvents=(state.calendarEvents||[]).filter(function(x){return x.personId===id;});
+    removedEvents.forEach(function(ev){ state.dates=state.dates.filter(function(d){return d.calendarEventId!==ev.id;}); });
+    state.calendarEvents=(state.calendarEvents||[]).filter(function(x){return x.personId!==id;});
+    state.familyMembers=(state.familyMembers||[]).filter(function(x){return x.id!==id;});
+    if(String(ui.calFilter)===String(id)) ui.calFilter="all";
+    ui.calMsg="Family member and their dates removed.";
   } else if(c.kind==="leak"){
     state.leaks=state.leaks.filter(function(x){return x.id!==id;});
     if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
@@ -2580,10 +2808,31 @@ document.addEventListener("click",function(e){
   else if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
   else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
+  else if(action==="cal-filter"){ ui.calFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="cal-toggle"){ ui.openCal=ui.openCal===id?null:id; render(true); }
+  else if(action==="cal-edit"){ var cev=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
+    if(cev){ ui.calEditing=cev; ui.calForm={title:cev.title,personId:cev.personId||"",kind:cev.kind,date:cev.date,recurrence:cev.recurrence,birthYear:cev.birthYear||"",notes:cev.notes||""};
+      state.view="dashboard"; state.tab="calendar"; render(true); focusForm("cal-title"); } }
+  else if(action==="cal-cancel"){ ui.calEditing=null; ui.calForm={title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}; render(true); }
+  else if(action==="cal-complete"){ var ccomp=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
+    if(ccomp){ if(ccomp.recurrence&&ccomp.recurrence!=="once"){ ccomp.date=calNextDate(Object.assign({},ccomp,{date:addDays(calNextDate(ccomp),1)})); ccomp.status="open"; syncCalendarToRadar(ccomp);
+        ui.calMsg=ccomp.title+" done for this cycle — next one is "+fmtDate(calNextDate(ccomp))+"."; }
+      else { ccomp.status="done"; syncCalendarToRadar(ccomp); ui.calMsg=ccomp.title+" marked done."; }
+      logAudit("Family calendar: "+ccomp.title+" completed."); render(true); } }
+  else if(action==="cal-reopen"){ var cre=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
+    if(cre){ cre.status="open"; syncCalendarToRadar(cre); render(true); } }
+  else if(action==="cal-remove"){ var crm=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
+    askDelete("cal-event",id,"Remove "+(crm?crm.title:"this family date")+"?","This removes it from the Family Calendar and Date Radar.","Remove date"); }
+  else if(action==="member-edit"){ var med=(state.familyMembers||[]).filter(function(x){return x.id===id;})[0];
+    if(med){ ui.memberEditing=med; ui.memberForm={name:med.name,role:med.role}; render(true); focusForm("member-name"); } }
+  else if(action==="member-cancel"){ ui.memberEditing=null; ui.memberForm={name:"",role:"kid"}; render(true); }
+  else if(action==="member-remove"){ var mrm=(state.familyMembers||[]).filter(function(x){return x.id===id;})[0];
+    askDelete("member",id,"Remove "+(mrm?mrm.name:"this family member")+"?","Their calendar lane and family dates are removed from Calendar and Date Radar.","Remove member"); }
   else if(action==="conn-open"){ ui.connModal=el.getAttribute("data-id"); render(true); }
   else if(action==="conn-close"){ ui.connModal=null; render(true); }
   else if(action==="conn-mark"){ var mc=connById(el.getAttribute("data-id"));
-    if(mc){ state.connections[mc.id]={status:"connected",method:"pilot-mark",lastSync:new Date().toISOString(),note:"Marked in setup — live sync opens with HeartAura accounts"};
+    if(mc){ var assignId=ui.connPerson?Number(ui.connPerson):null; var assignMember=assignId?calMember(assignId):null;
+      state.connections[mc.id]={status:"connected",method:"pilot-mark",lastSync:new Date().toISOString(),personId:assignId,note:(assignMember?assignMember.name+"’s calendar · ":"")+"Marked in setup — live sync opens with HeartAura accounts"};
       logAudit("Connection marked for this household: "+mc.name+"."); ui.connMsg=mc.name+" marked connected for this household. Import a file anytime and Aura puts the data to work today."; }
     render(true); }
   else if(action==="conn-import"){ var ic=connById(el.getAttribute("data-id")); ui.connModal=null; state.view="dashboard"; state.tab="connections";
@@ -3031,6 +3280,35 @@ document.addEventListener("submit",function(e){
     ui.holdForm={preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false};
     render(true);
   }
+  else if(kind==="member"){
+    var mname=ui.memberForm.name.trim();
+    if(!mname){ ui.calMsg="Add a name first."; render(true); return; }
+    if(!state.familyMembers) state.familyMembers=[];
+    if(ui.memberEditing){ ui.memberEditing.name=mname; ui.memberEditing.role=ui.memberForm.role;
+      (state.calendarEvents||[]).filter(function(e){return e.personId===ui.memberEditing.id;}).forEach(syncCalendarToRadar);
+      ui.calMsg=mname+" updated."; }
+    else { state.familyMembers.push({id:nid(),name:mname,role:ui.memberForm.role,
+        color:CAL_COLORS[state.familyMembers.length%CAL_COLORS.length]});
+      ui.calMsg=mname+" added — their color lane is ready. Add their birthdays and dates below, or connect their calendar in Connections."; }
+    logAudit("Family member saved: "+mname+".");
+    ui.memberEditing=null; ui.memberForm={name:"",role:"kid"}; render(true);
+  }
+  else if(kind==="calendar"){
+    var cf=ui.calForm;
+    if(!cf.title.trim()){ ui.calMsg="Name the date first."; render(true); return; }
+    if(!cf.date){ ui.calMsg="Pick the date so Aura can count it down."; render(true); return; }
+    if(!state.calendarEvents) state.calendarEvents=[];
+    var payload={title:cf.title.trim(),personId:cf.personId?Number(cf.personId):null,kind:cf.kind,date:cf.date,
+      recurrence:cf.recurrence,birthYear:cf.birthYear?Number(cf.birthYear):null,notes:cf.notes.trim(),status:"open"};
+    var savedEv;
+    if(ui.calEditing){ Object.assign(ui.calEditing,payload); savedEv=ui.calEditing; ui.calMsg=payload.title+" updated on the Family Calendar and Date Radar."; }
+    else { savedEv=Object.assign({id:nid()},payload); state.calendarEvents.push(savedEv);
+      ui.calMsg=payload.title+" is on the Family Calendar — Aura counts it down"+(calAgeTurning(savedEv)?", turning "+calAgeTurning(savedEv):"")+"."; }
+    syncCalendarToRadar(savedEv);
+    logAudit("Family calendar date saved: "+payload.title+" ("+fmtDate(calNextDate(savedEv))+").");
+    ui.calEditing=null; ui.calForm={title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""};
+    render(true);
+  }
   else if(kind==="provider"){
     var pname2=ui.providerForm.name.trim();
     if(!pname2){ ui.connMsg="Name the provider first."; render(true); return; }
@@ -3161,7 +3439,7 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
       if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
@@ -3204,7 +3482,7 @@ function applyDeepLink(){
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
       state.view="dashboard";
       var tab=params.get("tab")||hashParts[1];
-      if(["overview","aura","connections","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor"].indexOf(tab)>-1)
+      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor"].indexOf(tab)>-1)
         state.tab=tab;
       return true;
     }
@@ -3374,9 +3652,34 @@ function seedDemo(){
   htask("example-senior-year","Last day of senior year",seniorYear,"Photos and celebration plan","who is coming and where you are eating.","guests",7);
   /* One paperwork item arrives already prepared, awaiting approval. */
   preparePaperwork(state.paperwork[1]);
-  state.connections={
+  state.familyMembers=[
+    {id:nid(),name:"Alex (Dad)",role:"dad",color:CAL_COLORS[0]},
+    {id:nid(),name:"Jordan (Mom)",role:"mom",color:CAL_COLORS[1]},
+    {id:nid(),name:"Mia",role:"kid",color:CAL_COLORS[2]},
+    {id:nid(),name:"Sam",role:"kid",color:CAL_COLORS[3]},
+    {id:nid(),name:"Grandma Rose",role:"grandparent",color:CAL_COLORS[4]}];
+  var fam=state.familyMembers;
+  function cev(title,person,kind,date,recurrence,birthYear,notes){
+    return {id:nid(),title:title,personId:person?person.id:null,kind:kind,date:date,recurrence:recurrence,
+      birthYear:birthYear||null,notes:"Example — "+notes,status:"open"}; }
+  state.calendarEvents=[
+    cev("Mom's birthday",fam[1],"birthday",momsBirthday,"yearly",1988,"card, flowers, dinner reservation."),
+    cev("Dad's birthday",fam[0],"birthday",nextAnnual(9,4),"yearly",1986,"gift idea noted in the vault."),
+    cev("Mia's birthday",fam[2],"birthday",nextAnnual(1,17),"yearly",2009,"senior year — celebration with friends."),
+    cev("Sam's birthday",fam[3],"birthday",nextAnnual(7,22),"yearly",2015,"party theme picked early."),
+    cev("Grandma Rose's birthday",fam[4],"birthday",nextAnnual(10,9),"yearly",1952,"call, card, and flowers."),
+    cev("Anniversary",fam[1],"anniversary",anniversary,"yearly",null,"dinner and a sitter."),
+    cev("Dentist appointment",fam[3],"medical",addDays(t,26),"once",null,"cleaning, coverage checked."),
+    cev("Doctor visit",fam[0],"medical",addDays(t,12),"once",null,"forms and questions list ready."),
+    cev("Last day of senior year",fam[2],"school",seniorYear,"once",null,"finals, cap and gown, thank-you notes."),
+    cev("First day of school",fam[3],"school",nextAnnual(7,25),"yearly",null,"supplies and forms before the rush."),
+    cev("Family vacation",null,"family",vacation,"yearly",null,"flights and lodging booked early."),
+    cev("Work trip",fam[0],"work",addDays(t,18),"once",null,"household cover arranged.")];
+  state.calendarEvents.forEach(syncCalendarToRadar);
+  ui.calFilter="all"; ui.calEditing=null; ui.memberEditing=null; ui.openCal=null; ui.calMsg="";
+    state.connections={
     "gmail":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — bills and school forms spotted"},
-    "google-calendar":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — family events on Date Radar"},
+    "google-calendar":{status:"connected",method:"example",demo:true,personId:fam[1].id,lastSync:new Date().toISOString(),note:"Jordan (Mom)’s calendar · Example — family events on Date Radar"},
     "rocket-money":{status:"import-ready",method:"import",demo:true,lastSync:new Date().toISOString(),note:"Example — export imported, subscriptions found"},
     "google-drive":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — policies in the Vault"}};
   state.imports=[{id:nid(),source:"rocket-money",label:"Rocket Money export CSV",fileName:"example-rocket-money-export.csv",
