@@ -502,7 +502,7 @@ function urgencyColor(days){ if(days<0) return "var(--danger)"; if(days<=30) ret
 function normName(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,""); }
 var _id = 100;
 function nid(){ return ++_id; }
-var CATEGORIES=[{id:"capital",label:"Capital"},{id:"household",label:"Household"},{id:"family",label:"Family"},{id:"tax",label:"Tax"},{id:"insurance",label:"Insurance"},{id:"documents",label:"Documents"}];
+var CATEGORIES=[{id:"capital",label:"Capital"},{id:"household",label:"Household"},{id:"family",label:"Family"},{id:"tax",label:"Tax"},{id:"insurance",label:"Insurance"},{id:"documents",label:"Documents"},{id:"legal",label:"Legal"}];
 var PAPER_KINDS=[{id:"form",label:"Form"},{id:"renewal",label:"Renewal"},{id:"claim",label:"Claim"},{id:"dispute",label:"Dispute"},{id:"refund",label:"Refund"},{id:"rebate",label:"Rebate"},{id:"beneficiary",label:"Beneficiary review"},{id:"document",label:"Document review"}];
 var DATE_TEMPLATES=[
  {title:"Annuity surrender period ends",category:"capital",hint:"10-year money finally free to move"},
@@ -540,8 +540,11 @@ var FEATURES=[
  {id:"connections-import",name:"Connections & Import",tab:"connections",blurb:"Connect email, calendar, money, and document accounts — or import CSV, .ics, and statements today.",cta:"Connect accounts"},
  {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
  {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
+ {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
  {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices locked for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
 ];
+/* TODO Johnny: replace with your LegalShield referral/associate link so joins credit Harris Assurance. */
+var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
 function offeringsHTML(){
   return '<section aria-label="Everything Aura offers"><div class="sec-head"><h2 class="serif dsec">Everything Aura offers</h2>'
    +'<span class="muted">'+FEATURES.length+' offerings, one assistant</span></div>'
@@ -652,7 +655,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -672,6 +675,7 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
+  legalEditing:null, legalMsg:"", legalShieldOpen:false, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
   clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calFull:false, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
@@ -679,14 +683,14 @@ function logAudit(message){ state.audit.unshift({id:nid(),message:message,create
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
@@ -1077,7 +1081,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"],["legal","Legal"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -1102,6 +1106,7 @@ function dashboardHTML(){
       if(t[0]==="connections"){var connOn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&state.connections[k].status==="connected";}).length; if(connOn) badge='<span class="badge">'+connOn+' connected</span>';}
       if(t[0]==="calendar"){var calSoon=(state.calendarEvents||[]).filter(function(e){return e.status!=="done"&&daysUntil(calNextDate(e))<=7;}).length; if(calSoon) badge='<span class="badge">'+calSoon+' this week</span>';}
       if(t[0]==="business"){var bizSoon=((state.business&&state.business.items)||[]).filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;}).length; if(bizSoon) badge='<span class="badge">'+bizSoon+' this week</span>';}
+      if(t[0]==="legal"){var legalSoon=(state.legalItems||[]).filter(function(x){return x.status==="open"&&x.date&&daysUntil(x.date)<=7;}).length; if(legalSoon) badge='<span class="badge">'+legalSoon+' this week</span>';}
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
       return '<button type="button" role="tab" aria-selected="'+(state.tab===t[0])+'" class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
@@ -1121,6 +1126,7 @@ function dashboardHTML(){
   else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p>'
       +auraCallHistoryHTML()+'<iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
+  else if(state.tab==="legal") h+=legalHTML();
   return h+'</main>';
 }
 function overviewHTML(){
@@ -1174,6 +1180,8 @@ function overviewHTML(){
     if(homeOpen.length) lines.push('Home &amp; family: <strong>'+homeOpen.length+'</strong> open — maintenance, cars, pets, school, medical: '+esc(homeOpen.slice(0,3).map(function(x){return x.title;}).join(", ")) +'.');
     var bizOpen=((state.business&&state.business.items)||[]).filter(function(x){return x.status==="open";});
     if(bizOpen.length){var bizSoon2=bizOpen.filter(function(x){return x.dueDate&&daysUntil(x.dueDate)<=14;}); lines.push('<strong>Business Suit'+(state.business.name?' — '+esc(state.business.name):'')+':</strong> '+bizOpen.length+' open'+(bizSoon2.length?', '+bizSoon2.length+' due within 14 days: '+esc(bizSoon2.slice(0,3).map(function(x){return x.title;}).join(", ")):'')+'. Home + business, one brief.');}
+    var legalOpen=(state.legalItems||[]).filter(function(x){return x.status==="open";});
+    if(legalOpen.length){var legalSoon2=legalOpen.filter(function(x){return x.date&&daysUntil(x.date)<=14;}); lines.push('<strong>Legal dates:</strong> '+legalOpen.length+' tracked'+(legalSoon2.length?', '+legalSoon2.length+' within 14 days: '+esc(legalSoon2.slice(0,3).map(function(x){return x.title;}).join(", ")):'')+'. Tracking only — no legal advice.');}
     if(missingDocs.length) lines.push('<strong>'+missingDocs.length+'</strong> vault '+(missingDocs.length===1?"document needs":"documents need")+' attention: '+esc(missingDocs.slice(0,3).map(function(d){return d.title;}).join(", ")) +'.');
     if(dueSoon.length===0&&toApprove.length===0&&hhWeek.length===0) lines.push('All quiet. Nothing needs a decision this week — Aura keeps watching.');
     h+='<ul>'+lines.map(function(l){return '<li>• '+l+'</li>';}).join("")+'</ul>';
@@ -2288,6 +2296,118 @@ function businessHTML(){
    +'</form></section></div>';
   return h;
 }
+
+/* ---------------- Legal (tracking only, no legal advice) ---------------- */
+var LEGAL_TYPES=[{id:"court",label:"Court date"},{id:"hearing",label:"Hearing"},{id:"filing",label:"Filing deadline"},{id:"document",label:"Document due"},{id:"appointment",label:"Attorney / legal appointment"}];
+function legalTypeLabel(k){ var f=LEGAL_TYPES.filter(function(x){return x.id===k;})[0]; return f?f.label:k; }
+function legalSorted(){ return (state.legalItems||[]).slice().sort(function(a,b){
+  if(a.status!==b.status) return a.status==="open"?-1:1;
+  if(!a.date&&!b.date) return a.id-b.id;
+  if(!a.date) return 1; if(!b.date) return -1;
+  return (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")); }); }
+function syncLegalToRadar(item){
+  var existing=state.dates.filter(function(d){return d.legalItemId===item.id;})[0];
+  if(item.status!=="open"||!item.date){
+    if(existing) state.dates=state.dates.filter(function(d){return d.id!==existing.id;});
+    return;
+  }
+  var title="Legal — "+item.title;
+  var notes=legalTypeLabel(item.type)+(item.person?" for "+item.person:"")+(item.location?" · "+item.location:"")
+    +(item.caseLabel?" · "+item.caseLabel:"")+" · Remind "+item.reminder+" day"+(item.reminder==="1"?"":"s")+" before. Tracking only, no legal advice.";
+  if(existing){ existing.title=title; existing.category="legal"; existing.dueDate=item.date; existing.owner=item.person||""; existing.notes=notes; existing.status="watching"; }
+  else state.dates.push({id:nid(),title:title,category:"legal",dueDate:item.date,valueAtStake:null,
+    owner:item.person||"",notes:notes,status:"watching",legalItemId:item.id});
+}
+function legalDocChecklistHTML(){
+  var wanted=[["Will",/will/i],["Power of attorney",/power of attorney|poa/i],["Trust",/trust/i],
+    ["Contracts",/contract/i],["Court papers",/court/i],["Advance directive",/advance directive/i]];
+  return '<section aria-label="Legal documents checklist" class="panel" style="margin-top:1rem">'
+   +'<h2 class="serif">Legal documents checklist</h2>'
+   +'<p class="muted">Aura tracks whether these are in the Vault and when they were last reviewed. Your attorney decides what you need and what they should say.</p>'
+   +'<ul class="doclist" style="margin-top:.75rem">'+wanted.map(function(w){
+      var d=state.documents.filter(function(x){return w[1].test(x.title);})[0];
+      var st=d?d.status:"not added";
+      return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(w[0])+'</div>'
+       +'<div class="muted cap">'+esc(st)+(d&&d.lastReviewed?' · reviewed '+fmtDate(d.lastReviewed):'')+'</div></div>'
+       +'<span class="status'+(st==="have"?"":" prep")+'">'+esc(st)+'</span></li>'; }).join("")+'</ul>'
+   +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="vault">Open the Vault</button></div></section>';
+}
+function legalShieldCardHTML(){
+  var open=!!ui.legalShieldOpen;
+  var h='<section aria-label="LegalShield partner" class="panel" style="margin-top:1rem">'
+   +'<p class="steps" style="color:var(--gold-bright)">Partner · LegalShield</p>'
+   +'<h2 class="serif">Legal help through LegalShield, dates tracked by Aura.</h2>'
+   +'<p class="muted">We partner with LegalShield so HeartAura families have a door to real attorneys when a legal question lands — while Aura keeps the court dates, filing deadlines, and documents from slipping. HeartAura tracks; LegalShield provider attorneys advise.</p>'
+   +'<div class="btnrow2"><button type="button" class="btn-ghost" data-action="legalshield-toggle" aria-expanded="'+open+'">'
+   +(open?"Hide what LegalShield offers":"What LegalShield offers")+'</button>'
+   +'<a class="btn-gold-sm" href="'+esc(LEGALSHIELD_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Join LegalShield</a></div>';
+  if(open){
+    h+='<div style="margin-top:1rem"><h3 class="serif">What a LegalShield plan generally offers</h3>'
+     +'<ul style="margin:.5rem 0 0 1.1rem;line-height:1.7">'
+     +'<li><strong>Provider attorney advice &amp; consultation</strong> — talk with a provider law firm about personal legal matters.</li>'
+     +'<li><strong>Document review</strong> — contracts and legal documents reviewed before you sign.</li>'
+     +'<li><strong>Will preparation</strong> — help preparing a will and related estate documents.</li>'
+     +'<li><strong>Traffic &amp; court representation benefits</strong> — help with traffic matters and certain court proceedings.</li>'
+     +'<li><strong>IDShield identity protection</strong> — optional add-on for identity monitoring and restoration help.</li></ul>'
+     +'<p class="muted" style="margin-top:.75rem"><strong>How it fits HeartAura:</strong> join through the link, then put every court date, hearing, filing deadline, and document due date here. Aura counts it down on Date Radar and in your Weekly Brief, and your will, power of attorney, contracts, and court papers live on the Vault checklist.</p>'
+     +'<p class="muted" style="margin-top:.5rem">Benefits, provider firms, pricing, and availability vary by plan and state — check the plan details for your state before joining. LegalShield and IDShield are separate companies from HeartAura and Harris Assurance Group.</p></div>';
+  }
+  h+='<p class="muted" style="margin-top:.75rem;font-size:.85rem">Affiliate disclosure: Harris Assurance may receive credit or commission if you join through this link.</p></section>';
+  return h;
+}
+function legalHTML(){
+  var f=ui.legalForm, rows=legalSorted();
+  var people=(state.familyMembers||[]).map(function(m){return m.name;})
+    .concat((state.people||[]).map(function(p){return p.name;}));
+  var h='<div class="split"><section aria-label="Legal dates">'
+   +'<p class="steps" style="color:var(--gold-bright)">Legal · Tracking only</p>'
+   +'<h2 class="serif dsec">Court dates and deadlines, watched.</h2>'
+   +'<p class="muted">Court dates, hearings, filing deadlines, documents due, and attorney appointments for you or family — soonest-first, on Date Radar, and in your Weekly Brief.</p>'
+   +'<p role="note" class="msg" style="margin-top:.75rem"><strong>HeartAura tracks dates and documents only. It does not provide legal advice.</strong> For advice about your situation, talk to a licensed attorney.</p>';
+  if(!rows.length) h+='<p class="muted" style="margin-top:1rem">Nothing tracked yet — this space is blank and ready. Add your first court date or filing deadline and Aura takes the watch from there. No case number needed.</p>';
+  else h+='<ul class="listbox" style="margin-top:1rem">'+rows.map(function(x){
+    var days=x.date?daysUntil(x.date):null;
+    return '<li style="padding:.75rem 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem"><div style="min-width:0">'
+     +'<div style="font-weight:600;line-height:1.35" class="'+(x.status==="done"?"done-t":"")+'">'+esc(x.title)+'</div>'
+     +'<div class="muted">'+esc(legalTypeLabel(x.type))+(x.person?' · '+esc(x.person):'')+(x.date?' · '+fmtDate(x.date):'')+(x.time?' · '+esc(x.time):'')+'</div>'
+     +(x.location?'<div class="muted">'+esc(x.location)+'</div>':'')
+     +(x.caseLabel?'<div class="muted">'+esc(x.caseLabel)+'</div>':'')
+     +'<div class="muted">Remind '+esc(String(x.reminder))+' day'+(String(x.reminder)==="1"?"":"s")+' before</div>'
+     +(x.notes?'<div class="muted" style="margin-top:2px">'+esc(x.notes)+'</div>':'')
+     +'</div>'
+     +(days!==null&&x.status==="open"?'<div style="flex-shrink:0;font-weight:700;color:'+urgencyColor(days)+'">'+countdownLabel(days)+'</div>':'')
+     +(x.status==="done"?'<div style="flex-shrink:0;font-weight:700;color:var(--sage)">Done</div>':'')
+     +'</div><div class="rowbtns" style="margin-top:.5rem;padding-bottom:0">'
+     +(x.status==="open"
+       ? '<button type="button" class="btn-navy" aria-label="Mark done '+esc(x.title)+'" data-action="legal-status" data-id="'+x.id+'" data-v="done">Mark done</button>'
+       : '<button type="button" class="btn-ghost" aria-label="Reopen '+esc(x.title)+'" data-action="legal-status" data-id="'+x.id+'" data-v="open">Reopen</button>')
+     +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(x.title)+'" data-action="legal-edit" data-id="'+x.id+'">Edit</button>'
+     +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(x.title)+'" data-action="legal-remove" data-id="'+x.id+'">Remove</button>'
+     +'</div></li>'; }).join("")+'</ul>';
+  if(ui.legalMsg) h+='<p role="status" class="msg">'+esc(ui.legalMsg)+'</p>';
+  h+=legalDocChecklistHTML()+legalShieldCardHTML();
+  h+='</section><section aria-label="Add a legal date" class="panel"><h2 class="serif">'+(ui.legalEditing?"Edit legal item":"Add a court date or deadline")+'</h2>'
+   +'<form class="f" data-form="legal">'
+   +'<div><label class="lab" for="legal-title">What is it?</label><input id="legal-title" class="inp" value="'+esc(f.title)+'" placeholder="Family court hearing · Response filing due"></div>'
+   +'<div class="f2"><div><label class="lab" for="legal-person">For whom?</label><input id="legal-person" class="inp" list="legal-people" value="'+esc(f.person)+'" placeholder="You, spouse, parent, child…">'
+   +'<datalist id="legal-people">'+people.map(function(n){return '<option value="'+esc(n)+'">';}).join("")+'</datalist></div>'
+   +'<div><label class="lab" for="legal-type">Type</label><select id="legal-type" class="inp">'
+   + LEGAL_TYPES.map(function(k){return '<option value="'+k.id+'"'+(f.type===k.id?" selected":"")+'>'+esc(k.label)+'</option>';}).join("")
+   +'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="legal-date">Date</label><input id="legal-date" type="date" class="inp" value="'+esc(f.date)+'"></div>'
+   +'<div><label class="lab" for="legal-time">Time</label><input id="legal-time" type="time" class="inp" value="'+esc(f.time)+'"></div></div>'
+   +'<div><label class="lab" for="legal-location">Location / court</label><input id="legal-location" class="inp" value="'+esc(f.location)+'" placeholder="County courthouse, courtroom, attorney office…"></div>'
+   +'<div><label class="lab" for="legal-case">Case label (optional)</label><input id="legal-case" class="inp" value="'+esc(f.caseLabel)+'" placeholder="A plain label you recognize — no case number needed"></div>'
+   +'<div><label class="lab" for="legal-reminder">Remind me</label><select id="legal-reminder" class="inp">'
+   + [["30","30 days before"],["14","14 days before"],["7","7 days before"],["3","3 days before"],["1","1 day before"],["0","Day of"]].map(function(r){
+       return '<option value="'+r[0]+'"'+(String(f.reminder)===r[0]?" selected":"")+'>'+r[1]+'</option>';}).join("")
+   +'</select></div>'
+   +'<div><label class="lab" for="legal-notes">Notes Aura should know</label><textarea id="legal-notes" class="inp" rows="3" placeholder="Bring ID and court papers, arrive early, attorney name…">'+esc(f.notes)+'</textarea></div>'
+   +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.legalEditing?"Save changes":"Track this date")+'</button>'
+   +(ui.legalEditing?'<button type="button" class="btn-ghost" data-action="legal-cancel">Cancel edit</button>':'')+'</div>'
+   +'</form></section></div>';
+  return h;
+}
 function householdHTML(){
   var q=state.search.trim().toLowerCase();
   var rows=state.household.filter(function(x){
@@ -3098,6 +3218,7 @@ function captureForms(){
   if(document.getElementById("import-person")) ui.importPerson=val("import-person");
   if(document.getElementById("provider-name")) ui.providerForm={name:val("provider-name"),kind:val("provider-kind")||"utility"};
   if(document.getElementById("auracall-topic")) ui.auraCallForm={topic:val("auracall-topic"),details:val("auracall-details"),phone:val("auracall-phone"),when:val("auracall-when"),pickTime:val("auracall-pick"),name:val("auracall-name"),consent:document.getElementById("auracall-consent").checked};
+  if(document.getElementById("legal-title")) ui.legalForm={person:val("legal-person"),type:val("legal-type"),title:val("legal-title"),date:val("legal-date"),time:val("legal-time"),location:val("legal-location"),caseLabel:val("legal-case"),reminder:val("legal-reminder"),notes:val("legal-notes")};
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
 function captureDraft(){
@@ -3139,7 +3260,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];state.legalItems=[];ui.legalEditing=null;ui.legalMsg="";ui.legalShieldOpen=false;ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -3171,6 +3292,11 @@ function executeDelete(c){
     state.business.items=state.business.items.filter(function(x){return x.id!==id;});
     if(ui.bizEditing&&ui.bizEditing.id===id){ ui.bizEditing=null; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; }
     logAudit("Business Suit item #"+id+" removed."); ui.bizMsg="Business item removed.";
+  } else if(c.kind==="legal"){
+    state.legalItems=state.legalItems.filter(function(x){return x.id!==id;});
+    state.dates=state.dates.filter(function(d){return d.legalItemId!==id;});
+    if(ui.legalEditing&&ui.legalEditing.id===id){ ui.legalEditing=null; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""}; }
+    logAudit("Legal item #"+id+" removed."); ui.legalMsg="Legal item removed.";
   } else if(c.kind==="household"){
     state.household=state.household.filter(function(x){return x.id!==id;});
     if(ui.hhEditing&&ui.hhEditing.id===id){ ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""}; }
@@ -3357,7 +3483,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -3421,6 +3547,15 @@ document.addEventListener("click",function(e){
   else if(action==="biz-cancel"){ ui.bizEditing=null; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; render(true); }
   else if(action==="biz-remove"){ var brm=state.business.items.filter(function(x){return x.id===id;})[0];
     askDelete("business",id,"Remove "+(brm?brm.title:"this business item")+"?","This removes it from the Business Suit.","Remove item"); }
+  else if(action==="legalshield-toggle"){ ui.legalShieldOpen=!ui.legalShieldOpen; render(true); }
+  else if(action==="legal-status"){ var lx=state.legalItems.filter(function(x){return x.id===id;})[0];
+    if(lx){ lx.status=el.getAttribute("data-v"); syncLegalToRadar(lx); logAudit("Legal: "+lx.title+" marked "+lx.status+"."); ui.legalMsg=lx.title+(lx.status==="done"?" marked done.":" reopened."); render(true); } }
+  else if(action==="legal-edit"){ var le=state.legalItems.filter(function(x){return x.id===id;})[0];
+    if(le){ ui.legalEditing=le; ui.legalForm={person:le.person||"",type:le.type,title:le.title,date:le.date||"",time:le.time||"",location:le.location||"",caseLabel:le.caseLabel||"",reminder:String(le.reminder==null?"7":le.reminder),notes:le.notes||""};
+      state.view="dashboard"; state.tab="legal"; render(true); focusForm("legal-title"); } }
+  else if(action==="legal-cancel"){ ui.legalEditing=null; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""}; render(true); }
+  else if(action==="legal-remove"){ var lrm=state.legalItems.filter(function(x){return x.id===id;})[0];
+    askDelete("legal",id,"Remove "+(lrm?lrm.title:"this legal item")+"?","This removes it from Legal tracking and Date Radar.","Remove item"); }
   else if(action==="hh-filter"){ ui.hhFilter=el.getAttribute("data-v"); render(true); }
   else if(action==="hh-area-card"){
     var area=el.getAttribute("data-v");
@@ -3703,6 +3838,18 @@ document.addEventListener("submit",function(e){
     else { state.business.items.push(Object.assign({id:nid(),status:"open"},bp));
       logAudit("Business Suit: "+bp.title+" added."); ui.bizMsg="On the Business Suit. Aura is watching it beside the household."; }
     ui.bizEditing=null; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""};
+    render(true);
+  }
+  else if(kind==="legal"){
+    var lf=ui.legalForm;
+    if(!lf.title.trim()){ ui.legalMsg="Name it first — a court date, a hearing, a filing deadline."; render(true); return; }
+    if(!lf.date){ ui.legalMsg="Pick the date so Aura can count down and remind you."; render(true); return; }
+    var lp={person:lf.person.trim(),type:lf.type,title:lf.title.trim(),date:lf.date,time:lf.time||"",
+      location:lf.location.trim(),caseLabel:lf.caseLabel.trim(),reminder:lf.reminder||"7",notes:lf.notes.trim()};
+    if(ui.legalEditing){ Object.assign(ui.legalEditing,lp); syncLegalToRadar(ui.legalEditing); logAudit("Legal updated: "+lp.title); ui.legalMsg="Legal item updated."; }
+    else { var newLegal=Object.assign({id:nid(),status:"open"},lp); state.legalItems.push(newLegal); syncLegalToRadar(newLegal);
+      logAudit("Legal: "+lp.title+" tracked."); ui.legalMsg="On the Legal tab and Date Radar. Aura is watching it — tracking only, no legal advice."; }
+    ui.legalEditing=null; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""};
     render(true);
   }
   else if(kind==="household"){
@@ -4076,7 +4223,7 @@ function applyDeepLink(){
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
       state.view="dashboard";
       var tab=params.get("tab")||hashParts[1];
-      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor"].indexOf(tab)>-1)
+      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","people","vault","hold","calldesk","advisor","legal"].indexOf(tab)>-1)
         state.tab=tab;
       return true;
     }
@@ -4241,6 +4388,11 @@ function seedDemo(){
     {id:nid(),title:"Invoice #1040 — paid and filed",kind:"invoice",dueDate:addDays(t,-6),amount:975,details:"Example — paid, receipt in the vault.",status:"done"}
   ]};
   state.auraCallRequests=[{id:nid(),topic:"calendar",details:"Example — Mom\u2019s Gmail calendar will not connect",phone:"555-010-2438",when:"today",pickTime:"",name:"Alex Rivera",status:"requested",example:true,createdAt:new Date().toISOString(),consent:{call:true,recordedAt:new Date().toISOString()},brief:"Stuck on Calendar connections — Example"}];
+  state.legalItems=[
+    {id:nid(),person:"Alex Rivera",type:"court",title:"Example — family court date",date:addDays(t,18),time:"09:00",location:"Example County Courthouse",caseLabel:"Example case label",reminder:"7",notes:"Example — bring ID and court papers, arrive early.",status:"open"},
+    {id:nid(),person:"Jordan Rivera",type:"filing",title:"Example — document filing deadline",date:addDays(t,9),time:"",location:"",caseLabel:"Example filing",reminder:"3",notes:"Example — signed copy to the Vault before filing.",status:"open"}
+  ];
+  state.legalItems.forEach(syncLegalToRadar);
   state.audit=[];
   /* Next holiday gets a real Aura checklist, partly done. */
   startHolidayChecklist(nextHoliday(),"hosting family");
@@ -4317,7 +4469,7 @@ function seedDemo(){
   ui.importPreview=null; ui.connModal=null; ui.connMsg="";
   logAudit("Demo household loaded — example bills, shopping, holidays, receipts, paperwork, dates, people, vault, and money leaks. Edit or remove anything; Reset demo restores it.");
   /* Clear any in-progress edits pointing at the previous demo copy. */
-  ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.bizEditing=null; ui.bizMsg=""; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; ui.personEditing=null;
+  ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.bizEditing=null; ui.legalEditing=null; ui.legalMsg=""; ui.legalShieldOpen=false; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""}; ui.bizMsg=""; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; ui.personEditing=null;
   ui.docEditing=null; ui.leakEditing=null; ui.htEditing=null; ui.customEditingKey=null;
   ui.receiptDrafts=[]; ui.preparingId=null;
   ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""};
