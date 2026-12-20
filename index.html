@@ -573,7 +573,7 @@ var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase(
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[],
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -593,21 +593,21 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calEditing:null, calMsg:"", openCal:null, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
-    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents})); }catch(_){}
+    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections})); }catch(_){}
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
@@ -1685,7 +1685,7 @@ function calMonthMini(){
   var now=new Date(), y=now.getFullYear(), m=now.getMonth();
   var first=new Date(y,m,1), startDow=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
   var byDay={};
-  (state.calendarEvents||[]).forEach(function(ev){
+  (state.calendarEvents||[]).filter(function(ev){return calEventVisible(ev)&&(ui.calSourceFilter==="all"||String(ev.sourceId||"")===String(ui.calSourceFilter));}).forEach(function(ev){
     var next=calNextDate(ev);
     if(Number(next.slice(0,4))===y&&Number(next.slice(5,7))===m+1){
       var day=Number(next.slice(8,10)); (byDay[day]=byDay[day]||[]).push(ev);
@@ -1712,7 +1712,7 @@ function calEventHTML(x){
    +'<span class="conn-status'+(daysUntil(x.next)<=7?" on":"")+'">'+(x.ev.status==="done"?"Done":(daysUntil(x.next)<0?Math.abs(daysUntil(x.next))+"d overdue":countdownLabel(daysUntil(x.next))))+' · '+fmtDate(x.next)+'</span>'
    +'<h3>'+esc(ev.title)+(age?' — turning '+age:'')+'</h3>'
    +'<p>'+esc(member?member.name+" · "+calRoleLabel(member.role):"Whole household")+' · '+esc(calKindLabel(ev.kind))
-   +' · '+(ev.recurrence==="once"?"one-time":"repeats "+ev.recurrence)+(ev.status==="done"?" · done":"")+'</p>'
+   +' · '+(ev.recurrence==="once"?"one-time":"repeats "+ev.recurrence)+(ev.status==="done"?" · done":"")+(ev.sourceId&&calConnById(ev.sourceId)?' · via '+esc(calConnById(ev.sourceId).calendarName):'')+'</p>'
    +(ev.notes?'<p>'+esc(ev.notes)+'</p>':'')
    +'<div class="conn-actions"><button type="button" class="btn-navy" data-action="cal-toggle" data-id="'+ev.id+'">'+(open?"Hide checklist":"Checklist & details")+'</button>'
    +'<button type="button" class="btn-ghost" data-action="cal-edit" data-id="'+ev.id+'">Edit</button>'
@@ -1726,29 +1726,99 @@ function calEventHTML(x){
   }
   return h+'</article>';
 }
+
+var CAL_PROVIDERS=[["google","Google Calendar (Gmail)"],["outlook","Outlook / Work calendar"],["apple","Apple / iCloud Calendar"],["calendly","Calendly"]];
+function calProviderLabel(k){ return (CAL_PROVIDERS.filter(function(x){return x[0]===k;})[0]||["",k])[1]; }
+function calConnsFor(personId){ return (state.calendarConnections||[]).filter(function(c){return String(c.personId)===String(personId);}); }
+function calConnById(id){ return (state.calendarConnections||[]).filter(function(c){return String(c.id)===String(id);})[0]; }
+function calEventVisible(ev){
+  if(!ev.sourceId) return true;
+  var c=calConnById(ev.sourceId);
+  return !c||c.visible!==false;
+}
+function calConnCard(c){
+  var member=calMember(c.personId);
+  var status=c.status==="example"?"Example · synced":(c.status==="connected"?"Connected":"Saved · live sync opens with accounts");
+  var last=c.lastSync?("last synced "+new Date(c.lastSync).toLocaleString()):"not synced yet";
+  return '<article class="conn-card" style="border-left:6px solid '+esc(c.color||"#c9a227")+'">'
+   +'<span class="conn-status'+(c.status==="example"||c.status==="connected"?" on":" ready")+'">'+esc(status)+' · '+esc(last)+'</span>'
+   +'<h3>'+esc(c.calendarName)+'</h3>'
+   +'<p>'+esc(member?member.name:"Household")+' · '+esc(calProviderLabel(c.provider))+(c.label?' · '+esc(c.label):'')
+   +' · '+(c.permission==="view-add"?"view + add events":"view only")+(c.visible===false?' · hidden':' · showing')+'</p>'
+   +(c.provider==="calendly"?'<p>Bookings land here as events once Calendly connects to the household calendar or the HeartAura backend webhook.</p>':'')
+   +'<div class="conn-actions"><button type="button" class="btn-ghost" data-action="calconn-toggle" data-id="'+c.id+'">'+(c.visible===false?"Show events":"Hide events")+'</button>'
+   +'<button type="button" class="btn-ghost" data-action="calconn-remove" data-id="'+c.id+'">Disconnect</button></div></article>';
+}
+function calConnectPanelHTML(members){
+  if(!ui.calConnOpen) return "";
+  var f=ui.calConnForm;
+  return '<section class="panel" aria-label="Connect a calendar" id="cal-connect-panel"><h2 class="serif" style="margin-top:0">Connect a calendar</h2>'
+   +'<p class="muted">Dad and Mom each connect their own Gmail, the kids connect theirs, and either parent can add Calendly or a work calendar — right here in the Family Calendar. One person can connect several calendars. You sign in at the provider when live sync opens; Aura never asks for a password.</p>'
+   +'<form class="f" data-form="calendar-connect">'
+   +'<div class="f2"><div><label class="lab" for="calconn-person">Whose calendar?</label><select id="calconn-person" class="inp">'
+   +members.map(function(m){return '<option value="'+m.id+'"'+(String(f.personId)===String(m.id)?" selected":"")+'>'+esc(m.name)+' ('+esc(calRoleLabel(m.role))+')</option>';}).join("")
+   +'</select></div><div><label class="lab" for="calconn-provider">Provider</label><select id="calconn-provider" class="inp">'
+   +CAL_PROVIDERS.map(function(x){return '<option value="'+x[0]+'"'+(f.provider===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")
+   +'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="calconn-label">Account label / email</label><input id="calconn-label" class="inp" value="'+esc(f.label)+'" placeholder="dad@gmail.com, mom@work.com, calendly.com/mom…"></div>'
+   +'<div><label class="lab" for="calconn-name">Calendar name</label><input id="calconn-name" class="inp" value="'+esc(f.calendarName)+'" placeholder="Dad — Gmail, Mom — Work, Mia — School"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="calconn-color">Lane color</label><input id="calconn-color" type="color" class="inp" value="'+esc(f.color||"#c9a227")+'" style="height:2.75rem;padding:.25rem"></div>'
+   +'<div><label class="lab" for="calconn-permission">Aura may</label><select id="calconn-permission" class="inp">'
+   +'<option value="view"'+(f.permission==="view"?" selected":"")+'>View events (countdowns & checklists)</option>'
+   +'<option value="view-add"'+(f.permission==="view-add"?" selected":"")+'>View + add events for me</option></select></div></div>'
+   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">Connect calendar</button>'
+   +'<button type="button" class="btn-ghost" data-action="calconn-close">Cancel</button></div>'
+   +'<p class="muted">Honest pilot note: this saves the connection on this device today. Live OAuth sync (Google / Microsoft / Apple / Calendly webhook) opens with HeartAura accounts and the backend. Until then, an .ics import in Connections puts real events on this calendar right away — assign it to the same person.</p>'
+   +'</form></section>';
+}
+function calLanesHTML(members){
+  if(!members.length) return "";
+  return '<section aria-label="Connected calendars by person"><div class="sec-head"><h2 class="serif dsec">Connected calendars</h2>'
+   +'<button type="button" class="btn-navy" data-action="calconn-open">+ Connect a calendar</button></div>'
+   +'<p class="muted" style="margin-top:.25rem">Each lane is one person. Dad: Gmail + Calendly. Mom: Gmail + work. Kids: their own Gmail or school calendar. Add as many as each person uses.</p>'
+   +members.map(function(m){
+      var conns=calConnsFor(m.id);
+      return '<div style="margin-top:1rem"><div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">'
+       +'<span class="cal-dot" style="background:'+esc(m.color)+'"></span><b>'+esc(m.name)+'</b>'
+       +'<span class="muted">'+esc(calRoleLabel(m.role))+' · '+conns.length+' calendar'+(conns.length===1?"":"s")+' connected</span>'
+       +'<button type="button" class="btn-ghost" data-action="calconn-open" data-id="'+m.id+'">Connect '+esc(m.name)+'’s calendar</button></div>'
+       +(conns.length?'<div class="conn-grid" style="margin-top:.5rem">'+conns.map(calConnCard).join("")+'</div>'
+                     :'<p class="muted" style="margin-top:.35rem">No calendar connected yet for '+esc(m.name)+'.</p>')
+       +'</div>';}).join("")
+   +'</section>';
+}
 function calendarHTML(){
   var members=state.familyMembers||[];
   var f=ui.calForm, mf=ui.memberForm;
   var rows=(state.calendarEvents||[])
-    .filter(function(e){return ui.calFilter==="all"||String(e.personId)===String(ui.calFilter);})
+    .filter(function(e){return (ui.calFilter==="all"||String(e.personId)===String(ui.calFilter))&&calEventVisible(e)&&(ui.calSourceFilter==="all"||String(e.sourceId||"")===String(ui.calSourceFilter));})
     .map(function(e){return {ev:e,next:calNextDate(e)};})
     .sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0; if(da!==db) return da-db; return a.next.localeCompare(b.next); });
   var groups=[["This week",rows.filter(function(x){return daysUntil(x.next)<=7;})],
               ["This month",rows.filter(function(x){var d=daysUntil(x.next);return d>7&&d<=31;})],
               ["Later",rows.filter(function(x){return daysUntil(x.next)>31;})]];
   var h='<div class="stack"><section aria-label="Family calendar"><div class="sec-head"><h2 class="serif dsec">Family Calendar</h2>'
-   +'<span class="muted">Every person, every date, one radar</span></div>'
-   +'<p class="muted" style="margin-top:.25rem">Birthdays with the age they are turning, anniversaries, doctor and dentist visits, school dates, work and travel — each family member gets a color lane, and Aura counts every date down with a checklist. Connect or import a calendar per person in Connections.</p>'
+   +'<button type="button" class="btn-navy" data-action="calconn-open">+ Connect a calendar</button></div>'
+   +'<p class="muted" style="margin-top:.25rem">Birthdays with the age they are turning, anniversaries, doctor and dentist visits, school dates, work and travel — each family member gets a color lane, and Aura counts every date down with a checklist. Connect each person’s calendars right here — Dad’s Gmail and Calendly, Mom’s Gmail and work calendar, each kid’s own.</p>'
    +(ui.calMsg?'<p role="status" class="msg">'+esc(ui.calMsg)+'</p>':'')
    +'<div class="chips" style="margin-top:.75rem">'
    +'<button type="button" class="chip sm'+(ui.calFilter==="all"?" on":"")+'" data-action="cal-filter" data-v="all">All family</button>'
    +members.map(function(m){
       return '<button type="button" class="chip sm'+(String(ui.calFilter)===String(m.id)?" on":"")+'" data-action="cal-filter" data-v="'+m.id+'">'
        +'<span class="cal-dot" style="background:'+esc(m.color)+'"></span> '+esc(m.name)+'</button>';}).join("")
-   +'</div></section>';
+   +'</div>'
+   +((state.calendarConnections||[]).length?'<div class="chips" style="margin-top:.5rem" aria-label="Filter by calendar source">'
+     +'<button type="button" class="chip sm'+(ui.calSourceFilter==="all"?" on":"")+'" data-action="cal-source-filter" data-v="all">All sources</button>'
+     +(state.calendarConnections||[]).map(function(c){var m=calMember(c.personId);
+        return '<button type="button" class="chip sm'+(String(ui.calSourceFilter)===String(c.id)?" on":"")+'" data-action="cal-source-filter" data-v="'+c.id+'">'
+         +'<span class="cal-dot" style="background:'+esc(c.color||"#c9a227")+'"></span> '+esc((m?m.name+" · ":"")+c.calendarName)+'</button>';}).join("")
+     +'</div>':'')
+   +'</section>';
+  h+=calConnectPanelHTML(members);
+  h+=calLanesHTML(members);
   if(!members.length){
     h+='<section class="brief" aria-label="Add your family"><h2 class="serif">Add your family</h2>'
-     +'<p>Start with the people Aura should watch dates for — Dad, Mom, each kid by name, grandparents. Each person gets their own color and calendar lane, and you can connect or import their calendar in Connections.</p></section>';
+     +'<p>Start with the people Aura should watch dates for — Dad, Mom, each kid by name, grandparents. Each person gets their own color and calendar lane, and then connect their Gmail, work, or Calendly calendar right here.</p></section>';
   }
   h+=calMonthMini();
   groups.forEach(function(g){
@@ -1761,10 +1831,10 @@ function calendarHTML(){
   h+='<section class="panel" aria-label="Family members"><h2 class="serif" style="margin-top:0">Family members</h2>';
   if(members.length) h+='<ul class="auditlog">'+members.map(function(m){
     var count=(state.calendarEvents||[]).filter(function(e){return e.personId===m.id;}).length;
-    var conn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&String(state.connections[k].personId)===String(m.id);})
-      .map(function(k){var c=connById(k);return c?c.name:k;});
+    var conn=calConnsFor(m.id).map(function(c){return c.calendarName;});
     return '<li><span class="cal-dot" style="background:'+esc(m.color)+'"></span> <b>'+esc(m.name)+'</b> — '+esc(calRoleLabel(m.role))
      +' · '+count+' dates'+(conn.length?' · calendar: '+esc(conn.join(", ")):'')
+     +' <button type="button" class="btn-ghost" data-action="calconn-open" data-id="'+m.id+'">Connect calendar</button>'
      +' <button type="button" class="btn-ghost" data-action="member-edit" data-id="'+m.id+'">Edit</button>'
      +' <button type="button" class="btn-ghost" data-action="member-remove" data-id="'+m.id+'">Remove</button></li>';}).join("")+'</ul>';
   h+='<form class="f" data-form="member"><div class="f2"><div><label class="lab" for="member-name">Name</label>'
@@ -2805,6 +2875,7 @@ function captureForms(){
   if(document.getElementById("holiday-task-title")) ui.htForm={title:val("holiday-task-title"),dueDate:val("holiday-task-due"),details:document.getElementById("holiday-task-details")?val("holiday-task-details"):ui.htForm.details,category:document.getElementById("holiday-task-category")?val("holiday-task-category"):ui.htForm.category};
   if(document.getElementById("hold-company")) ui.holdForm={preset:ui.holdForm.preset,company:val("hold-company"),number:val("hold-number"),reason:val("hold-reason"),department:val("hold-department"),accountLast4:val("hold-last4"),callbackName:val("hold-callback-name"),callbackPhone:val("hold-callback-phone"),window:val("hold-window"),maxHold:val("hold-max"),consentCall:document.getElementById("hold-consent-call").checked,consentTransfer:document.getElementById("hold-consent-transfer").checked,consentIdentity:document.getElementById("hold-consent-identity").checked};
   if(document.getElementById("cal-title")) ui.calForm={title:val("cal-title"),personId:val("cal-person"),kind:val("cal-kind"),date:val("cal-date"),recurrence:val("cal-recurrence"),birthYear:val("cal-birthyear"),notes:val("cal-notes")};
+  if(document.getElementById("calconn-label")) ui.calConnForm={personId:val("calconn-person"),provider:val("calconn-provider"),label:val("calconn-label"),calendarName:val("calconn-name"),color:val("calconn-color")||"#c9a227",permission:val("calconn-permission")};
   if(document.getElementById("member-name")) ui.memberForm={name:val("member-name"),role:val("member-role")||"kid"};
   if(document.getElementById("conn-person")) ui.connPerson=val("conn-person");
   if(document.getElementById("import-person")) ui.importPerson=val("import-person");
@@ -2850,7 +2921,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -2944,9 +3015,15 @@ function executeDelete(c){
     var removedEvents=(state.calendarEvents||[]).filter(function(x){return x.personId===id;});
     removedEvents.forEach(function(ev){ state.dates=state.dates.filter(function(d){return d.calendarEventId!==ev.id;}); });
     state.calendarEvents=(state.calendarEvents||[]).filter(function(x){return x.personId!==id;});
+    state.calendarConnections=(state.calendarConnections||[]).filter(function(x){return x.personId!==id;});
     state.familyMembers=(state.familyMembers||[]).filter(function(x){return x.id!==id;});
     if(String(ui.calFilter)===String(id)) ui.calFilter="all";
     ui.calMsg="Family member and their dates removed.";
+  } else if(c.kind==="cal-conn"){
+    var dcc=(state.calendarConnections||[]).filter(function(x){return x.id===id;})[0];
+    state.calendarConnections=(state.calendarConnections||[]).filter(function(x){return x.id!==id;});
+    if(ui.calSourceFilter===String(id)) ui.calSourceFilter="all";
+    logAudit("Calendar disconnected: "+(dcc?dcc.calendarName:"calendar")+"."); ui.calMsg="Calendar disconnected. Dates already on the Family Calendar stay until you remove them.";
   } else if(c.kind==="leak"){
     state.leaks=state.leaks.filter(function(x){return x.id!==id;});
     if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
@@ -3008,6 +3085,19 @@ document.addEventListener("click",function(e){
   else if(action==="member-cancel"){ ui.memberEditing=null; ui.memberForm={name:"",role:"kid"}; render(true); }
   else if(action==="member-remove"){ var mrm=(state.familyMembers||[]).filter(function(x){return x.id===id;})[0];
     askDelete("member",id,"Remove "+(mrm?mrm.name:"this family member")+"?","Their calendar lane and family dates are removed from Calendar and Date Radar.","Remove member"); }
+  else if(action==="cal-source-filter"){ ui.calSourceFilter=el.getAttribute("data-v"); render(true); }
+  else if(action==="calconn-open"){ ui.calConnOpen=true;
+    var cpid=el.getAttribute("data-id"); var cmem=cpid?calMember(Number(cpid)):null;
+    if(cmem){ ui.calConnForm.personId=String(cmem.id); ui.calConnForm.color=cmem.color;
+      if(!ui.calConnForm.calendarName) ui.calConnForm.calendarName=cmem.name.replace(/ \((Dad|Mom)\)/,"")+" — "; }
+    else if(!ui.calConnForm.personId&&(state.familyMembers||[]).length) ui.calConnForm.personId=String(state.familyMembers[0].id);
+    state.view="dashboard"; state.tab="calendar"; render(true); focusForm("calconn-label"); }
+  else if(action==="calconn-close"){ ui.calConnOpen=false; render(true); }
+  else if(action==="calconn-toggle"){ var cct=calConnById(id);
+    if(cct){ cct.visible=cct.visible===false?true:false; ui.calMsg=cct.calendarName+(cct.visible?" events showing.":" events hidden."); render(true); } }
+  else if(action==="calconn-remove"){ var ccr=calConnById(id);
+    askDelete("cal-conn",id,"Disconnect "+(ccr?ccr.calendarName:"this calendar")+"?",
+      "Aura stops treating this calendar as connected. Dates already on the Family Calendar stay until you remove them.","Disconnect"); }
   else if(action==="conn-open"){ ui.connModal=el.getAttribute("data-id"); render(true); }
   else if(action==="conn-close"){ ui.connModal=null; render(true); }
   else if(action==="conn-mark"){ var mc=connById(el.getAttribute("data-id"));
@@ -3036,7 +3126,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -3502,7 +3592,7 @@ document.addEventListener("submit",function(e){
       ui.calMsg=mname+" updated."; }
     else { state.familyMembers.push({id:nid(),name:mname,role:ui.memberForm.role,
         color:CAL_COLORS[state.familyMembers.length%CAL_COLORS.length]});
-      ui.calMsg=mname+" added — their color lane is ready. Add their birthdays and dates below, or connect their calendar in Connections."; }
+      ui.calMsg=mname+" added — their color lane is ready. Add their birthdays and dates below, or connect their calendar right here in the Family Calendar."; }
     logAudit("Family member saved: "+mname+".");
     ui.memberEditing=null; ui.memberForm={name:"",role:"kid"}; render(true);
   }
@@ -3520,6 +3610,21 @@ document.addEventListener("submit",function(e){
     syncCalendarToRadar(savedEv);
     logAudit("Family calendar date saved: "+payload.title+" ("+fmtDate(calNextDate(savedEv))+").");
     ui.calEditing=null; ui.calForm={title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""};
+    render(true);
+  }
+  else if(kind==="calendar-connect"){
+    var ccf=ui.calConnForm, ccm=calMember(Number(ccf.personId));
+    if(!ccm){ ui.calMsg="Add a family member first, then connect their calendar."; render(true); return; }
+    if(!ccf.label.trim()&&!ccf.calendarName.trim()){ ui.calMsg="Add the account label or email so Aura knows which calendar this is."; render(true); return; }
+    if(!state.calendarConnections) state.calendarConnections=[];
+    var ccName=ccf.calendarName.trim()||(ccm.name+" — "+calProviderLabel(ccf.provider));
+    state.calendarConnections.push({id:nid(),personId:ccm.id,provider:ccf.provider,label:ccf.label.trim(),
+      calendarName:ccName,color:ccf.color||ccm.color,permission:ccf.permission||"view",visible:true,
+      status:DEMO_MODE?"example":"saved",lastSync:DEMO_MODE?new Date().toISOString():null,createdAt:new Date().toISOString()});
+    logAudit("Calendar connected for "+ccm.name+": "+ccName+" ("+calProviderLabel(ccf.provider)+").");
+    ui.calMsg=ccName+" connected for "+ccm.name+". "+(DEMO_MODE?"Example sync shown in the demo.":"Live sync opens with HeartAura accounts — import an .ics anytime to put real events on the calendar today.");
+    ui.calConnOpen=false;
+    ui.calConnForm={personId:String(ccm.id),provider:"google",label:"",calendarName:"",color:ccm.color,permission:"view"};
     render(true);
   }
   else if(kind==="provider"){
@@ -3661,7 +3766,7 @@ document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     var reader=new FileReader();
     reader.onload=function(){ try{ var d=JSON.parse(reader.result);
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
       if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
@@ -3915,7 +4020,20 @@ function seedDemo(){
     cev("Family vacation",null,"family",vacation,"yearly",null,"flights and lodging booked early."),
     cev("Work trip",fam[0],"work",addDays(t,18),"once",null,"household cover arranged.")];
   state.calendarEvents.forEach(syncCalendarToRadar);
-  ui.calFilter="all"; ui.calEditing=null; ui.memberEditing=null; ui.openCal=null; ui.calMsg="";
+  state.calendarConnections=[
+    {id:nid(),personId:fam[0].id,provider:"google",label:"alex.dad@example.com",calendarName:"Dad — Gmail",color:fam[0].color,permission:"view-add",visible:true,status:"example",lastSync:new Date().toISOString()},
+    {id:nid(),personId:fam[0].id,provider:"calendly",label:"calendly.com/alex-rivera (example)",calendarName:"Dad — Calendly",color:"#e0b84f",permission:"view",visible:true,status:"example",lastSync:new Date().toISOString()},
+    {id:nid(),personId:fam[1].id,provider:"google",label:"jordan.mom@example.com",calendarName:"Mom — Gmail",color:fam[1].color,permission:"view-add",visible:true,status:"example",lastSync:new Date().toISOString()},
+    {id:nid(),personId:fam[1].id,provider:"outlook",label:"jordan@work.example.com",calendarName:"Mom — Work Outlook",color:"#5f9e84",permission:"view",visible:true,status:"example",lastSync:new Date().toISOString()},
+    {id:nid(),personId:fam[2].id,provider:"google",label:"mia@example.com",calendarName:"Mia — Gmail / School",color:fam[2].color,permission:"view",visible:true,status:"example",lastSync:new Date().toISOString()}];
+  var ccDemo=state.calendarConnections;
+  state.calendarEvents.forEach(function(ev){
+    if(ev.title==="Work trip") ev.sourceId=ccDemo[1].id;
+    else if(ev.title==="Anniversary"||ev.title==="Mom's birthday") ev.sourceId=ccDemo[2].id;
+    else if(ev.title==="Last day of senior year"||ev.title==="Mia's birthday") ev.sourceId=ccDemo[4].id;
+    else if(ev.personId===fam[0].id) ev.sourceId=ccDemo[0].id;
+  });
+  ui.calFilter="all"; ui.calSourceFilter="all"; ui.calConnOpen=false; ui.calEditing=null; ui.memberEditing=null; ui.openCal=null; ui.calMsg="";
     state.connections={
     "gmail":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — bills and school forms spotted"},
     "google-calendar":{status:"connected",method:"example",demo:true,personId:fam[1].id,lastSync:new Date().toISOString(),note:"Jordan (Mom)’s calendar · Example — family events on Date Radar"},
