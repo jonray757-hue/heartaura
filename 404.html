@@ -547,9 +547,9 @@ var FEATURES=[
 ];
 /* TODO Johnny: replace with your LegalShield referral/associate link so joins credit Harris Assurance. */
 var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
-/* TODO Johnny: replace with your Muse invite/referral link and code so client signups credit you. No code invented. */
-var MUSE_REFERRAL_URL="https://muse.ai/";
-var MUSE_REFERRAL_CODE="";
+/* Johnny's Muse referral, supplied 2026-12-20. */
+var MUSE_REFERRAL_URL="https://muse.ai/join";
+var MUSE_REFERRAL_CODE="G0ARHX";
 function offeringsHTML(){
   return '<section aria-label="Everything Aura offers"><div class="sec-head"><h2 class="serif dsec">Everything Aura offers</h2>'
    +'<span class="muted">'+FEATURES.length+' offerings, one assistant</span></div>'
@@ -1441,8 +1441,10 @@ function museOnboardingHTML(){
   h+='<p class="muted">Muse runs behind the scenes of your HeartAura build. Sign up with our referral link'
     +(MUSE_REFERRAL_CODE?' and code <strong>'+esc(MUSE_REFERRAL_CODE)+'</strong>':'/code')
     +' first, so your account is connected to your setup from day one.</p>';
-  h+='<p class="muted">Redeem the code within 48 hours: on mobile, <strong>Settings &gt; Redeem referral code</strong>; on muse.ai, <strong>Settings &gt; General &gt; Usage</strong>.</p>';
-  h+='<div class="btnrow2"><a class="btn-gold-sm" href="'+esc(MUSE_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Sign up for Muse</a></div>';
+  h+='<p class="muted">Redeem my code in Settings within 48 hours of joining and we\'ll both get <strong>1 billion Muse tokens</strong>: on mobile, <strong>Settings &gt; Redeem referral code</strong>; on muse.ai, <strong>Settings &gt; General &gt; Usage</strong>.</p>';
+  h+='<div class="btnrow2"><a class="btn-gold-sm" href="'+esc(MUSE_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Sign up for Muse</a>'
+    +(MUSE_REFERRAL_CODE?'<button type="button" class="btn-ghost" data-action="copy-muse-code" aria-label="Copy Muse referral code '+esc(MUSE_REFERRAL_CODE)+'">Copy code '+esc(MUSE_REFERRAL_CODE)+'</button>':'')
+    +'</div>';
   h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 2 — Set up HeartAura</h3>';
   h+='<p class="muted" style="margin:0">Then come back here: tap <strong>Set up my household</strong> below, or just tell Aura who is in the household, one bill that must never slip, and the next big date.</p>';
   return h+'</section>';
@@ -3580,6 +3582,10 @@ document.addEventListener("click",function(e){
     var link=clientInviteLink();
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){ui.clientMsg="Invite link copied.";render(true);},function(){window.prompt("Copy your invite link:",link);}); }
     else window.prompt("Copy your invite link:",link);
+  }
+  else if(action==="copy-muse-code"){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(MUSE_REFERRAL_CODE).then(function(){el.textContent="Code copied: "+MUSE_REFERRAL_CODE;},function(){window.prompt("Copy your Muse referral code:",MUSE_REFERRAL_CODE);}); }
+    else window.prompt("Copy your Muse referral code:",MUSE_REFERRAL_CODE);
   }
   else if(action==="client-setup"){ state.client.setupDone=false; state.client.setupStep=1; render(true); }
   else if(action==="wiz-next"){ captureWizard(); state.client.setupStep=Math.min(5,(state.client.setupStep||1)+1); render(true); }
