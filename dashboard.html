@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HeartAura™ Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%230b1730'/%3E%3Cpath d='M60 92C35 72 28 58 36 46c8-11 22-8 24 4 2-12 16-15 24-4 8 12 1 26-24 46Z' fill='%23c9a227'/%3E%3C/svg%3E">
+<style>
+:root{--navy:#0b1730;--navy2:#102040;--gold:#c9a227;--cream:#f7f1df;--mut:#aebdd6;--card:#12264a;--card2:#0e1e3d;--line:#2a4470;--good:#53d08a;--warn:#ffb84d;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,var(--navy),#071022);color:#eef2f8}
+a{color:var(--gold)}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:rgba(8,17,38,.96);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}.brand svg{width:42px;height:42px}.brand small{display:block;font-size:11px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.top .sp{flex:1}.search{min-width:min(340px,80vw)}input,select,textarea{width:100%;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:#081633;color:#fff;margin:4px 0 10px}label{font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.02em}
+.btn{background:var(--gold);color:#141414;border:0;border-radius:999px;padding:10px 16px;font-weight:900;text-decoration:none;display:inline-block}.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}.btn.small{padding:6px 11px;font-size:13px}.btn.danger{background:transparent;color:var(--bad);border:1px solid #6b3440}
+.wrap{max-width:1280px;margin:auto;padding:18px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.tabs button{background:#0a1834;color:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px}.tabs button.on{background:var(--gold);color:#111;font-weight:900}.tabs .n{opacity:.75;font-size:12px;margin-left:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:18px}.card h2,.card h3{margin:0 0 10px}.mut{color:var(--mut);line-height:1.5}.stat{font-size:34px;font-weight:950;color:var(--gold);line-height:1}.statlab{color:var(--mut);font-size:13px;margin-top:6px}
+.item{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0}.item:first-of-type{border-top:0}.item.done{opacity:.55}.item.done b{text-decoration:line-through}
+.pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900;margin:2px 4px 2px 0}.pill.good{border-color:var(--good);color:var(--good)}.pill.warn{border-color:var(--warn);color:var(--warn)}.pill.bad{border-color:var(--bad);color:var(--bad)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.toolbar>div{flex:1;min-width:160px}
+h1{font-size:30px;margin:4px 0 6px}h2.sec{font-size:24px;margin:24px 0 12px}.count{font-size:44px;font-weight:950;color:var(--gold);line-height:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;z-index:50;padding:18px;overflow:auto}.modal.open{display:block}.modalbox{max-width:760px;margin:24px auto;background:#0d1f42;border:1px solid var(--line);border-radius:20px;padding:22px}
+img.preview{max-width:100%;max-height:320px;border-radius:14px;border:1px solid var(--line)}pre{white-space:pre-wrap;background:#081633;border:1px solid var(--line);border-radius:12px;padding:12px;color:#dce7fa}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--gold);color:#111;font-weight:900;border-radius:999px;padding:11px 16px;display:none;z-index:60}.empty{color:var(--mut);padding:14px 0;line-height:1.55}
+@media(max-width:700px){.wrap{padding:12px}.item{flex-direction:column}.actions{justify-content:flex-start}}
+</style></head><body>
+<header class="top">
+ <div class="brand"><svg viewBox="0 0 120 120" aria-label="HeartAura logo" role="img"><path d="M15 58 L60 18 L105 58" fill="none" stroke="#f3e5c3" stroke-width="7" stroke-linecap="round"/><path d="M60 92 C35 72 28 58 36 46 C44 35 58 38 60 50 C62 38 76 35 84 46 C92 58 85 72 60 92Z" fill="#c9a227"/><path d="M22 78 A46 46 0 0 0 98 78" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M14 66 A54 54 0 0 0 106 66" fill="none" stroke="#7ea6e8" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="102" cy="52" r="5" fill="#f3e5c3"/></svg><span>HeartAura™<small>Family dashboard</small></span></div>
+ <div class="sp"></div>
+ <div class="search"><input id="globalSearch" placeholder="Search dates, bills, paperwork, people…" oninput="Q=this.value.toLowerCase();render()"></div>
+ <button class="btn ghost" onclick="exportData()">Export</button>
+ <label class="btn ghost" style="margin:0">Import<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+ <a class="btn ghost" href="./">Public page</a>
+</header>
+<main class="wrap">
+ <div class="tabs" id="tabs"></div>
+ <div id="view"></div>
+ <p class="mut" style="margin-top:22px">Your entries save in this browser on this device. Export regularly for backup. HeartAura™ prepares checklists and drafts; you approve every action.</p>
+</main>
+<div class="modal" id="modal"><div class="modalbox" id="modalbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='heartaura_dashboard_v2', OLD='heartaura_v1';
+let S={dates:[],household:[],paperwork:[],receipts:[],documents:[],people:[],leaks:[],holidayTasks:[],audit:[],setup:{estateguru:'not connected',ra:'not connected',notes:''}};
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw)S=Object.assign(S,raw);
+ else{const old=JSON.parse(localStorage.getItem(OLD)||'null');if(old){(old.items||[]).forEach(i=>{const base={id:i.id||uid(),title:i.title,date:i.date||'',amount:i.amount||'',note:i.note||'',status:i.done?'done':'open'};
+   if(i.cat==='dates')S.dates.push({...base,type:'Tracked date',category:'Family',decision:i.note||''});
+   else if(i.cat==='paperwork')S.paperwork.push({...base,type:'Paperwork',status:i.done?'done':'inbox'});
+   else S.household.push({...base,area:i.cat||'household'});});S.receipts=old.receipts||[];}}
+}catch(e){}
+let tab=new URLSearchParams(location.search).get('tab')||location.hash.replace('#','')||'overview';
+if(!['overview','dates','household','holidays','paperwork','receipts','documents','people','leaks','audit','setup'].includes(tab))tab='overview';
+let Q='',filter='all',holidayPick='';
+const TABS=[['overview','Overview'],['dates','Date Radar'],['household','Household'],['holidays','Holidays'],['paperwork','Paperwork'],['receipts','Receipts'],['documents','Documents'],['people','People & Advisors'],['leaks','Money Leaks'],['audit','Audit'],['setup','Setup']];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function save(action){if(action)S.audit.unshift({id:uid(),at:new Date().toISOString(),action});S.audit=S.audit.slice(0,300);localStorage.setItem(KEY,JSON.stringify(S));render()}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function days(d){if(!d)return null;const a=new Date();a.setHours(0,0,0,0);return Math.round((new Date(d+'T12:00:00')-a)/864e5)}
+function money(v){const n=parseFloat(v);return isNaN(n)?'':'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function duePill(d){const n=days(d);if(n===null)return'';if(n<0)return`<span class="pill bad">${-n}d overdue</span>`;if(n===0)return`<span class="pill bad">today</span>`;if(n<=7)return`<span class="pill warn">${n}d</span>`;if(n<=30)return`<span class="pill">${n}d</span>`;return`<span class="pill">${n} days</span>`}
+function match(o){return !Q||JSON.stringify(o).toLowerCase().includes(Q)}
+function openItems(a){return a.filter(x=>!['done','cancelled','complete'].includes(x.status))}
+function byDate(a){return [...a].sort((x,y)=>(x.date||x.review||'9999').localeCompare(y.date||y.review||'9999'))}
+function setTab(t){tab=t;filter='all';history.replaceState(null,'','#'+t);render();scrollTo(0,0)}
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,v])=>{const n=k==='overview'?openItems(S.dates).length+openItems(S.paperwork).length:(S[k==='dates'?'dates':k]||[]).length;return`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${v}<span class="n">${n||''}</span></button>`}).join('')}
+
+/* ---------- generic CRUD ---------- */
+const FIELDS={
+ dates:[['title','Title','text','Annuity surrender / Roth window / passport renewal'],['type','Type','select','Annuity|CD / Treasury / Bond|Private placement / lockup|Insurance conversion / expiry|Real estate / 1031|Roth / RMD / tax|RSU / deferred comp|Estate / trust|Benefits / COBRA|License / passport|Family|Other'],['category','Category','select','Capital|Family|Household|Health|Tax|Estate'],['date','Date','date'],['amount','Value at stake','number'],['owner','Owner','text'],['advisor','Advisor / CPA / attorney','text'],['decision','Decision required','text'],['note','Checklist / note','textarea'],['status','Status','select','open|watching|done']],
+ household:[['title','Title','text','Netflix / groceries / HVAC filter'],['area','Area','select','bills|shopping|holidays|home|cars|pets|school|medical|travel|guests|budget'],['date','Due date','date'],['amount','Amount / budget','number'],['recurrence','Recurrence','select','none|weekly|monthly|quarterly|yearly'],['owner','Owner','text'],['note','Note','textarea'],['status','Status','select','open|done']],
+ paperwork:[['title','Title','text','Beneficiary review / claim / renewal'],['type','Type','select','Form|Renewal|Claim|Dispute|Refund / rebate|Beneficiary review|Tax document|Estate document|School / medical|Other'],['date','Deadline','date'],['owner','Owner','text'],['note','Details','textarea'],['status','Status','select','inbox|prepared|approved|done']],
+ documents:[['title','Document','text','Will / trust / policy / deed'],['type','Type','select','Estate|Insurance|Tax|Property|Medical|Identity|Financial|Family|Other'],['status','Status','select','needed|have|review|done'],['location','Location / vault','text'],['review','Review date','date'],['note','Note','textarea']],
+ people:[['name','Name','text'],['type','Type','select','Family|Trusted contact|Advisor|CPA|Attorney|Insurance|Medical|School|Entity|Other'],['role','Role / relationship','text'],['phone','Phone','tel'],['email','Email','email'],['note','Note / next step','textarea'],['status','Status','select','active|keep|replace|none']],
+ leaks:[['name','Subscription / fee / warranty','text','Netflix'],['amount','Amount','number'],['cycle','Cycle','select','monthly|yearly|quarterly|one-time'],['date','Renewal date','date'],['note','Note','textarea'],['status','Status','select','active|kept|cancelled']]
+};
+const LABEL={dates:'tracked date',household:'household item',paperwork:'paperwork item',documents:'document',people:'person',leaks:'money leak'};
+function openForm(coll,id){const item=id?S[coll].find(x=>x.id===id):{};
+ document.getElementById('modalbox').innerHTML=`<h2>${id?'Edit':'Add'} ${LABEL[coll]}</h2><form onsubmit="saveForm(event,'${coll}','${id||''}')">`+
+ FIELDS[coll].map(([k,lab,type,ph])=>{const v=item[k]??'';if(type==='select')return`<label>${lab}<select name="${k}">${ph.split('|').map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  if(type==='textarea')return`<label>${lab}<textarea name="${k}" rows="3" placeholder="${esc(ph||'')}">${esc(v)}</textarea></label>`;
+  return`<label>${lab}<input name="${k}" type="${type}" step="any" value="${esc(v)}" placeholder="${esc(ph||'')}" ${k==='title'||k==='name'?'required':''}></label>`}).join('')+
+ `<div class="actions" style="justify-content:flex-start"><button class="btn">Save</button><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`;
+ document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function saveForm(e,coll,id){e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());
+ if(id){Object.assign(S[coll].find(x=>x.id===id),data);save(`Edited ${LABEL[coll]}: ${data.title||data.name}`)}
+ else{S[coll].push({id:uid(),...data});save(`Added ${LABEL[coll]}: ${data.title||data.name}`)}
+ closeModal();toast('Saved')}
+function delItem(coll,id){const it=S[coll].find(x=>x.id===id);if(!confirm('Delete '+(it.title||it.name||'item')+'?'))return;S[coll]=S[coll].filter(x=>x.id!==id);save(`Deleted ${LABEL[coll]||coll}: ${it.title||it.name||''}`)}
+function toggleDone(coll,id){const it=S[coll].find(x=>x.id===id);if(!it)return;
+ if(coll==='household'&&it.status!=='done'&&it.recurrence&&it.recurrence!=='none'&&it.date){const d=new Date(it.date+'T12:00:00');
+  if(it.recurrence==='weekly')d.setDate(d.getDate()+7);if(it.recurrence==='monthly')d.setMonth(d.getMonth()+1);
+  if(it.recurrence==='quarterly')d.setMonth(d.getMonth()+3);if(it.recurrence==='yearly')d.setFullYear(d.getFullYear()+1);
+  it.date=d.toISOString().slice(0,10);it.status='open';save(`Completed and rolled forward: ${it.title}`);toast('Done — rolled to '+it.date);return}
+ it.status=it.status==='done'?'open':'done';save(`${it.status==='done'?'Completed':'Reopened'}: ${it.title||it.name}`)}
+function itemHTML(coll,it,meta){return`<div class="item ${it.status==='done'||it.status==='cancelled'?'done':''}"><div><b>${esc(it.title||it.name)}</b> ${duePill(it.date||it.review)}<div class="mut">${meta}</div></div>
+ <div class="actions">${coll==='paperwork'?paperActions(it):`<button class="btn ghost small" onclick="toggleDone('${coll}','${it.id}')">${it.status==='done'?'Reopen':'Done'}</button>`}
+ <button class="btn ghost small" onclick="openForm('${coll}','${it.id}')">Edit</button><button class="btn danger small" onclick="delItem('${coll}','${it.id}')">Delete</button></div></div>`}
+function toolbar(coll,opts){return`<div class="toolbar"><div><label>Filter</label><select onchange="filter=this.value;render()"><option value="all">All</option>${opts.map(o=>`<option ${filter===o?'selected':''} value="${o}">${o}</option>`).join('')}</select></div>
+ <button class="btn" onclick="openForm('${coll}')">+ Add ${LABEL[coll]}</button></div>`}
+function filtered(coll,key){return byDate(S[coll].filter(match).filter(x=>filter==='all'||x[key]===filter||x.status===filter))}
+
+/* ---------- overview ---------- */
+const PACKS={
+ 'Job exit / retirement':[['dates',{title:'Last day / last paycheck',type:'Benefits / COBRA',category:'Family',decision:'Confirm final pay, severance timing'}],['dates',{title:'Health coverage bridge deadline',type:'Benefits / COBRA',category:'Health',decision:'Spouse plan / Marketplace / COBRA election'}],['dates',{title:'401(k) distribution window',type:'Roth / RMD / tax',category:'Capital',decision:'Leave, roll over, convert — check tax year'}],['paperwork',{title:'Benefits election packet',type:'Form'}],['documents',{title:'Severance / pension election',type:'Financial',status:'needed'}]],
+ 'Turning 65':[['dates',{title:'Medicare enrollment window',type:'Benefits / COBRA',category:'Health',decision:'Parts A/B/D, Medigap vs Advantage'}],['dates',{title:'Social Security claiming review',type:'Roth / RMD / tax',category:'Capital',decision:'Claim now vs wait, spouse coordination'}],['paperwork',{title:'Beneficiary review — all accounts',type:'Beneficiary review'}],['documents',{title:'Advance directive + POA',type:'Estate',status:'needed'}]],
+ 'Wealthy capital':[['dates',{title:'Annuity surrender / bonus date',type:'Annuity',category:'Capital',decision:'Hold, exchange, income start'}],['dates',{title:'Term insurance conversion deadline',type:'Insurance conversion / expiry',category:'Capital',decision:'Convert before expiry'}],['dates',{title:'Private placement lockup / capital call',type:'Private placement / lockup',category:'Capital'}],['dates',{title:'Estate / trust review',type:'Estate / trust',category:'Estate'}],['people',{name:'CPA',type:'CPA',role:'Tax'}],['people',{name:'Estate attorney',type:'Attorney',role:'Estate'}]],
+ 'Family household':[['household',{title:'Weekly groceries',area:'shopping',recurrence:'weekly'}],['household',{title:'Bills review',area:'bills',recurrence:'monthly'}],['household',{title:'Home maintenance check',area:'home',recurrence:'quarterly'}],['documents',{title:'Insurance policies',type:'Insurance',status:'needed'}],['documents',{title:'Wills / trust',type:'Estate',status:'needed'}]]
+};
+function applyPack(name){let added=0;PACKS[name].forEach(([coll,data])=>{const title=data.title||data.name;
+ if(!S[coll].some(x=>(x.title||x.name)===title)){S[coll].push({id:uid(),status:coll==='paperwork'?'inbox':'open',...data});added++}});
+ save(`Applied template pack ${name} (${added} added)`);toast(added+' items added — set your dates')}
+function weeklyBrief(){const soon=byDate(openItems(S.dates)).filter(x=>x.date&&days(x.date)<=30);
+ const bills=byDate(openItems(S.household)).filter(x=>x.area==='bills'&&x.date&&days(x.date)<=14);
+ const approve=S.paperwork.filter(x=>x.status==='prepared');const inbox=S.paperwork.filter(x=>x.status==='inbox');
+ const leakMo=S.leaks.filter(x=>x.status!=='cancelled').reduce((s,x)=>s+(parseFloat(x.amount)||0)/(x.cycle==='yearly'?12:x.cycle==='quarterly'?3:1),0);
+ const hol=nextHolidays()[0];const holOpen=openItems(S.holidayTasks.filter(x=>x.holiday===hol.name)).length;
+ return`<div class="card"><h3>Weekly brief</h3>
+ <p class="mut"><b style="color:#fff">Dates within 30 days:</b> ${soon.length?soon.map(x=>`${esc(x.title)} (${days(x.date)}d${x.amount?', '+money(x.amount)+' at stake':''})`).join(' · '):'none tracked yet'}</p>
+ <p class="mut"><b style="color:#fff">Bills due soon:</b> ${bills.length?bills.map(x=>`${esc(x.title)} ${money(x.amount)} (${days(x.date)}d)`).join(' · '):'none in next 14 days'}</p>
+ <p class="mut"><b style="color:#fff">Paperwork:</b> ${approve.length} prepared awaiting your approval · ${inbox.length} in inbox</p>
+ <p class="mut"><b style="color:#fff">Subscriptions tracked:</b> ${money(leakMo)}/mo across ${S.leaks.filter(x=>x.status!=='cancelled').length} leaks · ${S.receipts.length} receipts in vault</p>
+ <p class="mut"><b style="color:#fff">${esc(hol.name)}:</b> ${hol.days} days away · ${holOpen?holOpen+' checklist items open':'no checklist started — tap Holidays to start'}</p></div>`}
+function viewOverview(){const openDates=openItems(S.dates);const atStake=openDates.reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
+ const hol=nextHolidays()[0];
+ return`<h1>Overview</h1><p class="mut">What needs attention, what it costs, what you approve next.</p>
+ <div class="grid">
+  <div class="card"><div class="stat">${openDates.length}</div><div class="statlab">open tracked dates</div></div>
+  <div class="card"><div class="stat">${money(atStake)||'$0'}</div><div class="statlab">value at stake on radar</div></div>
+  <div class="card"><div class="stat">${S.paperwork.filter(x=>x.status==='prepared').length}</div><div class="statlab">paperwork awaiting approval</div></div>
+  <div class="card" onclick="setTab('holidays')" style="cursor:pointer"><div class="count" id="holCount">${hol.days}d</div><div class="statlab">to ${esc(hol.name)} — tap for checklist</div></div>
+ </div>
+ <h2 class="sec">This week</h2><div class="grid2">${weeklyBrief()}
+ <div class="card"><h3>Next dates</h3>${byDate(openDates).slice(0,6).map(x=>itemHTML('dates',x,`${esc(x.date||'no date set')} · ${esc(x.type||'')} ${x.amount?'· '+money(x.amount):''}<br>${esc(x.decision||x.note||'')}`)).join('')||'<p class="empty">Add your first date — annuity, renewal, bill, school form, holiday.</p>'}<button class="btn" onclick="openForm('dates')">+ Add date</button></div></div>
+ <h2 class="sec">Template packs</h2><div class="grid">${Object.keys(PACKS).map(k=>`<div class="card"><h3>${k}</h3><p class="mut">${PACKS[k].length} starter items across dates, paperwork, documents, people.</p><button class="btn ghost" onclick="applyPack('${k}')">Apply pack</button></div>`).join('')}</div>
+ <h2 class="sec">Quick start</h2><div class="card"><div class="actions" style="justify-content:flex-start">
+ <button class="btn" onclick="openForm('dates')">Add a date</button><button class="btn ghost" onclick="setTab('receipts')">Scan a receipt</button>
+ <button class="btn ghost" onclick="openForm('household')">Add bill / shopping</button><button class="btn ghost" onclick="openForm('paperwork')">Add paperwork</button>
+ <button class="btn ghost" onclick="setTab('holidays')">Holiday checklist</button></div></div>`}
+
+/* ---------- module views ---------- */
+function viewDates(){const list=filtered('dates','category');
+ return`<h1>Date Radar & Capital Calendar</h1><p class="mut">Timed investments, annuities, insurance, tax, estate, benefits and family dates — value at stake, decision, owner, advisor.</p>
+ ${toolbar('dates',['Capital','Family','Household','Health','Tax','Estate','open','watching','done'])}
+ <div class="card">${list.map(x=>itemHTML('dates',x,`${esc(x.date||'no date')} · ${esc(x.type||'')} · ${esc(x.category||'')} ${x.amount?'· <b>'+money(x.amount)+' at stake</b>':''}<br>${x.decision?'Decision: '+esc(x.decision)+'<br>':''}${x.owner?'Owner: '+esc(x.owner)+' ':''}${x.advisor?'· Advisor: '+esc(x.advisor):''}<br>${esc(x.note||'')}`)).join('')||'<p class="empty">No dates match. Add the next expiry, maturity, conversion or renewal.</p>'}</div>`}
+function viewHousehold(){const areas=['bills','shopping','holidays','home','cars','pets','school','medical','travel','guests','budget'];
+ const list=filtered('household','area');const bills=openItems(S.household).filter(x=>x.area==='bills');
+ return`<h1>Household</h1><p class="mut">Bills, subscriptions, shopping, pantry, gifts, holidays, travel, guests, budgets, home, cars, pets, school, medical. Completing a recurring item rolls it forward.</p>
+ <div class="grid"><div class="card"><div class="stat">${money(bills.reduce((s,x)=>s+(parseFloat(x.amount)||0),0))||'$0'}</div><div class="statlab">open bills tracked</div></div>
+ ${areas.slice(0,3).map(a=>`<div class="card"><div class="stat">${openItems(S.household).filter(x=>x.area===a).length}</div><div class="statlab">open ${a}</div></div>`).join('')}</div><br>
+ ${toolbar('household',areas)}
+ <div class="card">${list.map(x=>itemHTML('household',x,`${esc(x.area)} · ${esc(x.date||'no due date')} ${x.amount?'· '+money(x.amount):''} ${x.recurrence&&x.recurrence!=='none'?'· '+esc(x.recurrence):''}<br>${esc(x.note||'')}`)).join('')||'<p class="empty">Nothing here yet. Add Netflix, groceries, a gift, a filter change.</p>'}</div>`}
+function paperActions(it){if(it.status==='inbox')return`<button class="btn small" onclick="preparePaper('${it.id}')">Prepare</button>`;
+ if(it.status==='prepared')return`<button class="btn small" onclick="setPaper('${it.id}','approved')">Approve</button><button class="btn ghost small" onclick="setPaper('${it.id}','inbox')">Send back</button>`;
+ if(it.status==='approved')return`<button class="btn small" onclick="setPaper('${it.id}','done')">Complete</button>`;
+ return`<button class="btn ghost small" onclick="setPaper('${it.id}','inbox')">Reopen</button>`}
+function setPaper(id,st){const it=S.paperwork.find(x=>x.id===id);it.status=st;save(`Paperwork ${st}: ${it.title}`)}
+function preparePaper(id){const it=S.paperwork.find(x=>x.id===id);const t=(it.type||'').toLowerCase();
+ const base=['Confirm deadline and who owns it','Gather source documents','Check names, dates, beneficiaries match current records'];
+ if(t.includes('beneficiary'))base.push('List every account and current beneficiary','Confirm primary + contingent percentages total 100%','Submit change, save confirmation');
+ else if(t.includes('claim'))base.push('Collect incident dates, photos, receipts','File claim, record claim number','Calendar follow-up every 14 days');
+ else if(t.includes('dispute')||t.includes('refund'))base.push('Save charge, receipt, correspondence','Draft dispute with amount and date','Send, calendar response deadline');
+ else if(t.includes('renewal'))base.push('Compare current price vs renewal price','Check coverage still fits','Renew or switch before lapse date');
+ else if(t.includes('tax'))base.push('Gather statements and receipts','Send packet to CPA','Confirm filing / payment confirmation saved');
+ else if(t.includes('estate'))base.push('Confirm attorney, executor, trustees current','Check titling matches estate plan','Store signed copies in vault');
+ else base.push('Fill every field, sign and date','Submit through official channel','Save confirmation in Documents');
+ it.checklist=base;it.next=base[0];it.draft=`Subject: ${it.title}\n\nHello,\n\nI am following up on ${it.title}${it.date?' ahead of the '+it.date+' deadline':''}. Please confirm the next step and anything needed from me.\n\nThank you.`;it.status='prepared';
+ save(`Prepared paperwork: ${it.title}`);toast('Prepared — review and approve')}
+function viewPaperwork(){const list=filtered('paperwork','status');
+ return`<h1>Paperwork Autopilot</h1><p class="mut">Forms, renewals, claims, disputes, refunds, rebates, beneficiary reviews. HeartAura™ prepares checklist, next step and draft — you approve.</p>
+ ${toolbar('paperwork',['inbox','prepared','approved','done'])}
+ <div class="card">${list.map(x=>itemHTML('paperwork',x,`${esc(x.type||'')} · ${esc(x.date||'no deadline')} · <span class="pill">${esc(x.status)}</span><br>${esc(x.note||'')}${x.checklist?`<br><b>Checklist:</b><br>${x.checklist.map((c,i)=>(i+1)+'. '+esc(c)).join('<br>')}`:''}${x.draft?`<pre>${esc(x.draft)}</pre>`:''}`)).join('')||'<p class="empty">Inbox empty. Add the next form, claim or renewal.</p>'}</div>`}
+function viewDocuments(){const list=filtered('documents','status');
+ const std=['Will','Trust','Power of attorney','Advance directive','Insurance policies','Property deed','Tax returns','Beneficiary confirmations','Birth / marriage certificates','Account inventory'];
+ return`<h1>Document Vault</h1><p class="mut">Checklist of what exists, where it lives, when it gets reviewed. Store locations, not sensitive numbers.</p>
+ ${toolbar('documents',['needed','have','review','done'])}
+ <div class="card"><h3>Standard 10</h3><div class="actions" style="justify-content:flex-start">${std.filter(t=>!S.documents.some(d=>d.title===t)).map(t=>`<button class="btn ghost small" onclick="quickDoc('${t}')">+ ${t}</button>`).join('')||'<span class="mut">All standard documents tracked.</span>'}</div></div><br>
+ <div class="card">${list.map(x=>itemHTML('documents',x,`${esc(x.type||'')} · <span class="pill">${esc(x.status)}</span> ${x.location?'· '+esc(x.location):''} ${x.review?'· review '+esc(x.review):''}<br>${esc(x.note||'')}`)).join('')||'<p class="empty">No documents tracked yet.</p>'}</div>`}
+function quickDoc(t){S.documents.push({id:uid(),title:t,type:'Estate',status:'needed',location:'',review:'',note:''});save('Added document: '+t)}
+function viewPeople(){const list=S.people.filter(match).filter(x=>filter==='all'||x.type===filter);
+ return`<h1>People & Advisors</h1><p class="mut">Family, trusted contacts, advisor, CPA, attorney — who owns which decision.</p>
+ ${toolbar('people',['Family','Trusted contact','Advisor','CPA','Attorney','Insurance','Medical','School','Entity'])}
+ <div class="card">${list.map(x=>itemHTML('people',x,`${esc(x.type||'')} · ${esc(x.role||'')}<br>${x.phone?esc(x.phone)+' ':''}${x.email?esc(x.email):''}<br>${esc(x.note||'')}`)).join('')||'<p class="empty">Add family and advisors so every date has an owner.</p>'}</div>`}
+function viewLeaks(){const list=filtered('leaks','status');
+ const mo=S.leaks.filter(x=>x.status!=='cancelled').reduce((s,x)=>s+(parseFloat(x.amount)||0)/(x.cycle==='yearly'?12:x.cycle==='quarterly'?3:1),0);
+ return`<h1>Money Leaks</h1><p class="mut">Subscriptions, fees, warranties — exact price, renewal, keep or cancel.</p>
+ <div class="grid"><div class="card"><div class="stat">${money(mo)}/mo</div><div class="statlab">${money(mo*12)}/yr tracked</div></div></div><br>
+ ${toolbar('leaks',['active','kept','cancelled'])}
+ <div class="card">${list.map(x=>`<div class="item ${x.status==='cancelled'?'done':''}"><div><b>${esc(x.name)}</b> ${duePill(x.date)}<div class="mut">${money(x.amount)} / ${esc(x.cycle||'monthly')} · renewal ${esc(x.date||'—')} · <span class="pill">${esc(x.status)}</span><br>${esc(x.note||'')}</div></div>
+ <div class="actions"><button class="btn ghost small" onclick="setLeak('${x.id}','${x.status==='cancelled'?'active':'cancelled'}')">${x.status==='cancelled'?'Reactivate':'Cancel'}</button>
+ <button class="btn ghost small" onclick="setLeak('${x.id}','kept')">Keep</button><button class="btn ghost small" onclick="openForm('leaks','${x.id}')">Edit</button>
+ <button class="btn danger small" onclick="delItem('leaks','${x.id}')">Delete</button></div></div>`).join('')||'<p class="empty">Scan a receipt or add Netflix to start.</p>'}</div>`}
+function setLeak(id,st){const it=S.leaks.find(x=>x.id===id);it.status=st;save(`Money leak ${st}: ${it.name}`)}
+function viewAudit(){return`<h1>Audit log</h1><p class="mut">Every add, edit, approval and completion, newest first.</p>
+ <div class="card">${S.audit.filter(match).map(a=>`<div class="item"><div>${esc(a.action)}<div class="mut">${new Date(a.at).toLocaleString()}</div></div></div>`).join('')||'<p class="empty">No actions yet.</p>'}</div>`}
+
+/* ---------- holidays ---------- */
+const HOLIDAYS=[["New Year's Day",1,1],["Valentine's Day",2,14],["Mother's Day",5,0,2,0],["Memorial Day",5,0,5,1],["Father's Day",6,0,3,0],["Independence Day",7,4],["Labor Day",9,0,1,1],["Halloween",10,31],["Thanksgiving",11,0,4,4],["Christmas",12,25],["New Year's Eve",12,31]];
+function holidayDate(h,y){const[,m,d,nth,dow]=h;if(d)return new Date(y,m-1,d);
+ if(nth===5){const last=new Date(y,m,0);return new Date(y,m-1,last.getDate()-((last.getDay()-dow+7)%7))}
+ const first=new Date(y,m-1,1);return new Date(y,m-1,1+((dow-first.getDay()+7)%7)+(nth-1)*7)}
+function nextHolidays(){const now=new Date();now.setHours(0,0,0,0);
+ return HOLIDAYS.map(h=>{let dt=holidayDate(h,now.getFullYear());if(dt<now)dt=holidayDate(h,now.getFullYear()+1);
+ return{name:h[0],date:dt,days:Math.round((dt-now)/864e5)}}).sort((a,b)=>a.days-b.days)}
+function seasonalRules(name){const r=[[90,'Set holiday budget + gift list','People, limits, charity, travel budget'],[60,'Book travel + guest plan','Flights, rooms, guests, pet care, time off'],[45,'Order gifts with shipping buffer','Check delivery dates before checkout'],[30,'Cards, decor, meal plan','Card list, decor inventory, menu, grocery list'],[21,'Confirm guests + dietary needs','RSVPs, beds, allergies, meal count'],[14,'Ship packages + wrap gifts','Last safe shipping window for most carriers'],[7,'Groceries, prep, house reset','Meal prep, cleaning, guest supplies'],[3,'Final check: gifts, food, travel','Confirm times, reservations, charges'],[1,'Tomorrow brief','Schedule, outfits, dishes, gifts ready'],[0,'Holiday day','Enjoy — HeartAura™ has the list']];
+ if(/Christmas|Thanksgiving|New Year/.test(name)){r.push([60,'Benefits / open enrollment check','Health, FSA/HSA, beneficiaries, coverage deadlines']);r.push([45,'Charity + tax year-end check','Giving, receipts, Roth/tax windows with CPA before Dec 31'])}
+ return r}
+function startHoliday(name){const h=nextHolidays().find(x=>x.name===name);let added=0;
+ seasonalRules(name).forEach(([win,title,note])=>{if(h.days>win+30)return;
+  if(S.holidayTasks.some(t=>t.holiday===name&&t.title===title))return;
+  const due=new Date(h.date);due.setDate(due.getDate()-Math.min(win,h.days));
+  S.holidayTasks.push({id:uid(),holiday:name,title,note,date:due.toISOString().slice(0,10),status:'open'});added++});
+ holidayPick=name;save(`Started ${name} checklist (${added} tasks)`);toast(added+' seasonal tasks added')}
+function viewHolidays(){const hols=nextHolidays();const pick=hols.find(h=>h.name===holidayPick)||hols[0];
+ const tasks=byDate(S.holidayTasks.filter(t=>t.holiday===pick.name).filter(match));
+ const done=tasks.filter(t=>t.status==='done').length;
+ return`<h1>Holidays</h1><p class="mut">Countdown clock, then a checklist with real deadlines scaled to days remaining.</p>
+ <div class="grid">${hols.slice(0,6).map(h=>`<div class="card" onclick="holidayPick='${esc(h.name)}';render()" style="cursor:pointer;${h.name===pick.name?'border-color:var(--gold)':''}">
+ <div class="count">${h.days}<span style="font-size:16px"> days</span></div><h3>${esc(h.name)}</h3><p class="mut">${h.date.toDateString()}</p></div>`).join('')}</div>
+ <h2 class="sec">${esc(pick.name)} checklist ${tasks.length?`— ${done}/${tasks.length} done`:''}</h2>
+ <div class="toolbar"><button class="btn" onclick="startHoliday('${esc(pick.name)}')">${tasks.length?'Top up seasonal checklist':'Start AI seasonal checklist'}</button>
+ <div><label>Add your own task</label><input id="holTask" placeholder="Buy tree, book sitter…"></div>
+ <div><label>Deadline</label><input id="holDate" type="date" value="${pick.date.toISOString().slice(0,10)}"></div>
+ <button class="btn ghost" onclick="addHolTask('${esc(pick.name)}')">Add task</button></div>
+ <div class="card">${tasks.map(t=>`<div class="item ${t.status==='done'?'done':''}"><div><b>${esc(t.title)}</b> ${duePill(t.date)}<div class="mut">due ${esc(t.date)}<br>${esc(t.note||'')}</div></div>
+ <div class="actions"><button class="btn ghost small" onclick="toggleHol('${t.id}')">${t.status==='done'?'Reopen':'Done'}</button>
+ <button class="btn danger small" onclick="delHol('${t.id}')">Delete</button></div></div>`).join('')||'<p class="empty">No checklist yet. Start it and HeartAura™ adds gifts, shipping, travel, guests, meals, budget and year-end tasks by days remaining.</p>'}</div>`}
+function addHolTask(name){const title=document.getElementById('holTask').value.trim();if(!title)return;
+ S.holidayTasks.push({id:uid(),holiday:name,title,date:document.getElementById('holDate').value,note:'',status:'open'});save('Added holiday task: '+title)}
+function toggleHol(id){const t=S.holidayTasks.find(x=>x.id===id);t.status=t.status==='done'?'open':'done';save(`${t.status==='done'?'Completed':'Reopened'} holiday task: ${t.title}`)}
+function delHol(id){S.holidayTasks=S.holidayTasks.filter(x=>x.id!==id);save('Deleted holiday task')}
+
+/* ---------- receipts ---------- */
+let receiptDraft=null;
+function viewReceipts(){const list=[...S.receipts].reverse().filter(match);
+ const subs={};S.receipts.forEach(r=>{if(r.category==='subscription')subs[r.merchant.toLowerCase()]=r});
+ const byCat={};S.receipts.forEach(r=>byCat[r.category]=(byCat[r.category]||0)+(parseFloat(r.total)||0));
+ return`<h1>Receipts</h1><p class="mut">Upload a photo. HeartAura™ reads it in your browser, pulls only the important numbers, and updates trackers after you confirm.</p>
+ <div class="grid2"><div class="card"><h3>Scan receipt</h3>
+ <label>Receipt photo<input type="file" id="rfile" accept="image/*" multiple onchange="readReceipts(event)"></label><div id="rprev"></div>
+ <label>Receipt text (paste or correct the read)<textarea id="rtext" rows="6" placeholder="Netflix&#10;Standard plan $15.49&#10;Tax $1.20 Visa ••4242&#10;Renewal Jan 15, 2027"></textarea></label>
+ <button class="btn" onclick="extractReceipt()">Extract important numbers</button><div id="rform"></div></div>
+ <div class="card"><h3>What subscriptions actually cost</h3>
+ ${Object.values(subs).map(r=>`<div class="item"><div><b>${esc(r.merchant)}</b><div class="mut">${money(r.total)} · last receipt ${esc(r.date)}${r.renewal?' · renewal '+esc(r.renewal):''}</div></div></div>`).join('')||'<p class="empty">Scan a Netflix-type receipt to track exact price and price changes.</p>'}
+ <h3 style="margin-top:18px">Totals by category</h3>${Object.entries(byCat).map(([k,v])=>`<div class="item"><div>${esc(k)}</div><b>${money(v)}</b></div>`).join('')||'<p class="empty">No receipts yet.</p>'}</div></div>
+ <h2 class="sec">Receipt vault</h2><div class="card">${list.map(r=>`<div class="item"><div><b>${esc(r.merchant)}</b><div class="mut">${esc(r.date)} · ${money(r.total)}${r.tax?' · tax '+money(r.tax):''}${r.tip?' · tip '+money(r.tip):''} · ${esc(r.category)}${r.last4?' · ••'+esc(r.last4):''}${r.renewal?' · renewal '+esc(r.renewal):''}${r.warranty?' · warranty '+esc(r.warranty):''}${r.returnDate?' · return by '+esc(r.returnDate):''}<br>${esc(r.items||'')}</div></div>
+ <div class="actions"><button class="btn ghost small" onclick="editReceipt('${r.id}')">Edit</button><button class="btn danger small" onclick="delReceipt('${r.id}')">Delete</button></div></div>`).join('')||'<p class="empty">Vault empty.</p>'}</div>`}
+async function readReceipts(e){const files=[...e.target.files];if(!files.length)return;
+ document.getElementById('rprev').innerHTML=files.map(f=>`<img class="preview" src="${URL.createObjectURL(f)}">`).join('');
+ let text='';
+ for(const f of files){if('TextDetector' in window){try{const bmp=await createImageBitmap(f);const blocks=await new TextDetector().detect(bmp);text+=blocks.map(b=>b.rawValue).join('\n')+'\n'}catch(_){}}
+  if(!text.trim())text+=f.name.replace(/[-_]/g,' ').replace(/\.(jpg|jpeg|png|webp)$/i,'')+'\n'}
+ document.getElementById('rtext').value=text.trim();extractReceipt()}
+function parseDateText(t,label){const m=t.match(new RegExp('(?:'+label+')[^A-Za-z0-9]*((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})','i'));
+ if(!m)return'';const d=new Date(m[1]);return isNaN(d)?'':d.toISOString().slice(0,10)}
+function extractReceipt(edit){const t=edit?'':document.getElementById('rtext').value;
+ const moneys=[...t.matchAll(/\$?\s*(\d{1,6}\.\d{2})/g)].map(m=>parseFloat(m[1]));
+ const r=edit||{id:'',merchant:(t.trim().split(/\n/)[0]||'').replace(/\$.*$/,'').trim().slice(0,48),
+  date:parseDateText(t,'date')||new Date().toISOString().slice(0,10),
+  total:moneys.length?Math.max(...moneys).toFixed(2):'',tax:(t.match(/tax[^0-9]*(\d+\.\d{2})/i)||[])[1]||'',
+  tip:(t.match(/tip[^0-9]*(\d+\.\d{2})/i)||[])[1]||'',category:/netflix|hulu|spotify|subscription|plan/i.test(t)?'subscription':'shopping',
+  last4:(t.match(/(?:••|\*\*|ending|visa|mastercard|amex)[^\d]*(\d{4})/i)||[])[1]||'',
+  renewal:parseDateText(t,'renewal|renews|next billing'),warranty:parseDateText(t,'warranty'),returnDate:parseDateText(t,'return'),
+  items:t.split(/\n/).slice(1,5).join(' · ').slice(0,160)};
+ receiptDraft=r;
+ document.getElementById('rform').innerHTML=`<form onsubmit="saveReceipt(event)"><h3>Confirm important numbers</h3><div class="row">
+ ${[['merchant','Merchant','text'],['date','Date','date'],['total','Total','number'],['tax','Tax','number'],['tip','Tip','number'],['last4','Payment last 4','text'],['renewal','Renewal date','date'],['warranty','Warranty ends','date'],['returnDate','Return by','date']].map(([k,l,ty])=>`<label>${l}<input name="${k}" type="${ty}" step="any" value="${esc(r[k]||'')}" ${k==='merchant'||k==='total'?'required':''}></label>`).join('')}
+ <label>Category<select name="category">${['subscription','shopping','household','holiday','capital','other'].map(c=>`<option ${r.category===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
+ <label>Items<input name="items" value="${esc(r.items||'')}"></label>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="apply" checked style="width:auto"> Update bills, leaks, date radar and paperwork</label>
+ <button class="btn">Confirm and save receipt</button></form>`}
+function editReceipt(id){tab='receipts';render();extractReceipt(S.receipts.find(r=>r.id===id));scrollTo(0,0)}
+function delReceipt(id){if(!confirm('Delete receipt?'))return;S.receipts=S.receipts.filter(r=>r.id!==id);save('Deleted receipt')}
+function saveReceipt(e){e.preventDefault();const f=new FormData(e.target);const r=Object.fromEntries(f.entries());const apply=r.apply==='on';delete r.apply;
+ const prev=[...S.receipts].reverse().find(x=>x.merchant.toLowerCase()===r.merchant.toLowerCase()&&x.id!==receiptDraft.id);
+ let alert='';
+ if(prev&&parseFloat(prev.total)!==parseFloat(r.total)){const diff=parseFloat(r.total)-parseFloat(prev.total);
+  alert=`Price changed ${money(prev.total)} → ${money(r.total)} (${diff>0?'+':''}${money(diff)}/mo, ${diff>0?'+':''}${money(diff*12)}/yr). `}
+ if(receiptDraft.id){Object.assign(S.receipts.find(x=>x.id===receiptDraft.id),r)}
+ else{r.id=uid();S.receipts.push(r)}
+ if(apply){
+  const bill=S.household.find(x=>x.area==='bills'&&x.title.toLowerCase()===r.merchant.toLowerCase());
+  if(bill){bill.amount=r.total;bill.date=r.renewal||bill.date;bill.note=alert+'Updated from confirmed receipt.'}
+  else S.household.push({id:uid(),title:r.merchant,area:r.category==='subscription'?'bills':'shopping',date:r.renewal||r.date,amount:r.total,recurrence:r.category==='subscription'?'monthly':'none',note:alert+'From confirmed receipt.',status:'open'});
+  if(r.category==='subscription'){const leak=S.leaks.find(x=>x.name.toLowerCase()===r.merchant.toLowerCase());
+   if(leak){leak.amount=r.total;leak.date=r.renewal||leak.date;leak.note=alert+'Updated from receipt.'}
+   else S.leaks.push({id:uid(),name:r.merchant,amount:r.total,cycle:'monthly',date:r.renewal||'',note:'From confirmed receipt.',status:'active'})}
+  [['renewal','renewal'],['warranty','warranty ends'],['returnDate','return deadline']].forEach(([k,lab])=>{
+   if(r[k]&&!S.dates.some(d=>d.title===r.merchant+' '+lab&&d.date===r[k]))
+    S.dates.push({id:uid(),title:r.merchant+' '+lab,type:'Tracked date',category:'Household',date:r[k],amount:r.total,decision:'Review before deadline',note:'From receipt vault.',status:'open'})});
+  if(r.warranty||r.returnDate)S.paperwork.push({id:uid(),title:r.merchant+' warranty / return paperwork',type:'Claim',date:r.returnDate||r.warranty,note:'Receipt saved in vault.',status:'inbox'});
+ }
+ save(`Saved receipt ${r.merchant} ${money(r.total)}${alert?' — '+alert:''}`);toast(alert||'Receipt saved and trackers updated')}
+
+
+function viewSetup(){const s=S.setup||{};
+ const card=(key,name,url,desc)=>`<div class="card"><h3>${name}</h3><p class="mut">${desc}</p>
+ <p><span class="pill ${s[key]==='connected'?'good':'warn'}">${esc(s[key]||'not connected')}</span></p>
+ <div class="actions" style="justify-content:flex-start"><a class="btn" href="${url}" target="_blank" rel="noopener">Open ${name} ↗</a>
+ <button class="btn ghost" onclick="setSetup('${key}','${s[key]==='connected'?'not connected':'connected'}')">${s[key]==='connected'?'Mark not connected':'Mark connected'}</button></div>
+ <p class="mut">Optional connection. HeartAura™ stores only your connected/not-connected mark here — no passwords, no account data pulled in.</p></div>`;
+ return`<h1>Setup</h1><p class="mut">Optional connections and your data controls. These live inside HeartAura™, not as sidebar tabs.</p>
+ <h2 class="sec">Connections</h2><div class="grid2">
+ ${card('estateguru','Estate Guru','https://my.estateguru.com/app/login','Estate planning documents and reviews. Use with Documents + People & Advisors: will, trust, POA, beneficiaries.')}
+ ${card('ra','Retirement Analyzer','https://www.retirementanalyzer.com/ra','Retirement analysis. Use with Date Radar + Capital Calendar: Roth windows, income dates, rollover decisions.')}
+ </div>
+ <h2 class="sec">Your data</h2><div class="card">
+ <p class="mut">Entries save in this browser on this device (${Object.values(S).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)} records). Export for backup or to move devices. Import replaces current data after confirmation.</p>
+ <div class="actions" style="justify-content:flex-start"><button class="btn" onclick="exportData()">Export JSON</button>
+ <label class="btn ghost" style="margin:0">Import JSON<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+ <button class="btn danger" onclick="clearData()">Clear all HeartAura data</button></div>
+ <label style="display:block;margin-top:16px">Setup notes<textarea id="setupNotes" rows="3" placeholder="Which accounts, review cadence, advisor coordination…">${esc(s.notes||'')}</textarea></label>
+ <button class="btn ghost" onclick="saveSetupNotes()">Save notes</button></div>`}
+function setSetup(k,v){S.setup=S.setup||{};S.setup[k]=v;save(`Setup ${k}: ${v}`)}
+function saveSetupNotes(){S.setup=S.setup||{};S.setup.notes=document.getElementById('setupNotes').value;save('Saved setup notes');toast('Saved')}
+function clearData(){if(!confirm('Clear ALL HeartAura dashboard data in this browser? Export first if you need a backup.'))return;
+ S={dates:[],household:[],paperwork:[],receipts:[],documents:[],people:[],leaks:[],holidayTasks:[],audit:[],setup:{estateguru:'not connected',ra:'not connected',notes:''}};save('Cleared all data');toast('Cleared')}
+
+/* ---------- import/export/render ---------- */
+function exportData(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='heartaura-export.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const data=JSON.parse(t);
+ if(!confirm('Replace current HeartAura data with this import?'))return;S=Object.assign(S,data);save('Imported HeartAura data');toast('Imported')}).catch(()=>alert('Import file not recognized'))}
+function render(){renderTabs();const v=document.getElementById('view');
+ v.innerHTML=tab==='overview'?viewOverview():tab==='dates'?viewDates():tab==='household'?viewHousehold():
+ tab==='holidays'?viewHolidays():tab==='paperwork'?viewPaperwork():tab==='receipts'?viewReceipts():
+ tab==='documents'?viewDocuments():tab==='people'?viewPeople():tab==='leaks'?viewLeaks():tab==='setup'?viewSetup():viewAudit()}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+render();setInterval(()=>{if(tab==='overview'||tab==='holidays')render()},3600000);
+</script></body></html>
