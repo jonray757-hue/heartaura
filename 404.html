@@ -414,7 +414,14 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;margin-top:.5rem}
 .cal-dow{color:var(--dim);font-size:.75rem;font-weight:800;text-align:center}
-.cal-cell{min-height:3.2rem;border:1px solid var(--border);border-radius:.6rem;padding:.3rem;font-size:.75rem;overflow:hidden}
+.cal-cell{min-height:3.2rem;border:1px solid var(--border);border-radius:.6rem;padding:.3rem;font-size:.75rem;overflow:hidden;background:var(--surface);color:var(--text)}
+.cal-cell.empty{background:transparent}
+.cal-nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.cal-nav-btns{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.cal-nav-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:.35rem .8rem;font-weight:700;cursor:pointer}
+.cal-nav-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cal-month-picker{width:auto;min-width:11rem;padding:.35rem .6rem}
+.cal-empty{margin:.7rem 0 0;padding:.8rem 1rem;border:1px dashed var(--border);border-radius:.8rem;color:var(--dim);background:rgba(201,162,39,.05)}
 .cal-cell.empty{border:0}
 .cal-cell.today{border-color:var(--gold);background:rgba(201,162,39,.08)}
 .cal-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.25rem;vertical-align:middle}
@@ -607,7 +614,7 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calMonth:T.slice(0,7), calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
@@ -1720,9 +1727,43 @@ function calNextDate(ev){
   }
   return d;
 }
-function calAgeTurning(ev){
+function calAgeTurning(ev,occDate){
   if(ev.kind!=="birthday"||!ev.birthYear) return null;
-  return Number(calNextDate(ev).slice(0,4))-Number(ev.birthYear);
+  return Number((occDate||calNextDate(ev)).slice(0,4))-Number(ev.birthYear);
+}
+function calMonthKey(y,m){ return y+"-"+String(m+1).padStart(2,"0"); }
+function calViewMonth(){
+  var now=new Date(), cur=calMonthKey(now.getFullYear(),now.getMonth());
+  var v=/^\d{4}-\d{2}$/.test(ui.calMonth||"")?ui.calMonth:cur;
+  return {key:v,y:Number(v.slice(0,4)),m:Number(v.slice(5,7))-1,current:cur};
+}
+function calShiftMonth(delta){
+  var v=calViewMonth(), d=new Date(v.y,v.m+delta,1);
+  ui.calMonth=calMonthKey(d.getFullYear(),d.getMonth());
+}
+function calMonthLabel(y,m){ return new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"}); }
+function calOccurrencesInMonth(ev,y,m){
+  if(!ev.date) return [];
+  var daysIn=new Date(y,m+1,0).getDate(), out=[];
+  var by=Number(ev.date.slice(0,4)), bm=Number(ev.date.slice(5,7))-1, bd=Number(ev.date.slice(8,10));
+  function push(day){ if(day>=1&&day<=daysIn) out.push(isoLocal(new Date(y,m,day))); }
+  if(ev.recurrence==="yearly"){ if(bm===m) push(Math.min(bd,daysIn)); }
+  else if(ev.recurrence==="monthly"){ if(y*12+m>=by*12+bm) push(Math.min(bd,daysIn)); }
+  else if(ev.recurrence==="weekly"){
+    var base=new Date(ev.date+"T00:00:00");
+    for(var day=1;day<=daysIn;day++){ var d=new Date(y,m,day);
+      if(d>=base&&Math.round((d-base)/86400000)%7===0) push(day); }
+  }
+  else if(by===y&&bm===m) push(bd);
+  return out;
+}
+function calMonthRows(y,m){
+  var rows=[];
+  (state.calendarEvents||[])
+    .filter(function(e){return (ui.calFilter==="all"||String(e.personId)===String(ui.calFilter))&&calEventVisible(e);})
+    .forEach(function(ev){ calOccurrencesInMonth(ev,y,m).forEach(function(occ){ rows.push({ev:ev,next:occ}); }); });
+  return rows.sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0;
+    if(da!==db) return da-db; return a.next.localeCompare(b.next)||a.ev.title.localeCompare(b.ev.title); });
 }
 function calChecklist(ev){
   if(ev.kind==="birthday") return ["Gift picked and bought","Card written and mailed in time","Dinner or celebration booked","Cake / flowers ordered"];
@@ -1759,32 +1800,44 @@ function calendarOverviewLine(){
     +(calAgeTurning(first.ev)?' (turning '+calAgeTurning(first.ev)+')':'')+'.';
 }
 function calMonthMini(){
-  var now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  var v=calViewMonth(), y=v.y, m=v.m, now=new Date();
   var first=new Date(y,m,1), startDow=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
-  var byDay={};
-  (state.calendarEvents||[]).filter(function(ev){return calEventVisible(ev)&&(ui.calFilter==="all"||String(ev.personId)===String(ui.calFilter));}).forEach(function(ev){
-    var next=calNextDate(ev);
-    if(Number(next.slice(0,4))===y&&Number(next.slice(5,7))===m+1){
-      var day=Number(next.slice(8,10)); (byDay[day]=byDay[day]||[]).push(ev);
-    }
-  });
+  var rows=calMonthRows(y,m), byDay={};
+  rows.forEach(function(x){ var day=Number(x.next.slice(8,10)); (byDay[day]=byDay[day]||[]).push(x); });
   var cells="";
-  for(var i=0;i<startDow;i++) cells+='<div class="cal-cell empty"></div>';
+  for(var i=0;i<startDow;i++) cells+='<div class="cal-cell empty" aria-hidden="true"></div>';
   for(var day=1;day<=daysIn;day++){
-    var evs=byDay[day]||[];
-    cells+='<div class="cal-cell'+(day===now.getDate()?' today':'')+'"><b>'+day+'</b>'
-      +evs.slice(0,2).map(function(ev){ var mem=calMember(ev.personId);
-        return '<span class="cal-dot" style="background:'+esc(mem?mem.color:"#c9a227")+'" title="'+esc(ev.title)+'"></span><span class="cal-mini-title">'+esc(ev.title)+'</span>';}).join("")
+    var evs=byDay[day]||[], isToday=(y===now.getFullYear()&&m===now.getMonth()&&day===now.getDate());
+    cells+='<div class="cal-cell'+(isToday?' today':'')+'"><b>'+day+'</b>'
+      +evs.slice(0,2).map(function(x){ var mem=calMember(x.ev.personId);
+        return '<span class="cal-dot" style="background:'+esc(mem?mem.color:"#c9a227")+'" title="'+esc(x.ev.title)+'"></span><span class="cal-mini-title">'+esc(x.ev.title)+'</span>';}).join("")
       +(evs.length>2?'<span class="cal-mini-title">+'+(evs.length-2)+' more</span>':'')+'</div>';
   }
-  return '<section class="panel" aria-label="Month view"><h3 class="serif" style="margin-top:0">'
-    +now.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</h3>'
+  var member=ui.calFilter==="all"?null:calMember(Number(ui.calFilter));
+  var who=member?member.name:"the family";
+  var opts="";
+  for(var k=-24;k<=24;k++){ var d=new Date(now.getFullYear(),now.getMonth()+k,1), key=calMonthKey(d.getFullYear(),d.getMonth());
+    opts+='<option value="'+key+'"'+(key===v.key?" selected":"")+'>'+calMonthLabel(d.getFullYear(),d.getMonth())+'</option>'; }
+  if(v.key<calMonthKey(now.getFullYear()-2,now.getMonth())||v.key>calMonthKey(now.getFullYear()+2,now.getMonth()))
+    opts='<option value="'+v.key+'" selected>'+calMonthLabel(y,m)+'</option>'+opts;
+  return '<section class="panel" aria-label="Month view">'
+    +'<div class="cal-nav"><h3 class="serif" style="margin:0">'+calMonthLabel(y,m)
+    +(member?' <span class="cal-hint">· '+esc(member.name)+' only</span>':'')+'</h3>'
+    +'<div class="cal-nav-btns">'
+    +'<button type="button" class="cal-nav-btn" data-action="cal-month-prev" aria-label="Previous month">‹ Prev</button>'
+    +'<button type="button" class="cal-nav-btn" data-action="cal-month-today">Today</button>'
+    +'<button type="button" class="cal-nav-btn" data-action="cal-month-next" aria-label="Next month">Next ›</button>'
+    +'<label class="sr-only" for="cal-month-picker">Jump to month</label>'
+    +'<select id="cal-month-picker" class="inp cal-month-picker" aria-label="Jump to month">'+opts+'</select>'
+    +'</div></div>'
     +'<div class="cal-grid cal-dow">'+["Su","Mo","Tu","We","Th","Fr","Sa"].map(function(d){return '<div>'+d+'</div>';}).join("")+'</div>'
-    +'<div class="cal-grid">'+cells+'</div></section>';
+    +'<div class="cal-grid">'+cells+'</div>'
+    +(rows.length?'':'<p class="cal-empty">No events for '+esc(who)+' in '+calMonthLabel(y,m)+' — Aura can add one below, or tap Next to keep looking.</p>')
+    +'</section>';
 }
 function calEventHTML(x){
   var ev=x.ev, member=calMember(ev.personId), open=ui.openCal===ev.id;
-  var age=calAgeTurning(ev);
+  var age=calAgeTurning(ev,x.next);
   var h='<article class="conn-card" style="border-left:6px solid '+esc(member?member.color:"#c9a227")+'">'
    +'<span class="conn-status'+(daysUntil(x.next)<=7?" on":"")+'">'+(x.ev.status==="done"?"Done":(daysUntil(x.next)<0?Math.abs(daysUntil(x.next))+"d overdue":countdownLabel(daysUntil(x.next))))+' · '+fmtDate(x.next)+'</span>'
    +'<h3>'+esc(ev.title)+(age?' — turning '+age:'')+'</h3>'
@@ -1869,13 +1922,10 @@ function calPeopleHTML(members){
 function calendarHTML(){
   var members=state.familyMembers||[];
   var f=ui.calForm, mf=ui.memberForm;
-  var rows=(state.calendarEvents||[])
-    .filter(function(e){return (ui.calFilter==="all"||String(e.personId)===String(ui.calFilter))&&calEventVisible(e);})
-    .map(function(e){return {ev:e,next:calNextDate(e)};})
-    .sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0; if(da!==db) return da-db; return a.next.localeCompare(b.next); });
-  var groups=[["This week",rows.filter(function(x){return daysUntil(x.next)<=7;})],
-              ["This month",rows.filter(function(x){var d=daysUntil(x.next);return d>7&&d<=31;})],
-              ["Later",rows.filter(function(x){return daysUntil(x.next)>31;})]];
+  var vm=calViewMonth();
+  var rows=calMonthRows(vm.y,vm.m);
+  var vmMember=ui.calFilter==="all"?null:calMember(Number(ui.calFilter));
+  var groups=[[calMonthLabel(vm.y,vm.m)+(vmMember?" — "+vmMember.name:"")+" dates",rows]];
   var h='<div class="stack"><section aria-label="Family calendar"><div class="sec-head"><h2 class="serif dsec">Family Calendar</h2></div>'
    +'<p class="muted" style="margin-top:.25rem">Each person, their color, their calendars — Dad’s Gmail and Calendly, Mom’s Gmail and work, each kid’s own. Aura counts every date down with a checklist.</p>'
    +(ui.calMsg?'<p role="status" class="msg">'+esc(ui.calMsg)+'</p>':'')
@@ -1891,7 +1941,7 @@ function calendarHTML(){
     h+='<section aria-label="'+g[0]+'"><h2 class="serif dsec">'+g[0]+'</h2><div class="conn-grid">'
      +g[1].map(calEventHTML).join("")+'</div></section>';
   });
-  if(!rows.length) h+='<p class="muted">No family dates yet. Add a birthday, anniversary, appointment, or school date below and Aura starts the countdown.</p>';
+  if(!rows.length) h+='<p class="muted">No '+(vmMember?esc(vmMember.name)+" ":"")+'dates in '+calMonthLabel(vm.y,vm.m)+'. Use Prev / Next / Today above, tap All family, or add a date below and Aura starts the countdown.</p>';
   /* Family members */
   h+='<section class="panel" aria-label="Family members"><h2 class="serif" style="margin-top:0">Family members</h2>';
   if(members.length) h+='<ul class="auditlog">'+members.map(function(m){
@@ -3131,6 +3181,9 @@ document.addEventListener("click",function(e){
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
   else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
   else if(action==="cal-filter"){ var cfv=el.getAttribute("data-v"); ui.calFilter=(cfv!=="all"&&String(ui.calFilter)===String(cfv))?"all":cfv; ui.calSourceFilter="all"; render(true); }
+  else if(action==="cal-month-prev"){ calShiftMonth(-1); render(true); }
+  else if(action==="cal-month-next"){ calShiftMonth(1); render(true); }
+  else if(action==="cal-month-today"){ ui.calMonth=todayIso().slice(0,7); render(true); }
   else if(action==="cal-toggle"){ ui.openCal=ui.openCal===id?null:id; render(true); }
   else if(action==="cal-edit"){ var cev=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
     if(cev){ ui.calEditing=cev; ui.calForm={title:cev.title,personId:cev.personId||"",kind:cev.kind,date:cev.date,recurrence:cev.recurrence,birthYear:cev.birthYear||"",notes:cev.notes||""};
@@ -3805,6 +3858,7 @@ document.addEventListener("input",function(e){
 });
 document.addEventListener("change",function(e){
   if(e.target.id==="receipt-month"){ ui.monthFilter=e.target.value; render(true); }
+  if(e.target.id==="cal-month-picker"){ ui.calMonth=e.target.value; render(true); }
   if(e.target.id==="hh-area"){
     captureForms();
     var def=HOUSEHOLD_AREAS.filter(function(a){return a.id===ui.hhForm.area;})[0];
@@ -4120,7 +4174,11 @@ function seedDemo(){
     cev("Last day of senior year",fam[2],"school",seniorYear,"once",null,"finals, cap and gown, thank-you notes."),
     cev("First day of school",fam[3],"school",nextAnnual(7,25),"yearly",null,"supplies and forms before the rush."),
     cev("Family vacation",null,"family",vacation,"yearly",null,"flights and lodging booked early."),
-    cev("Work trip",fam[0],"work",addDays(t,18),"once",null,"household cover arranged.")];
+    cev("Work trip",fam[0],"work",addDays(t,18),"once",null,"household cover arranged."),
+    cev("Dad — January planning day",fam[0],"work",nextAnnual(0,6),"once",null,"year-ahead goals, calendar setup, first-quarter dates."),
+    cev("Mom — dentist checkup",fam[1],"medical",nextAnnual(0,12),"once",null,"cleaning, coverage checked, questions list ready."),
+    cev("Sam — winter school concert",fam[3],"school",nextAnnual(0,24),"once",null,"outfit ready, photos planned, arrive early."),
+    cev("Mia — senior year check-in",fam[2],"school",nextAnnual(0,20),"once",null,"finals plan, cap and gown sizes, thank-you list.")];
   state.calendarEvents.forEach(syncCalendarToRadar);
   state.calendarConnections=[
     {id:nid(),personId:fam[0].id,provider:"google",label:"alex.dad@example.com",calendarName:"Dad — Gmail",color:fam[0].color,permission:"view-add",visible:true,status:"example",lastSync:new Date().toISOString()},
@@ -4131,11 +4189,11 @@ function seedDemo(){
   var ccDemo=state.calendarConnections;
   state.calendarEvents.forEach(function(ev){
     if(ev.title==="Work trip") ev.sourceId=ccDemo[1].id;
-    else if(ev.title==="Anniversary"||ev.title==="Mom's birthday") ev.sourceId=ccDemo[2].id;
-    else if(ev.title==="Last day of senior year"||ev.title==="Mia's birthday") ev.sourceId=ccDemo[4].id;
+    else if(ev.title==="Anniversary"||ev.title==="Mom's birthday"||ev.title.indexOf("Mom —")===0) ev.sourceId=ccDemo[2].id;
+    else if(ev.title==="Last day of senior year"||ev.title==="Mia's birthday"||ev.title.indexOf("Mia —")===0) ev.sourceId=ccDemo[4].id;
     else if(ev.personId===fam[0].id) ev.sourceId=ccDemo[0].id;
   });
-  ui.calFilter="all"; ui.calSourceFilter="all"; ui.calConnOpen=false; ui.calEditing=null; ui.memberEditing=null; ui.openCal=null; ui.calMsg="";
+  ui.calFilter="all"; ui.calSourceFilter="all"; ui.calMonth=todayIso().slice(0,7); ui.calConnOpen=false; ui.calEditing=null; ui.memberEditing=null; ui.openCal=null; ui.calMsg="";
     state.connections={
     "gmail":{status:"connected",method:"example",demo:true,lastSync:new Date().toISOString(),note:"Example — bills and school forms spotted"},
     "google-calendar":{status:"connected",method:"example",demo:true,personId:fam[1].id,lastSync:new Date().toISOString(),note:"Jordan (Mom)’s calendar · Example — family events on Date Radar"},
