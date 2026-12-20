@@ -371,6 +371,13 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .demo-banner{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-top:1rem;border:1px solid rgba(201,162,39,.55);background:var(--surface);border-radius:1rem;padding:1rem}
 .demo-banner p{margin:0;font-size:.875rem;color:var(--dim);max-width:44rem}
 .demo-banner strong{color:var(--gold)}
+.client-banner{border-color:rgba(201,162,39,.8)}
+.client-badge{display:inline-flex;align-items:center;justify-content:center;min-width:2.2rem;height:2.2rem;padding:0 .45rem;border-radius:999px;background:var(--gold);color:#0b1730;font-weight:800;letter-spacing:.06em}
+.wizard{margin-top:1rem;border:1px solid rgba(201,162,39,.55);background:var(--surface);border-radius:1rem;padding:1.1rem}
+.wizard h2{margin:.2rem 0}.wizard .steps{color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.75rem}
+.wizard label{display:block;margin:.7rem 0}.wizard input[type=text],.wizard input[type=date]{width:100%;margin-top:.3rem}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin:.8rem 0}
+.perm-grid label{border:1px solid var(--line,#334);border-radius:.7rem;padding:.7rem;margin:0}
 </style>
 </head>
 <body>
@@ -493,17 +500,34 @@ var HOLIDAY_CATEGORY_LABELS={gifts:"Gifts & cards",travel:"Travel",food:"Food & 
    (?view=dashboard&owner=1, used by the Command Center) starts blank —
    no demo seed — ready for the owner to fill in. Overview is unchanged. */
 var T = todayIso();
+var CLIENT_INITIALS = (function(){
+  try{
+    var q=new URLSearchParams(window.location.search).get("client");
+    if(q && /^[a-zA-Z]{2,4}$/.test(q)) return q.toUpperCase();
+    var seg=window.location.pathname.split("/").filter(Boolean).map(function(x){try{return decodeURIComponent(x);}catch(_){return x;}});
+    var cand=null;
+    if(seg[0]==="heartaura" && seg[1]) cand=seg[1];
+    else if(seg[0] && !/\./.test(seg[0])) cand=seg[0];
+    if(cand && /^[a-zA-Z]{2,4}$/.test(cand) && ["index","dashboard","heartaura","host"].indexOf(cand.toLowerCase())<0) return cand.toUpperCase();
+  }catch(_){}
+  return null;
+})();
+var CLIENT_MODE = !!CLIENT_INITIALS;
 var OWNER_MODE = (function(){
   try{
+    if(CLIENT_MODE) return true;
     if(new URLSearchParams(window.location.search).get("owner")==="1") return true;
     return /(?:^|[?&#/])owner=1(?:&|$)/.test(window.location.hash||"");
-  }catch(_){ return false; }
+  }catch(_){ return CLIENT_MODE; }
 })();
 var DEMO_MODE = !OWNER_MODE;
+var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase()+":v1" : (OWNER_MODE ? "heartaura:owner:v1" : null);
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], audit:[], waitlist:[]
+  receipts:[], holidayTasks:[], audit:[], waitlist:[],
+  client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
+    advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
 var ui = {
   auditAnswers:[null,null,null,null,null,null], plan:"household", waitMsg:"",
@@ -519,9 +543,97 @@ var ui = {
   customEditingKey:null, customForm:{name:"",date:""},
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
-  receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0
+  receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
+  clientMsg:"", wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
+function saveClient(){
+  if(!STORAGE_KEY) return;
+  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,
+    receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
+    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit})); }catch(_){}
+}
+function loadClient(){
+  if(!STORAGE_KEY) return false;
+  try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
+    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+    if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
+    if(d.client) state.client=Object.assign(state.client,d.client);
+    if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
+    return true;
+  }catch(_){ return false; }
+}
+function clientInviteLink(){
+  if(CLIENT_INITIALS){
+    if(window.location.hostname.indexOf("comcenter")===0) return "https://comcenter.harrisassurancegroup.com/heartaura/"+CLIENT_INITIALS.toLowerCase();
+    return "http://heartaura.harrisassurancegroup.com/"+CLIENT_INITIALS.toLowerCase();
+  }
+  return window.location.href;
+}
+function advisorPermsHTML(){
+  var labels={dates:"Important dates",paperwork:"Paperwork queue",household:"Household board",receipts:"Receipts",vault:"Vault documents"};
+  return '<div class="perm-grid">'+Object.keys(labels).map(function(k){
+    return '<label><input type="checkbox" data-perm="'+k+'" '+(state.client.advisorPermissions[k]?"checked":"")+'> '+labels[k]+'</label>';}).join("")+'</div>'
+    +'<p class="muted">Advisor permissions placeholder: these choices save on this device and will control what your advisor can see when accounts connect. Nothing is shared yet.</p>';
+}
+function clientBannerHTML(){
+  if(!CLIENT_MODE) return "";
+  var name=state.client.householdName||("Household "+CLIENT_INITIALS);
+  return '<div class="demo-banner client-banner" role="note"><p><span class="client-badge">'+esc(CLIENT_INITIALS)+'</span> '
+    +'<strong>Welcome'+(CLIENT_INITIALS==="RM"?' Richard':'')+' — '+esc(name)+', your Heartaura.</strong> Blank client dashboard, saved on this device under '+esc(CLIENT_INITIALS)+'. '
+    +'Invite link: '+esc(clientInviteLink())+(ui.clientMsg?' <strong>'+esc(ui.clientMsg)+'</strong>':'')+'</p>'
+    +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="copy-invite">Copy invite link</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="client-setup">Setup wizard</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="export">Export</button>'
+    +'<label class="btn-ghostw-sm" style="cursor:pointer">Import<input id="client-import" type="file" accept="application/json,.json" hidden></label>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="reset-client">Reset client</button></div></div>'
+    + wizardHTML();
+}
+function wizardHTML(){
+  if(!CLIENT_MODE || state.client.setupDone) return "";
+  var step=state.client.setupStep||1, w=ui.wiz;
+  var h='<section class="wizard" aria-label="Client setup wizard"><p class="steps">Setup wizard · Step '+step+' of 5 · '+esc(CLIENT_INITIALS)+'</p>';
+  if(step===1) h+='<h2 class="serif">Name your household</h2><label>Household name<input id="wiz-household" type="text" value="'+esc(state.client.householdName)+'" placeholder="e.g. The Doe household"></label><label>Your name<input id="wiz-name" type="text" value="'+esc(w.name)+'" placeholder="First and last name"></label>';
+  else if(step===2) h+='<h2 class="serif">Who Heartaura coordinates with</h2><label>Spouse / partner<input id="wiz-spouse" type="text" value="'+esc(w.spouse)+'" placeholder="Optional"></label><label>Advisor / CPA / attorney<input id="wiz-advisor" type="text" value="'+esc(w.advisor)+'" placeholder="Optional"></label>';
+  else if(step===3) h+='<h2 class="serif">First things to watch</h2><label>First bill or subscription<input id="wiz-bill" type="text" value="'+esc(w.bill)+'" placeholder="e.g. Car insurance"></label><label>Bill due date<input id="wiz-bill-date" type="date" value="'+esc(w.billDate)+'"></label><label>Important date<input id="wiz-date-title" type="text" value="'+esc(w.dateTitle)+'" placeholder="e.g. Mom\'s birthday"></label><label>Date<input id="wiz-date-due" type="date" value="'+esc(w.dateDue)+'"></label>'
+    +'<label><input type="checkbox" id="wiz-starter-holiday" '+(w.starters.holiday?"checked":"")+'> Holiday countdown checklist</label><label><input type="checkbox" id="wiz-starter-shopping" '+(w.starters.shopping?"checked":"")+'> Shopping & pantry starter</label><label><input type="checkbox" id="wiz-starter-paperwork" '+(w.starters.paperwork?"checked":"")+'> Paperwork inbox starter</label>';
+  else if(step===4) h+='<h2 class="serif">What your advisor may see</h2>'+advisorPermsHTML();
+  else h+='<h2 class="serif">Your invite link</h2><p>Share this link with your household. It opens this same '+esc(CLIENT_INITIALS)+' dashboard.</p><p><strong>'+esc(clientInviteLink())+'</strong></p><button type="button" class="btn-gold-sm" data-action="copy-invite">Copy invite link</button>';
+  h+='<div class="btnrow2" style="margin-top:1rem">'
+    +(step>1?'<button type="button" class="btn-ghostw-sm" data-action="wiz-back">Back</button>':'')
+    +(step<5?'<button type="button" class="btn-gold-sm" data-action="wiz-next">Next</button>':'<button type="button" class="btn-gold-sm" data-action="wiz-finish">Finish setup</button>')
+    +'<button type="button" class="btn-ghostw-sm" data-action="wiz-skip">Skip for now</button></div></section>';
+  return h;
+}
+function captureWizard(){
+  var w=ui.wiz;
+  if(document.getElementById("wiz-household")) state.client.householdName=val("wiz-household");
+  if(document.getElementById("wiz-name")) w.name=val("wiz-name");
+  if(document.getElementById("wiz-spouse")) w.spouse=val("wiz-spouse");
+  if(document.getElementById("wiz-advisor")) w.advisor=val("wiz-advisor");
+  if(document.getElementById("wiz-bill")) w.bill=val("wiz-bill");
+  if(document.getElementById("wiz-bill-date")) w.billDate=val("wiz-bill-date");
+  if(document.getElementById("wiz-date-title")) w.dateTitle=val("wiz-date-title");
+  if(document.getElementById("wiz-date-due")) w.dateDue=val("wiz-date-due");
+  ["holiday","shopping","paperwork"].forEach(function(k){var el=document.getElementById("wiz-starter-"+k); if(el) w.starters[k]=el.checked;});
+}
+function finishWizard(){
+  captureWizard(); var w=ui.wiz;
+  function addPerson(name,role,relation){ if(name && !state.people.some(function(p){return p.name.toLowerCase()===name.toLowerCase();}))
+    state.people.push({id:nid(),name:name,role:role,relation:relation,contact:"",notes:"Added in setup wizard."}); }
+  addPerson(w.name.trim(),"owner","Household"); addPerson(w.spouse.trim(),"spouse","Spouse / partner"); addPerson(w.advisor.trim(),"advisor","Advisor");
+  if(w.bill.trim() && !state.household.some(function(x){return x.title.toLowerCase()===w.bill.trim().toLowerCase();}))
+    state.household.push({id:nid(),title:w.bill.trim(),area:"bills",kind:"bill",dueDate:w.billDate||"",amount:null,recurrence:"monthly",details:"Added in setup wizard.",status:"open"});
+  if(w.dateTitle.trim() && w.dateDue && !state.dates.some(function(x){return x.title.toLowerCase()===w.dateTitle.trim().toLowerCase();}))
+    state.dates.push({id:nid(),title:w.dateTitle.trim(),category:"family",dueDate:w.dateDue,valueAtStake:null,owner:"",notes:"Added in setup wizard.",status:"watching"});
+  if(w.starters.shopping && !state.household.some(function(x){return x.title==="Weekly shopping & pantry list";}))
+    state.household.push({id:nid(),title:"Weekly shopping & pantry list",area:"shopping",kind:"shopping",dueDate:"",amount:null,recurrence:"weekly",details:"Starter from setup wizard.",status:"open"});
+  if(w.starters.paperwork && !state.paperwork.some(function(x){return x.title==="Paperwork inbox";}))
+    state.paperwork.push({id:nid(),title:"Paperwork inbox",kind:"form",dueDate:"",amount:null,details:"Drop forms here; Heartaura prepares, you approve.",status:"inbox"});
+  state.client.setupDone=true; state.client.setupStep=5;
+  logAudit("Client setup wizard finished for "+CLIENT_INITIALS+"."); ui.clientMsg="Setup saved on this device.";
+}
 function sortedDates(){ return state.dates.slice().sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);}); }
 
 /* Holidays */
@@ -784,7 +896,7 @@ function dashboardHTML(){
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
   var nh=nextHoliday();
-  var h='<main class="wrap dash"><div class="dash-head"><div><h1 class="serif">Good day. Heartaura is watching.</h1>'
+  var h='<main class="wrap dash"><div class="dash-head"><div><h1 class="serif">'+(CLIENT_MODE?esc(CLIENT_INITIALS)+' — Good day. Heartaura is watching.':'Good day. Heartaura is watching.')+'</h1>'
     +'<p>Alerts at 180 / 90 / 30 / 7 days. Heartaura prepares — you approve.</p></div>'
     +'<label class="sr-only" for="dash-search">Search dates, paperwork, household, people</label>'
     +'<input id="dash-search" class="search" placeholder="Search dates, bills, shopping…" value="'+esc(state.search)+'"></div>'
@@ -793,7 +905,7 @@ function dashboardHTML(){
         +'This sample family shows Heartaura working: bills, shopping, holidays, receipts, paperwork, dates, people, and the vault. '
         +'Edit or remove anything and try every tab — your own household starts blank, ready for your family.</p>'
         +'<button type="button" class="btn-gold-sm" data-action="reset-demo">Reset demo</button></div>'
-      : '')
+      : clientBannerHTML())
     +'<div class="tabs" role="tablist" aria-label="Dashboard sections">'
     + tabs.map(function(t){
       var badge="";
@@ -1595,7 +1707,7 @@ function advisorHTML(){
   var awaiting=state.paperwork.filter(function(p){return p.status==="prepared"||p.status==="inbox";});
   var missing=state.documents.filter(function(d){return d.status!=="have";});
   var total=capital.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
-  return '<div class="stack"><section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
+  return '<div class="stack">'+(CLIENT_MODE?'<section class="panel"><h3 class="serif">Advisor permissions — '+esc(CLIENT_INITIALS)+'</h3>'+advisorPermsHTML()+'</section>':'')+'<section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
     +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you.</p>'
     +(advisors.length?'<p class="coord">Coordinating with: '+esc(advisors.map(function(a){return a.name+" ("+ROLE_LABELS[a.role]+")";}).join(" · "))+'</p>':'')
     + advisors.map(function(a){
@@ -1767,7 +1879,7 @@ function rollForward(item){
 function render(keepScroll){
   var y=window.scrollY;
   var header='<header class="top"><div class="wrap">'
-    +'<button type="button" class="lockup" data-action="view" data-v="landing" aria-label="Heartaura home">'+mark(40)+'<span class="serif">Heartaura</span></button>'
+    +'<button type="button" class="lockup" data-action="view" data-v="landing" aria-label="Heartaura home">'+mark(40)+'<span class="serif">Heartaura</span>'+(CLIENT_MODE?' <span class="client-badge">'+esc(CLIENT_INITIALS)+'</span>':'')+'</button>'
     +'<nav class="main" aria-label="Main">'
     +'<button type="button" class="pill '+(state.view==="landing"?"on":"off")+'" data-action="view" data-v="landing">Overview</button>'
     +'<button type="button" class="pill '+(state.view==="dashboard"?"dash-on":"dash-off")+'" data-action="view" data-v="dashboard">Dashboard</button>'
@@ -1784,7 +1896,7 @@ function render(keepScroll){
   document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML())+confirmHtml;
   if(ui.confirmDelete){ var cb=document.getElementById("confirm-cancel"); if(cb) cb.focus(); }
   if(keepScroll) window.scrollTo(0,y);
-  tickClocks();
+  tickClocks(); saveClient();
 }
 function val(id){ var el=document.getElementById(id); return el?el.value:""; }
 function captureForms(){
@@ -1837,6 +1949,15 @@ function askDelete(kind,id,title,desc,confirmLabel,key){
 }
 function executeDelete(c){
   var id=c.id;
+  if(c.kind==="reset-client"){
+    state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
+    state.receipts=[];state.holidayTasks=[];state.audit=[];ui.customHolidays=[];
+    state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
+      advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}};
+    ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
+    try{localStorage.removeItem(STORAGE_KEY);}catch(_){}
+    ui.clientMsg="Client reset. Blank dashboard ready."; return;
+  }
   if(c.kind==="reset-demo"){
     seedDemo();
     state.search=""; ui.holidayKey=null; ui.holidayNotes=""; ui.holidayMsg="";
@@ -1909,6 +2030,20 @@ document.addEventListener("click",function(e){
     if(ui.confirmDelete) executeDelete(ui.confirmDelete);
     ui.confirmDelete=null; render(true);
   }
+  else if(action==="copy-invite"){
+    var link=clientInviteLink();
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){ui.clientMsg="Invite link copied.";render(true);},function(){window.prompt("Copy your invite link:",link);}); }
+    else window.prompt("Copy your invite link:",link);
+  }
+  else if(action==="client-setup"){ state.client.setupDone=false; state.client.setupStep=1; render(true); }
+  else if(action==="wiz-next"){ captureWizard(); state.client.setupStep=Math.min(5,(state.client.setupStep||1)+1); render(true); }
+  else if(action==="wiz-back"){ captureWizard(); state.client.setupStep=Math.max(1,(state.client.setupStep||1)-1); render(true); }
+  else if(action==="wiz-skip"){ captureWizard(); state.client.setupDone=true; ui.clientMsg="Setup skipped — reopen anytime."; render(true); }
+  else if(action==="wiz-finish"){ finishWizard(); render(true); }
+  else if(action==="reset-client"){
+    askDelete("reset-client",null,"Reset client "+CLIENT_INITIALS+"?",
+      "This clears this client's saved dashboard on this device and returns to a blank setup. Export first if you need a copy.","Reset client");
+  }
   else if(action==="reset-demo"){
     askDelete("reset-demo",null,"Reset the demo?",
       "This restores the example household and removes any changes you made in this demo session.","Reset demo");
@@ -1919,12 +2054,12 @@ document.addEventListener("click",function(e){
   else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
   else if(action==="plan"){ ui.plan=el.getAttribute("data-plan"); render(true); }
   else if(action==="export"){
-    var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),dates:state.dates,paperwork:state.paperwork,
+    var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
       auditLog:state.audit},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
-    a.href=url; a.download="heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
+    a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
   else if(action==="add-pack"){
     var pack=TEMPLATE_PACKS[Number(el.getAttribute("data-i"))];
@@ -2392,11 +2527,29 @@ document.addEventListener("change",function(e){
     render(true);
   }
 });
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.getAttribute&&e.target.getAttribute("data-perm")){
+    state.client.advisorPermissions[e.target.getAttribute("data-perm")]=e.target.checked;
+    ui.clientMsg="Advisor permissions saved."; saveClient(); return;
+  }
+  if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
+    var reader=new FileReader();
+    reader.onload=function(){ try{ var d=JSON.parse(reader.result);
+      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","audit"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+      if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
+      if(d.client) state.client=Object.assign(state.client,d.client);
+      if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
+      ui.clientMsg="Import complete."; logAudit("Client data imported."); render(true);
+    }catch(_){ ui.clientMsg="Import failed — choose a Heartaura export JSON."; render(true); } };
+    reader.readAsText(e.target.files[0]);
+  }
+});
 /* Deep link: ?view=dashboard or #dashboard opens straight into the dashboard
    (Command Center embeds dashboard-first). Overview stays the public default.
    Optional tab: ?view=dashboard&tab=receipts or #dashboard/receipts. */
 function applyDeepLink(){
   try{
+    if(CLIENT_MODE){ state.view="dashboard"; return true; }
     var params=new URLSearchParams(window.location.search);
     var hashParts=(window.location.hash||"").replace(/^#/,"").split("/");
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
@@ -2581,7 +2734,7 @@ function seedDemo(){
   ui.htForm={title:"",dueDate:"",details:"",category:"other"};
   ui.customForm={name:"",date:""};
 }
-if(DEMO_MODE) seedDemo();
+if(DEMO_MODE) seedDemo(); else loadClient();
 
 applyDeepLink();
 render();
