@@ -529,7 +529,7 @@ var MODULES=[
    Add a feature here and it appears there automatically. */
 var FEATURES=[
  {id:"ask-aura",name:"Ask Aura",tab:"aura",blurb:"Chat with Aura, upload paperwork, get setup help when you are stuck.",cta:"Ask Aura"},
- {id:"muse-backend",name:"Step 1 — Get Muse",tab:"aura",blurb:"Muse is the backend behind your HeartAura build. Sign up with our referral link/code first, then set up HeartAura.",cta:"Start onboarding"},
+ {id:"muse-backend",name:"Step 1 — Get Muse",tab:"aura",blurb:"Muse is the backend behind your HeartAura build. Sign up with our referral link/code first, get into Chrome + Muse extension, then set up HeartAura.",cta:"Start onboarding"},
  {id:"call-desk",name:"Aura Call Desk",tab:"calldesk",blurb:"Your Aura call queue and history — briefs, reschedule, and cancel in one place.",cta:"Open Call Desk"},
  {id:"never-hold",name:"Never Sit On Hold Again",tab:"hold",blurb:"Common Numbers dropdown plus Recent Numbers history with one-tap redial — Aura waits on hold, you take the human.",cta:"Queue a hold call"},
  {id:"family-calendar",name:"Family Calendar",tab:"calendar",blurb:"Dad, Mom, and each kid with their own color lane and multiple connected calendars — Gmail, work, Calendly.",cta:"Open Family Calendar"},
@@ -541,6 +541,7 @@ var FEATURES=[
  {id:"connections-import",name:"Connections & Import",tab:"connections",blurb:"Connect email, calendar, money, and document accounts — or import CSV, .ics, and statements today.",cta:"Connect accounts"},
  {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
  {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
+ {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, renewals, and callback-ready — email, SMS, push, or a call from Aura, on your lead times.",cta:"Set my alerts"},
  {id:"finance",name:"Finance — In, Out, What's Left",tab:"finance",blurb:"Simple monthly money: income in, expenses out, what's left — type the numbers or upload a paystub, tax return, or bank statement.",cta:"Open Finance"},
  {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
  {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices locked for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
@@ -672,6 +673,9 @@ var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
   receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[],
+  alertPrefs:{channels:{email:true,sms:true,push:false,call:false},
+    categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
+    leadTimes:{"7d":true,"1d":true,"1h":false},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"},
   client:{initials:CLIENT_INITIALS||"",householdName:CLIENT_INITIALS==="RM"?"Richard Matias household":"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:true,paperwork:true,household:false,receipts:false,vault:false}}
 };
@@ -691,7 +695,7 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  legalEditing:null, legalMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
+  legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
   clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calFull:false, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
@@ -699,7 +703,7 @@ function logAudit(message){ state.audit.unshift({id:nid(),message:message,create
 function saveClient(){
   if(!STORAGE_KEY) return;
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,alertPrefs:state.alertPrefs,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections})); }catch(_){}
 }
@@ -708,6 +712,7 @@ function loadClient(){
   try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
     ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
+    if(d.alertPrefs&&typeof d.alertPrefs==="object") state.alertPrefs=Object.assign(state.alertPrefs,d.alertPrefs);
     if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
     if(d.client) state.client=Object.assign(state.client,d.client);
@@ -1101,7 +1106,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"],["finance","Finance"],["legal","Legal"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -1146,6 +1151,7 @@ function dashboardHTML(){
   else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p>'
       +auraCallHistoryHTML()+'<iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
   else if(state.tab==="advisor") h+=advisorHTML();
+  else if(state.tab==="alerts") h+=alertsHTML();
   else if(state.tab==="finance") h+=financeHTML();
   else if(state.tab==="legal") h+=legalHTML();
   return h+'</main>';
@@ -1384,7 +1390,7 @@ var AURA_QUICK=[
 var AURA_KB=[
  [["court","hearing","legalshield","attorney","lawyer","filing deadline","will","power of attorney"],"Legal: I track court dates, hearings, filing deadlines and documents for you and family — tracking only, no legal advice; a licensed attorney advises. We partner with LegalShield: provider attorneys, document review, will preparation. Simple numbers: attorney $150–$300/hr vs LegalShield about $29.95/month. What date are we tracking first?","legal","Open Legal"],
  [["price","cost","pricing","founding","plan","household plan","wealth"],"Founding pricing: Household $9.99/mo (regular $20), Wealth $19.99/mo (regular $49, includes Business Suit), Advisor-VPFO $199. No hero pricing games — claim founding on the waitlist. Which fits your household?","overview","See offerings"],
- [["muse","referral code","step 1","backend","tokens"],"Step 1 is Muse, your HeartAura backend: sign up at muse.ai/join with code G0ARHX, redeem in Settings within 48 hours and we both get 1 billion Muse tokens. Mobile Settings > Redeem referral code; muse.ai Settings > General > Usage. Then Step 2, set up HeartAura here.","aura","Step 1 onboarding"],
+ [["muse","referral code","step 1","backend","tokens"],"Step 1 is Muse, your HeartAura backend: sign up at muse.ai/join with code G0ARHX, redeem in Settings within 48 hours and we both get 1 billion Muse tokens. Mobile Settings > Redeem referral code; muse.ai Settings > General > Usage. Then Step 1b: install Google Chrome (google.com/chrome), add official Muse from Meta extension (muse.ai/chrome-extension), sign in same Muse account, pin it, test on any page — so websites/forms do not hang you up. Then Step 2, set up HeartAura here.","aura","Step 1 onboarding"],
  [["income","expense","paystub","tax return","bank statement","cash flow","budget","what's left"],"Finance is simple: income in, expenses out, what's left each month, with a short summary paragraph. Put simple numbers in, or upload a paystub, tax return, or bank statement — I find income candidates and you confirm before anything saves. What's coming in each month, roughly? Range is fine.","finance","Open Finance"],
  [["business","invoice","vendor","payroll","license renewal"],"Business Suit lives in Wealth: invoices, receipts, vendor bills, license/insurance/tax/renewal dates on Date Radar, payroll and quarterly tax reminders, Never on Hold vendor calls, paperwork vault, Weekly Brief home + business. What business date must never slip?","business","Open Business Suit"],
  [["roth","annuity","401k","401(k)","rollover","pension","social security","retire"],"Education only here: I can explain how Roth conversions, annuities, 401(k) rollovers, pensions and Social Security timing generally work, track deadlines, and build your question list for Johnny — personal recommendations come from Johnny after he sees your full picture. What are you most worried about right now?","dates","Track the date"],
@@ -1479,6 +1485,10 @@ function museOnboardingHTML(){
   h+='<div class="btnrow2"><a class="btn-gold-sm" href="'+esc(MUSE_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Sign up for Muse</a>'
     +(MUSE_REFERRAL_CODE?'<button type="button" class="btn-ghost" data-action="copy-muse-code" aria-label="Copy Muse referral code '+esc(MUSE_REFERRAL_CODE)+'">Copy code '+esc(MUSE_REFERRAL_CODE)+'</button>':'')
     +'</div>';
+  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 1b — Get into Chrome + add the Muse extension</h3>';
+  h+='<p class="muted">This keeps you from getting hung up on websites, forms, and sign-ins. <strong>1.</strong> Install Google Chrome on your computer. <strong>2.</strong> In Chrome, add the official <strong>Muse from Meta</strong> extension (check it says offered by Meta). <strong>3.</strong> Sign in with the same Muse account from Step 1. <strong>4.</strong> Pin the Muse icon in the Chrome toolbar (puzzle-piece menu &gt; pin). <strong>5.</strong> Test it: open any page, click Muse, and ask it a question.</p>';
+  h+='<div class="btnrow2"><a class="btn-ghost" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Get Google Chrome</a>'
+    +'<a class="btn-gold-sm" href="https://muse.ai/chrome-extension" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Add Muse extension</a></div>';
   h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 2 — Set up HeartAura</h3>';
   h+='<p class="muted" style="margin:0">Then come back here: tap <strong>Set up my household</strong> below, or just tell Aura who is in the household, one bill that must never slip, and the next big date.</p>';
   return h+'</section>';
@@ -2483,6 +2493,53 @@ function legalHTML(){
   return h;
 }
 
+
+/* ---------------- Alerts — time-sensitive, your channels, your lead times ---------------- */
+var ALERT_CHANNELS=[["email","Email","The full picture, in writing"],["sms","Text / SMS","Short and fast, for things that cannot wait"],["push","Push notification","On your phone, the moment it matters"],["call","Call from Aura","Aura calls you herself for the urgent ones"]];
+var ALERT_CATEGORIES=[["legal","Court & legal dates","Hearings, filing deadlines, document due dates"],["bills","Bills due","Before a bill charges or goes late"],["calendar","Calendar & family dates","Birthdays, appointments, school, travel"],["capital","Capital & timed money expiry","Surrender ends, maturities, conversion windows"],["documents","Documents & renewals","Passports, licenses, policies, warranties"],["callback","Never on Hold — callback ready","The moment a human is on the line for you"],["brief","Weekly Brief","Your Sunday page: what lands, what can wait"]];
+function alertToggle(group,key,label,sub){
+  var on=!!(state.alertPrefs[group]&&state.alertPrefs[group][key]);
+  return '<button type="button" class="offer-card" style="text-align:left" data-action="alert-toggle" data-group="'+group+'" data-v="'+key+'" aria-pressed="'+on+'">'
+   +'<h3 class="serif">'+esc(label)+' <span class="badge'+(on?"":" red")+'">'+(on?"On":"Off")+'</span></h3><p>'+esc(sub)+'</p></button>';
+}
+function alertsPreviewHTML(){
+  var rows=DEMO_MODE?[
+    ["Text / SMS · 7 days out","Court date next Tuesday — documents checklist is ready in Legal. (example)"],
+    ["Email · 1 day out","Electric bill due tomorrow. Amount and autopay status inside. (example)"],
+    ["Call from Aura · now","A human is on the line from your hold call — pick up to take the transfer. (example)"],
+    ["Email · Sunday 8:00 AM","Weekly Brief: 3 dates landing, 2 bills due, 1 decision waiting. (example)"]]
+   :[["Your next alerts","As Aura tracks dates, bills, and renewals, the alerts you chose above line up here — soonest first. Nothing sends until real sending is switched on for your household."]];
+  return '<section class="panel" style="margin-top:1rem" aria-label="Alert preview"><h2 class="serif">What an alert looks like</h2>'
+   +rows.map(function(r){return '<p style="margin-top:.6rem"><strong>'+esc(r[0])+'</strong><br><span class="muted">'+esc(r[1])+'</span></p>';}).join("")+'</section>';
+}
+function alertsHTML(){
+  var ap=state.alertPrefs;
+  var h='<div class="split"><section aria-label="Alerts">'
+   +'<p class="steps" style="color:var(--gold-bright)">Alerts · Time-sensitive</p>'
+   +'<h2 class="serif">Aura taps your shoulder before it matters.</h2>'
+   +'<p class="muted">Pick how Aura reaches you, what she watches, and how far ahead she warns you. Urgent things can break through quiet hours — only if you say so.</p>'
+   +(ui.alertMsg?'<p class="note" role="status">'+esc(ui.alertMsg)+'</p>':"")
+   +'<h3 class="serif" style="margin-top:1rem">How Aura reaches you</h3><div class="offer-grid">'
+   +ALERT_CHANNELS.map(function(c){return alertToggle("channels",c[0],c[1],c[2]);}).join("")+'</div>'
+   +'<h3 class="serif" style="margin-top:1rem">What she watches</h3><div class="offer-grid">'
+   +ALERT_CATEGORIES.map(function(c){return alertToggle("categories",c[0],c[1],c[2]);}).join("")+'</div>'
+   +'<h3 class="serif" style="margin-top:1rem">How far ahead</h3><div class="offer-grid">'
+   +alertToggle("leadTimes","7d","7 days out","Time to prepare, gather, decide")
+   +alertToggle("leadTimes","1d","1 day out","Tomorrow it lands — ready?")
+   +alertToggle("leadTimes","1h","1 hour out","Last call, for appointments and callbacks")
+   +'</div>'
+   +'<section class="panel" style="margin-top:1rem" aria-label="Quiet hours"><h3 class="serif">Quiet hours</h3>'
+   +'<p class="muted">No routine alerts between these times.</p>'
+   +'<div class="btnrow2"><label>From <input type="time" id="alert-quiet-start" value="'+esc(ap.quietStart)+'"></label>'
+   +'<label>Until <input type="time" id="alert-quiet-end" value="'+esc(ap.quietEnd)+'"></label>'
+   +'<button type="button" class="btn-gold-sm" data-action="alert-quiet-save">Save quiet hours</button></div>'
+   +'<div class="btnrow2" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-action="alert-urgent" aria-pressed="'+!!ap.urgentOverride+'">Urgent override: '+(ap.urgentOverride?"On — court dates & callback-ready break through":"Off — nothing breaks quiet hours")+'</button></div>'
+   +'<p class="muted" style="margin-top:.7rem">Weekly Brief: '+esc(ap.briefDay)+' '+esc(ap.briefTime)+' — change it in Ask Aura anytime.</p></section>'
+   +alertsPreviewHTML()
+   +'<p class="muted" style="margin-top:1rem">Preferences save on this device today. Real sending — email, SMS, and push through HighLevel, calls from Aura — switches on with HeartAura accounts (Phase 2). Aura never sends an alert you did not choose.</p>'
+   +'</section></div>';
+  return h;
+}
 /* ---------------- Finance — simple: in, out, what's left ---------------- */
 var FIN_FREQ=[["weekly","Weekly"],["biweekly","Every 2 weeks"],["monthly","Monthly"],["quarterly","Every 3 months"],["yearly","Yearly"]];
 function finMonthly(x){ var f={"weekly":52/12,"biweekly":26/12,"monthly":1,"quarterly":1/3,"yearly":1/12}[x.frequency];
@@ -3637,6 +3694,18 @@ document.addEventListener("click",function(e){
   else if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
   else if(action==="tab"){ state.tab=el.getAttribute("data-tab"); render(true); }
+  else if(action==="alert-toggle"){ var ag=el.getAttribute("data-group"), ak=el.getAttribute("data-v");
+    if(state.alertPrefs[ag]){ state.alertPrefs[ag][ak]=!state.alertPrefs[ag][ak];
+      ui.alertMsg="Alert preference saved"+(OWNER_MODE?" on this device.":" (demo)."); logAudit("Alerts: "+ag+" "+ak+" "+(state.alertPrefs[ag][ak]?"on":"off")+"."); }
+    render(true); }
+  else if(action==="alert-urgent"){ state.alertPrefs.urgentOverride=!state.alertPrefs.urgentOverride;
+    ui.alertMsg="Urgent override "+(state.alertPrefs.urgentOverride?"on — court dates and callback-ready break through quiet hours.":"off — nothing breaks quiet hours.");
+    logAudit("Alerts: urgent override "+(state.alertPrefs.urgentOverride?"on":"off")+"."); render(true); }
+  else if(action==="alert-quiet-save"){ var qs=document.getElementById("alert-quiet-start"), qe=document.getElementById("alert-quiet-end");
+    if(qs&&qs.value) state.alertPrefs.quietStart=qs.value;
+    if(qe&&qe.value) state.alertPrefs.quietEnd=qe.value;
+    ui.alertMsg="Quiet hours saved: "+state.alertPrefs.quietStart+" to "+state.alertPrefs.quietEnd+".";
+    logAudit("Alerts: quiet hours "+state.alertPrefs.quietStart+"-"+state.alertPrefs.quietEnd+"."); render(true); }
   else if(action==="cal-filter"){ var cfv=el.getAttribute("data-v");
     if(cfv==="all"){ ui.calFilter="all"; ui.calExpanded=null; }
     else if(String(ui.calExpanded)===String(cfv)){ ui.calFilter="all"; ui.calExpanded=null; }
@@ -3711,7 +3780,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,alertPrefs:state.alertPrefs,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -4729,6 +4798,10 @@ function seedDemo(){
     summary:"Example import — Aura found 6 subscriptions totaling $106.95/month",at:new Date().toISOString()}];
   state.customProviders=[{id:nid(),name:"City Electric (example)",kind:"utility",addedAt:new Date().toISOString()}];
   ui.importPreview=null; ui.connModal=null; ui.connMsg="";
+  state.alertPrefs={channels:{email:true,sms:true,push:true,call:true},
+    categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
+    leadTimes:{"7d":true,"1d":true,"1h":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"};
+  ui.alertMsg="";
   logAudit("Demo household loaded — example bills, shopping, holidays, receipts, paperwork, dates, people, vault, and money leaks. Edit or remove anything; Reset demo restores it.");
   /* Clear any in-progress edits pointing at the previous demo copy. */
   ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.bizEditing=null; ui.legalEditing=null; ui.legalMsg=""; ui.legalShieldOpen=false; ui.legalForm={person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""}; ui.bizMsg=""; ui.bizForm={name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""}; ui.personEditing=null;
