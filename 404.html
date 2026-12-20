@@ -550,6 +550,17 @@ var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
 /* Johnny's Muse referral, supplied 2026-12-20. */
 var MUSE_REFERRAL_URL="https://muse.ai/join";
 var MUSE_REFERRAL_CODE="G0ARHX";
+/* PAYMENT PLACEHOLDERS — setup as if in place, Johnny 2026-12-20.
+   Business accounts to be made; personal Zelle/Cash App must never be used.
+   Replace TBD values at setup, then remove this note. No live payment yet. */
+var PAYMENT={
+  payee:"Harris Assurance Group LLC",
+  zelleName:"Harris Assurance Group",
+  zelleTag:"TBD — business Zelle tag to enroll in Chase",
+  cashAppTag:"$HarrisAssuranceGroup", /* to confirm/create Cash App Business */
+  chaseCardLink:"TBD — Chase QuickAccept payment link",
+  checkPayable:"Harris Assurance Group LLC"
+};
 function offeringsHTML(){
   return '<section aria-label="Everything Aura offers"><div class="sec-head"><h2 class="serif dsec">Everything Aura offers</h2>'
    +'<span class="muted">'+FEATURES.length+' offerings, one assistant</span></div>'
@@ -1051,6 +1062,10 @@ function landingHTML(){
         if(OWNER_MODE) return '<div class="waitclaim"><p class="note">Owner/client mode \u2014 founding waitlist capture runs on the public demo, so nothing is submitted here. <a href="'+url+'" target="_blank" rel="noopener" style="color:var(--gold-bright)">View the public waitlist form</a></p></div>';
         return '<div class="waitclaim"><a class="btn-gold" href="'+url+'">Claim '+esc(plan.name)+' founding place \u2192</a><p class="note">'+esc(lbl)+' \u00b7 founding price locked for the first 1,000 families.</p></div>';})()
     +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
+    +'<div class="waitclaim" style="margin-top:1.25rem"><p class="note" style="line-height:1.7">'
+    +'How founding signup works: <b>1.</b> Claim your place above. <b>2.</b> We email your HeartAura invoice — pay by card, Zelle to '+esc(PAYMENT.zelleName)+', Cash App '+esc(PAYMENT.cashAppTag)+', or check payable to '+esc(PAYMENT.checkPayable)+'. '
+    +'<b>3.</b> Payment recorded, we send Step 1: Muse signup with our referral code. <b>4.</b> Step 2: HeartAura setup with Aura.'
+    +'</p></div>'
     +'</div></section>';
 
   h+='<section class="wrap block narrow faq"><h2 class="serif sec">Questions, answered plainly</h2>'
