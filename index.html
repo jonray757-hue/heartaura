@@ -468,6 +468,14 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .cal-member-mini{list-style:none;margin:0 0 .55rem;padding:0;display:flex;flex-direction:column;gap:.25rem;font-size:.86rem}
 .cal-member-mini li{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
 .cal-member-mini .btn-ghost{padding:.15rem .5rem;font-size:.78rem}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.6rem}
+.offer-card{text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:.85rem;padding:.7rem .8rem;cursor:pointer;color:var(--text)}
+.offer-card:hover{border-color:var(--gold)}
+.offer-card h3{margin:0 0 .25rem;font-size:.98rem}
+.offer-card p{margin:0;font-size:.83rem;color:var(--dim)}
+.offer-card .offer-cta{display:block;margin-top:.45rem;color:var(--gold);font-weight:800;font-size:.8rem}
+@media(max-width:900px){.offer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.offer-grid{grid-template-columns:1fr}}
 @media(max-width:860px){.cal-add-grid{grid-template-columns:1fr}}
 
 </style>
@@ -517,6 +525,31 @@ var MODULES=[
  {name:"Connections — Aura plugs into your accounts",tab:"connections",cta:"Connect my accounts",body:"Email, calendar, bank and cards through Plaid, Rocket Money and other tracking tools, documents — connect once and Aura spots bills, renewals, receipts, and deadlines for your approval. Statement and calendar imports work today."},
  {name:"Never Sit On Hold Again",tab:"hold",cta:"Send Aura to hold for you",body:"Social Security, IRS, insurance, airline, or utility hold music — Aura calls, works the menu, waits on hold, gets a human, and warm-transfers them to you. You verify your identity yourself, only after the transfer."},
  {name:"Aura’s Weekly Brief",tab:"overview",cta:"See your weekly brief",body:"Every Sunday, in plain language: bills due, shopping to clear, school and holiday clocks, what needs a decision, and what can wait. Prepared for you, approved by you."}];
+/* FEATURES registry — single source for the Overview offerings section.
+   Add a feature here and it appears there automatically. */
+var FEATURES=[
+ {id:"ask-aura",name:"Ask Aura",tab:"aura",blurb:"Chat with Aura, upload paperwork, get setup help — and tap “Want a call from Aura?” when you are stuck.",cta:"Ask Aura"},
+ {id:"call-desk",name:"Aura Call Desk",tab:"calldesk",blurb:"Request a call from Aura with your stuck-on topic briefed ahead, queued, rescheduled, or cancelled in one place.",cta:"Open Call Desk"},
+ {id:"never-hold",name:"Never Sit On Hold Again",tab:"hold",blurb:"Common Numbers dropdown plus Recent Numbers history with one-tap redial — Aura waits on hold, you take the human.",cta:"Queue a hold call"},
+ {id:"family-calendar",name:"Family Calendar",tab:"calendar",blurb:"Dad, Mom, and each kid with their own color lane and multiple connected calendars — Gmail, work, Calendly.",cta:"Open Family Calendar"},
+ {id:"business-suit",name:"Business Suit",tab:"business",blurb:"Small business inside Wealth: invoices, vendor bills, licenses, payroll, quarterly taxes, contracts, hold calls.",cta:"Open Business Suit"},
+ {id:"date-radar",name:"Date Radar",tab:"dates",blurb:"Every important date counted down soonest-first, with checklists and the value at stake.",cta:"Open Date Radar"},
+ {id:"holidays",name:"Holidays & Checklists",tab:"holidays",blurb:"Countdown clocks to holidays with gift, travel, meal, and guest deadlines handled in time.",cta:"Open holidays"},
+ {id:"receipts",name:"Receipts, Read For You",tab:"receipts",blurb:"Snap a receipt; Aura reads the numbers, tracks prices to the cent, and flags creep.",cta:"Scan a receipt"},
+ {id:"paperwork-vault",name:"Paperwork & Vault",tab:"paperwork",blurb:"Forms, renewals, claims, and refunds prepared for your approval; documents and trusted people in the vault.",cta:"Open paperwork"},
+ {id:"connections-import",name:"Connections & Import",tab:"connections",blurb:"Connect email, calendar, money, and document accounts — or import CSV, .ics, and statements today.",cta:"Connect accounts"},
+ {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
+ {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
+ {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices locked for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
+];
+function offeringsHTML(){
+  return '<section aria-label="Everything Aura offers"><div class="sec-head"><h2 class="serif dsec">Everything Aura offers</h2>'
+   +'<span class="muted">'+FEATURES.length+' offerings, one assistant</span></div>'
+   +'<div class="offer-grid">'+FEATURES.map(function(f){
+      var attrs=f.view?'data-action="view" data-v="'+esc(f.view)+'"':'data-action="tab" data-tab="'+esc(f.tab)+'"';
+      return '<button type="button" class="offer-card" '+attrs+'><h3 class="serif">'+esc(f.name)+'</h3><p>'+esc(f.blurb)+'</p>'
+       +'<span class="offer-cta">'+esc(f.cta)+' →</span></button>';}).join("")+'</div></section>';
+}
 var AUDIT_QS=[
  {q:"Do you know every bill and subscription coming due this month — and what each one charges?",gap:"Bills & subscriptions — surprises hiding in autopay"},
  {q:"Is there one shopping and pantry list the whole household actually uses?",gap:"Shopping & pantry — running out, double-buying, forgotten gifts"},
@@ -1189,7 +1222,9 @@ function overviewHTML(){
   if(!state.audit.length) h+='<p class="muted" style="margin-top:.5rem">Every Aura action and approval will be recorded here.</p>';
   else h+='<ul class="auditlog">'+state.audit.slice(0,10).map(function(a){
     return '<li><b>'+new Date(a.createdAt).toLocaleDateString()+'</b> — '+esc(a.message)+'</li>';}).join("")+'</ul>';
-  h+='</section></div>';
+  h+='</section>';
+  h+=offeringsHTML();
+  h+='</div>';
   return h;
 }
 
