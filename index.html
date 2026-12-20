@@ -44,24 +44,56 @@ h1.hero-h{font-size:2.25rem;line-height:1.08;margin:.75rem 0 0;font-weight:500}
 .btn-gold{border-radius:999px;background:var(--gold-bright);padding:.625rem 1.25rem;font-weight:700;color:var(--navy);text-decoration:none;display:inline-flex;align-items:center}
 .btn-ghostw{border-radius:999px;border:1px solid rgba(255,255,255,.4);padding:.625rem 1.25rem;font-weight:600;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
 .hero .fine{margin-top:1rem;font-size:.875rem;color:rgba(255,255,255,.6)}
-.radar{border:1px solid rgba(255,255,255,.15);background:var(--navy-2);border-radius:1rem;padding:1.25rem;box-shadow:0 25px 50px rgba(0,0,0,.35)}
+.radar{border:1px solid rgba(255,255,255,.15);background:var(--navy-2);border-radius:1rem;padding:1rem;box-shadow:0 25px 50px rgba(0,0,0,.35)}
 .radar-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
 .radar-head h2{font-size:1.25rem;margin:0}
 .radar-head span{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.5)}
-.radar ul{list-style:none;margin:1rem 0 0;padding:0}
-.radar li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0;border-top:1px solid rgba(255,255,255,.1)}
-.radar li:first-child{border-top:0}
-.radar .t{font-weight:600;line-height:1.35}
-.radar .w{font-size:.875rem;color:var(--gold-bright)}
-.radar .v{font-size:1.125rem;flex-shrink:0}
-.radar .note{margin-top:.75rem;font-size:.875rem;color:rgba(255,255,255,.6)}
-.clockwrap{margin-top:1.25rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1.25rem}
-.clockwrap.first{margin-top:1rem;border-top:0;padding-top:0}
-.clock.sm .clock-title{font-size:1.125rem}
-.clock.sm .clock-cell{padding:.5rem .375rem}
-.clock.sm .clock-cell b{font-size:1.25rem}
-.clock-grid{display:grid;gap:1rem}
-@media(min-width:768px){.clock-grid{grid-template-columns:1fr 1fr}}
+.radar .note{margin:.625rem 0 0;font-size:.8125rem;color:rgba(255,255,255,.6)}
+/* Compact countdown clocks — one ticking row per date, checklist on tap.
+   Accordion: one open at a time, so the radar stays a glance, not a page. */
+.rclock-list{display:grid;gap:.4375rem;margin-top:.75rem}
+.rclock{--rc-cell:rgba(255,255,255,.1);--rc-dim:rgba(255,255,255,.62);--rc-line:rgba(255,255,255,.14);
+  border:1px solid var(--rc-line);background:rgba(255,255,255,.04);border-radius:.75rem;color:#fff;overflow:hidden}
+.rclock.dash{--rc-cell:var(--bg);--rc-dim:var(--dim);--rc-line:var(--border);background:var(--surface);color:var(--text)}
+.rclock.open{border-color:rgba(201,162,39,.55)}
+.rclock-head{display:flex;align-items:center;gap:.625rem;width:100%;text-align:left;padding:.5rem .625rem;color:inherit}
+.rclock-main{flex:1;min-width:0}
+.rclock-title{display:block;font-weight:600;font-size:.9375rem;line-height:1.3}
+.rclock-sub{display:block;font-size:.75rem;color:var(--rc-dim);line-height:1.35;margin-top:1px}
+.rclock-sub .gold{color:var(--gold-bright);font-weight:600}
+.rclock.dash .rclock-sub .gold{color:var(--gold)}
+.mini-cells{display:flex;gap:3px;flex-shrink:0}
+.mini-cell{background:var(--rc-cell);border-radius:.4375rem;min-width:2rem;padding:.1875rem .125rem .25rem;text-align:center}
+.mini-cell b{display:block;font-size:1rem;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+  .rclock-head{padding:.4375rem .5rem;gap:.4375rem}
+  .rclock-title{font-size:.875rem}
+  .rclock-sub{font-size:.6875rem}
+  .mini-cell{min-width:1.75rem;padding:.125rem 0 .1875rem}
+  .mini-cell b{font-size:.9375rem}
+  .rclock-panel{padding:.5rem .625rem .625rem}
+  .rcheck li{font-size:.8125rem;padding:.125rem 0}
+  .rcheck .rd{font-size:.6875rem}
+}
+.mini-cell span{display:block;font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--rc-dim)}
+.rclock .chev{flex-shrink:0;color:var(--gold-bright);font-size:1rem;line-height:1;transition:transform .2s}
+.rclock.dash .chev{color:var(--gold)}
+.rclock.open .chev{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.rclock .chev{transition:none}}
+.rclock-panel{border-top:1px dashed var(--rc-line);padding:.625rem .75rem .75rem}
+.rclock-panel .panel-lab{font-size:.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--rc-dim);margin:0 0 .375rem}
+.rcheck{list-style:none;margin:0;padding:0}
+.rcheck li{display:flex;align-items:baseline;gap:.5rem;padding:.1875rem 0;font-size:.875rem;line-height:1.4}
+.rcheck .box{flex-shrink:0;width:1rem;height:1rem;border-radius:999px;border:1.5px solid var(--rc-dim);display:inline-grid;place-items:center;font-size:.625rem;color:transparent;transform:translateY(2px)}
+.rcheck li.done .box{background:var(--sage);border-color:var(--sage);color:#fff}
+.rcheck li.done .rt{text-decoration:line-through;opacity:.6}
+.rcheck .rt{flex:1;min-width:0}
+.rcheck .rd{flex-shrink:0;font-size:.75rem;color:var(--rc-dim)}
+.rclock-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.625rem}
+.rclock-cta{border-radius:999px;background:var(--gold-bright);padding:.375rem .875rem;font-size:.8125rem;font-weight:700;color:var(--navy)}
+.rclock-foot .prog{font-size:.75rem;color:var(--rc-dim)}
+.rclock-panel .rowbtns{padding-bottom:0;margin-top:.625rem}
+.rclock-panel .notes{font-size:.8125rem;color:var(--rc-dim);margin:.5rem 0 0}
 .clock{display:block;width:100%;text-align:left;color:#fff;padding:0}
 .clock.box{background:var(--navy);border-radius:1rem;padding:1.25rem;box-shadow:0 10px 25px rgba(0,0,0,.25)}
 .clock-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem}
@@ -75,7 +107,6 @@ h1.hero-h{font-size:2.25rem;line-height:1.08;margin:.75rem 0 0;font-weight:500}
 .clock-bar i{display:block;height:100%;border-radius:999px;background:var(--gold-bright);transition:width 1s linear}
 .clock-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem;font-size:.875rem}
 .clock-foot .msg{color:rgba(255,255,255,.8)}
-.clock-cta{flex-shrink:0;border-radius:999px;background:var(--gold-bright);padding:.375rem 1rem;font-weight:700;color:var(--navy)}
 section.block{padding-top:3rem;padding-bottom:3rem}
 h2.sec{font-size:1.875rem;margin:0;line-height:1.2}
 .sub{margin:.5rem 0 0;max-width:42rem;color:var(--dim)}
@@ -174,11 +205,6 @@ h2.dsec{font-size:1.5rem;margin:0}
 .listbox{list-style:none;margin:.75rem 0 0;padding:0 1rem;border:1px solid var(--border);background:var(--surface);border-radius:1rem}
 .listbox>li{padding:.25rem 0;border-top:1px solid var(--border)}
 .listbox>li:first-child{border-top:0}
-.daterow{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0}
-.daterow .t{font-weight:600;line-height:1.35}
-.daterow .m{font-size:.875rem;color:var(--dim)}
-.daterow .r{flex-shrink:0;text-align:right}
-.daterow .r .cd{font-weight:700}
 .done-t{text-decoration:line-through;opacity:.6}
 .split{display:grid;gap:1.5rem;margin-top:1.5rem}
 @media(min-width:1024px){.split{grid-template-columns:1fr 360px}}
@@ -317,6 +343,9 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .confirm-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
 .btn-danger{border-radius:999px;background:var(--danger);padding:.5rem 1rem;font-size:.875rem;font-weight:700;color:#2a120d}
 .edit-note{font-size:.875rem;font-weight:700;color:var(--gold);margin:1rem 0 0}
+.demo-banner{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-top:1rem;border:1px solid rgba(201,162,39,.55);background:var(--surface);border-radius:1rem;padding:1rem}
+.demo-banner p{margin:0;font-size:.875rem;color:var(--dim);max-width:44rem}
+.demo-banner strong{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -352,12 +381,6 @@ var DATE_TEMPLATES=[
  {title:"Beneficiary review",category:"documents",hint:"Accounts, policies, will"},
  {title:"Passport renewal",category:"family",hint:"Six-month rule for many countries"},
  {title:"Subscription / warranty renewal",category:"household",hint:"Cancel before it auto-charges"}];
-var EXAMPLE_RADAR=[
- {title:"School forms due",when:"in 6 days",value:"—"},
- {title:"Streaming subscription renews",when:"in 9 days",value:"$15.99/mo"},
- {title:"Doctor visit",when:"in 12 days",value:"$40 copay"},
- {title:"Dentist appointment",when:"in 26 days",value:"Cleaning"},
- {title:"Last day of senior year",when:"in 5 months",value:"Cap & gown"}];
 var MODULES=[
  {name:"Bills & Subscriptions",tab:"household",cta:"Run bills & subscriptions",body:"Electric, internet, phones, insurance, streaming — every bill and subscription with its due date and amount, flagged before it charges so nothing surprises the family budget."},
  {name:"Receipts, Read For You",tab:"receipts",cta:"Scan a receipt",body:"Snap a photo of any receipt — Netflix, groceries, the electric bill. Heartaura reads it, pulls only the important numbers, and updates your subscriptions, bills, and deadlines. If a price creeps up, you hear about it."},
@@ -440,19 +463,22 @@ var RECEIPT_CATEGORIES=[
  {id:"travel",label:"Travel"},{id:"health",label:"Health"},{id:"home",label:"Home"},{id:"other",label:"Other"}];
 var HOLIDAY_CATEGORY_LABELS={gifts:"Gifts & cards",travel:"Travel",food:"Food & drink",guests:"Guests",home:"Home",budget:"Budget",family:"Family",other:"To do"};
 
-/* State — seeded to match the private Space screenshots. */
+/* Public page = live demo: the dashboard is seeded with a labeled example
+   household so visitors see Heartaura working. Owner mode
+   (?view=dashboard&owner=1, used by the Command Center) starts blank —
+   no demo seed — ready for the owner to fill in. Overview is unchanged. */
 var T = todayIso();
+var OWNER_MODE = (function(){
+  try{
+    if(new URLSearchParams(window.location.search).get("owner")==="1") return true;
+    return /(?:^|[?&#/])owner=1(?:&|$)/.test(window.location.hash||"");
+  }catch(_){ return false; }
+})();
+var DEMO_MODE = !OWNER_MODE;
 var state = {
   view:"landing", tab:"overview", search:"",
-  dates:[
-    {id:1,title:"Beneficiary review",category:"documents",dueDate:addDays(T,7),valueAtStake:null,owner:"",notes:"",status:"watching"},
-    {id:2,title:"Roth conversion window closes",category:"tax",dueDate:addDays(T,91),valueAtStake:4500,owner:"",notes:"",status:"watching"},
-    {id:3,title:"GRAT / estate structure review",category:"tax",dueDate:addDays(T,183),valueAtStake:null,owner:"",notes:"",status:"watching"},
-    {id:4,title:"Term conversion deadlines",category:"insurance",dueDate:addDays(T,274),valueAtStake:null,owner:"",notes:"",status:"watching"},
-    {id:5,title:"Private placement lockup review",category:"capital",dueDate:addDays(T,365),valueAtStake:null,owner:"",notes:"",status:"watching"}
-  ],
-  paperwork:[], household:[], people:[], documents:[], leaks:[], receipts:[], holidayTasks:[],
-  audit:[], waitlist:[]
+  dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
+  receipts:[], holidayTasks:[], audit:[], waitlist:[]
 };
 var ui = {
   auditAnswers:[null,null,null,null,null,null], plan:"household", waitMsg:"",
@@ -467,6 +493,7 @@ var ui = {
   htEditing:null, htForm:{title:"",dueDate:"",details:"",category:"other"},
   customEditingKey:null, customForm:{name:"",date:""},
   holidayKey:null, customHolidays:[], holidayNotes:"", holidayMsg:"",
+  openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0
 };
 function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
@@ -495,55 +522,117 @@ function nextAnnual(month,day){
   return isoLocal(d);
 }
 /* Countdown clock examples for the Date Radar — family dates, live ticking.
-   Tapping one opens its checklist in Holidays, where it can be edited or removed. */
+   Each is a compact clock row; tapping it expands its checklist inline. */
 function exampleClocks(){
   var christmas=nextAnnual(11,25);
   return [
-    {key:"christmas-"+christmas.slice(0,4),name:"Christmas",date:christmas,windowDays:90},
-    {key:"example-moms-birthday",name:"Mom's birthday",date:nextAnnual(2,14),windowDays:365,
-     msg:"Example — card, flowers, and a dinner reservation, handled before the week arrives.",cta:"Plan the birthday →"},
-    {key:"example-anniversary",name:"Anniversary",date:nextAnnual(5,8),windowDays:365,
-     msg:"Example — reservations, a gift, and a sitter booked while the good options are open.",cta:"Plan the anniversary →"},
-    {key:"example-vacation",name:"Family vacation",date:nextAnnual(6,18),windowDays:365,
-     msg:"Example — flights, lodging, pet care, and packing, counted down together.",cta:"Plan the trip →"},
-    {key:"example-doctor-visit",name:"Doctor visit",date:addDays(todayIso(),12),windowDays:30,
-     msg:"Example — forms, insurance card, and your questions list ready before you walk in.",cta:"Plan the visit →"},
-    {key:"example-dentist",name:"Dentist appointment",date:addDays(todayIso(),26),windowDays:45,
-     msg:"Example — cleaning confirmed, coverage checked, next visit booked before you leave.",cta:"Plan the appointment →"},
-    {key:"example-senior-year",name:"Last day of senior year",date:nextAnnual(4,29),windowDays:365,
-     msg:"Example — finals, cap and gown, thank-you notes, and photos, counted down together.",cta:"Plan the last day →"}];
+    {key:"christmas-"+christmas.slice(0,4),name:"Christmas",date:christmas,note:"Holiday"},
+    {key:"example-moms-birthday",name:"Mom's birthday",date:nextAnnual(2,14),note:"$75 gift budget"},
+    {key:"example-anniversary",name:"Anniversary",date:nextAnnual(5,8),note:"Dinner + a sitter"},
+    {key:"example-vacation",name:"Family vacation",date:nextAnnual(6,18),note:"Flights + lodging"},
+    {key:"example-doctor-visit",name:"Doctor visit",date:addDays(todayIso(),12),note:"$40 copay"},
+    {key:"example-dentist",name:"Dentist appointment",date:addDays(todayIso(),26),note:"Cleaning"},
+    {key:"example-senior-year",name:"Last day of senior year",date:nextAnnual(4,29),note:"Cap & gown"}];
+}
+/* The overview radar: holiday first, then the family's everyday dates. */
+function heroRadarClocks(){
+  var ex=exampleClocks();
+  function pick(key){ return ex.filter(function(c){return c.key===key;})[0]; }
+  return [ex[0],pick("example-moms-birthday"),
+    {key:"example-school-forms",name:"School forms due",date:addDays(todayIso(),6),note:"Permission slips + fees"},
+    {key:"example-streaming-renewal",name:"Streaming subscription renews",date:addDays(todayIso(),9),note:"$15.99/mo"},
+    pick("example-doctor-visit"),pick("example-dentist"),pick("example-senior-year")];
+}
+/* Every clock that can start/open a checklist, by key. */
+function clockByKey(key){
+  var all=heroRadarClocks().concat(exampleClocks()).concat(upcomingHolidays(8)).concat(ui.customHolidays)
+    .concat(state.dates.map(function(d){
+      return {key:"radar-date-"+d.id,name:d.title,date:d.dueDate,playbookKind:"date"};}));
+  return all.filter(function(c){return c.key===key;})[0]||null;
+}
+/* The obvious list for a date: its real checklist once started, otherwise
+   the playbook Heartaura would build — shown inline before you commit. */
+function checklistPreview(item){
+  var mine=state.holidayTasks.filter(function(t){return t.holidayKey===item.key;});
+  if(mine.length){
+    var sorted=mine.slice().sort(function(a,b){
+      return a.status===b.status?a.dueDate.localeCompare(b.dueDate):(a.status==="open"?-1:1);});
+    return {started:true,total:mine.length,
+      done:mine.filter(function(t){return t.status==="done";}).length,
+      items:sorted.slice(0,5).map(function(t){
+        return {title:t.title,due:t.dueDate,done:t.status==="done"};})};
+  }
+  var plan=holidayPlaybook(item.name,item.playbookKind);
+  var remaining=Math.max(daysUntil(item.date),0);
+  return {started:false,total:plan.length,done:0,
+    items:plan.slice(0,5).map(function(t){
+      var due=addDays(item.date,-Math.min(t[3],remaining));
+      return {title:t[0],due:due<todayIso()?todayIso():due,done:false};})};
+}
+function compactClock(item,scope,expanded,dash){
+  var diff=Math.max(0,new Date(item.date+"T00:00:00").getTime()-Date.now());
+  var cells=[[Math.floor(diff/86400000),"days"],[Math.floor((diff%86400000)/3600000),"hrs"],
+             [Math.floor((diff%3600000)/60000),"min"],[Math.floor((diff%60000)/1000),"sec"]];
+  var h='<div class="rclock'+(dash?" dash":"")+(expanded?" open":"")+'" data-clock="'+esc(item.date)+'">'
+    +'<button type="button" class="rclock-head" data-action="toggle-clock" data-scope="'+esc(scope)
+    +'" data-key="'+esc(item.key)+'" data-expanded="'+(expanded?"1":"0")+'" aria-expanded="'+expanded+'"'
+    +' aria-label="'+esc(item.name)+', '+fmtDate(item.date)+'. '+(expanded?"Hide":"Show")+' its checklist">'
+    +'<span class="rclock-main"><span class="rclock-title">'+esc(item.name)+'</span>'
+    +'<span class="rclock-sub"><span class="gold">'+fmtDate(item.date)+'</span>'
+    +(item.note?' · '+esc(item.note):'')+'</span></span>'
+    +'<span class="mini-cells" aria-hidden="true">'
+    +cells.map(function(c){return '<span class="mini-cell"><b class="serif" data-cell="'+c[1]+'">'
+      +String(c[0]).padStart(2,"0")+'</b><span>'+c[1]+'</span></span>';}).join("")
+    +'</span><span class="chev" aria-hidden="true">⌄</span></button>';
+  if(expanded){
+    var pv=checklistPreview(item);
+    h+='<div class="rclock-panel"><p class="panel-lab">Its checklist</p><ul class="rcheck">'
+      +pv.items.map(function(t){
+        return '<li'+(t.done?' class="done"':'')+'><span class="box" aria-hidden="true">✓</span>'
+          +'<span class="rt">'+esc(t.title)+'</span>'
+          +'<span class="rd">'+(t.done?"done":"by "+fmtDate(t.due))+'</span></li>';}).join("")
+      +'</ul><div class="rclock-foot">'
+      +'<button type="button" class="rclock-cta" data-action="start-clock-checklist" data-key="'+esc(item.key)+'">'
+      +(pv.started?"Open the checklist →":"Start the checklist →")+'</button>'
+      +'<span class="prog">'+(pv.started
+          ? pv.done+" of "+pv.total+" done"
+          : (pv.total>pv.items.length?"+"+(pv.total-pv.items.length)+" more when you start":"Heartaura sets every deadline"))
+      +'</span></div>'
+      +(item.extraHTML||"")+'</div>';
+  }
+  return h+'</div>';
+}
+/* One open at a time per scope; the first row starts open where defaultOpen. */
+function compactClockList(items,scope,dash,defaultOpen){
+  var open=ui.openClocks[scope];
+  if(open===undefined) open=defaultOpen&&items.length?items[0].key:"none";
+  return '<div class="rclock-list">'
+    +items.map(function(item){return compactClock(item,scope,item.key===open,dash);}).join("")
+    +'</div>';
 }
 
-function clockFace(holiday, onOpen){
+/* The one big clock, on the Holidays tab where the countdown is the point.
+   Everywhere else the radar uses the compact clock rows above. */
+function holidayClock(holiday){
   var target=new Date(holiday.date+"T00:00:00").getTime();
   var diff=Math.max(0,target-Date.now());
   var days=Math.floor(diff/86400000), hours=Math.floor((diff%86400000)/3600000),
       mins=Math.floor((diff%3600000)/60000), secs=Math.floor((diff%60000)/1000);
   var mine=state.holidayTasks.filter(function(t){return t.holidayKey===holiday.key;});
   var done=mine.filter(function(t){return t.status==="done";}).length;
-  var win=holiday.windowDays||90;
-  var pct=Math.min(100,Math.max(0,((win-diff/86400000)/win)*100));
+  var pct=Math.min(100,Math.max(0,((90-diff/86400000)/90)*100));
   var cells=[[days,"days"],[hours,"hrs"],[mins,"min"],[secs,"sec"]];
   var nextDue=mine.filter(function(t){return t.status==="open";}).map(function(t){return t.dueDate;}).sort()[0]||holiday.date;
-  var msg = mine.length===0 ? (holiday.msg||"No checklist yet — Heartaura knows what belongs on it.")
+  var msg = mine.length===0 ? "No checklist yet — Heartaura knows what belongs on it."
     : done+" of "+mine.length+" checklist tasks done"+(mine.length-done>0 ? " · next due "+fmtDate(nextDue) : " · all done");
-  return '<span class="clock-head"><span class="serif clock-title">'
+  return '<div class="clock box" data-clock="'+esc(holiday.date)+'" data-window="90">'
+    +'<span class="clock-head"><span class="serif clock-title">'
     + esc(days===0&&diff===0 ? holiday.name+" is today" : holiday.name+" countdown")
     + '</span><span class="clock-date">'+fmtDate(holiday.date)+'</span></span>'
     + '<span class="clock-cells" aria-label="'+days+' days, '+hours+' hours, '+mins+' minutes until '+esc(holiday.name)+'">'
     + cells.map(function(c){return '<span class="clock-cell"><b class="serif" data-cell="'+c[1]+'">'+String(c[0]).padStart(2,"0")+'</b><span>'+c[1]+'</span></span>';}).join("")
     + '</span><span class="clock-bar" aria-hidden="true"><i data-bar style="width:'+pct+'%"></i></span>'
-    + '<span class="clock-foot"><span class="msg">'+esc(msg)+'</span>'
-    + (onOpen ? '<span class="clock-cta">'+(mine.length===0?(holiday.cta||"Start the checklist →"):"Open the checklist →")+'</span>' : "")
-    + '</span>';
-}
-function holidayClock(holiday, opts){
-  opts=opts||{};
-  var attrs=' data-clock="'+esc(holiday.date)+'" data-window="'+(holiday.windowDays||90)+'"';
-  var cls='clock'+(opts.bare?"":" box")+(opts.small?" sm":"");
-  if(opts.example) return '<button type="button" class="'+cls+'"'+attrs+' data-action="example-clock" data-key="'+esc(holiday.key)+'" aria-label="'+esc(holiday.name)+' countdown example. Open the '+esc(holiday.name)+' checklist">'+clockFace(holiday,true)+'</button>';
-  if(!opts.onOpen) return '<div class="'+cls+'"'+attrs+'>'+clockFace(holiday,false)+'</div>';
-  return '<button type="button" class="'+cls+'"'+attrs+' data-action="open-dash" data-tab="holidays" aria-label="'+esc(holiday.name)+' countdown. Open the '+esc(holiday.name)+' checklist">'+clockFace(holiday,true)+'</button>';
+    + '<span class="clock-foot"><span class="msg">'+esc(msg)+'</span></span></div>';
 }
 function tickClocks(){
   document.querySelectorAll("[data-clock]").forEach(function(el){
@@ -559,7 +648,6 @@ function tickClocks(){
 setInterval(tickClocks,1000);
 /* ---------------- Landing ---------------- */
 function landingHTML(){
-  var radar=EXAMPLE_RADAR;
   var answered=ui.auditAnswers.filter(function(a){return a!==null;}).length;
   var score=answered===AUDIT_QS.length ? Math.round(ui.auditAnswers.filter(function(a){return a===true;}).length/AUDIT_QS.length*100) : null;
   var gaps=AUDIT_QS.filter(function(_,i){return ui.auditAnswers[i]===false;});
@@ -574,10 +662,8 @@ function landingHTML(){
     +'<a href="#audit" class="btn-ghostw">Take the free AI Life Audit</a></div>'
     +'<p class="fine">Founding families: $20/month for the whole household. Wealth and advisor layers available when you need them.</p></div>'
     +'<div class="radar"><div class="radar-head"><h2 class="serif">Date Radar</h2><span>Example radar</span></div>'
-    +'<div class="clockwrap first">'+holidayClock(nextHoliday(),{onOpen:true,bare:true})+'</div>'
-    +'<div class="clockwrap">'+holidayClock(exampleClocks()[1],{example:true,bare:true,small:true})+'</div><ul>'
-    + radar.map(function(r){return '<li><div><div class="t">'+esc(r.title)+'</div><div class="w">'+esc(r.when)+'</div></div><div class="serif v">'+esc(r.value)+'</div></li>';}).join("")
-    +'</ul><p class="note">Your family\'s dates, at a glance — nothing slipping, nothing forgotten.</p></div>'
+    +compactClockList(heroRadarClocks(),"hero",false,true)
+    +'<p class="note">Tap any clock — its checklist is right there. Nothing slipping, nothing forgotten.</p></div>'
     +'</div></section>';
 
   h+='<section class="wrap block"><h2 class="serif sec">Everything your household runs, one place.</h2>'
@@ -652,13 +738,14 @@ function landingHTML(){
   return h;
 }
 /* ---------------- Dashboard ---------------- */
-function dateRow(d, compact){
-  var days=daysUntil(d.dueDate);
+/* A tracked date as a compact clock; expanding shows its checklist plus
+   the edit / mark-done / remove controls. */
+function dateClockItem(d){
   var cat=(CATEGORIES.filter(function(c){return c.id===d.category;})[0]||{}).label||d.category;
-  return '<div class="daterow"><div style="min-width:0"><div class="t'+(d.status==="done"?" done-t":"")+'">'+esc(d.title)+'</div>'
-    +'<div class="m">'+fmtDate(d.dueDate)+' · '+esc(cat)+(d.owner?' · '+esc(d.owner):'')+(!compact&&d.notes?' · '+esc(d.notes):'')+'</div></div>'
-    +'<div class="r"><div class="cd" style="color:'+(d.status==="done"?"var(--dim)":urgencyColor(days))+'">'+(d.status==="done"?"Done":countdownLabel(days))+'</div>'
-    +(d.valueAtStake!=null?'<div class="serif">'+fmtMoney(d.valueAtStake)+' at stake</div>':'')+'</div></div>';
+  var note=[cat,d.owner,d.valueAtStake!=null?fmtMoney(d.valueAtStake)+" at stake":"",d.status==="done"?"Done":""]
+    .filter(Boolean).join(" · ");
+  return {key:"radar-date-"+d.id,name:d.title,date:d.dueDate,note:note,playbookKind:"date",
+    extraHTML:(d.notes?'<p class="notes">'+esc(d.notes)+'</p>':"")+dateControls(d)};
 }
 function dateControls(d){
   return '<div class="rowbtns">'
@@ -677,6 +764,12 @@ function dashboardHTML(){
     +'<p>Alerts at 180 / 90 / 30 / 7 days. Heartaura prepares — you approve.</p></div>'
     +'<label class="sr-only" for="dash-search">Search dates, paperwork, household, people</label>'
     +'<input id="dash-search" class="search" placeholder="Search dates, bills, shopping…" value="'+esc(state.search)+'"></div>'
+    +(DEMO_MODE
+      ? '<div class="demo-banner" role="note"><p><strong>Demo household — example data.</strong> '
+        +'This sample family shows Heartaura working: bills, shopping, holidays, receipts, paperwork, dates, people, and the vault. '
+        +'Edit or remove anything and try every tab — your own household starts blank, ready for your family.</p>'
+        +'<button type="button" class="btn-gold-sm" data-action="reset-demo">Reset demo</button></div>'
+      : '')
     +'<div class="tabs" role="tablist" aria-label="Dashboard sections">'
     + tabs.map(function(t){
       var badge="";
@@ -720,7 +813,7 @@ function overviewHTML(){
              ["Value at stake",valueAtStake?fmtMoney(valueAtStake):"—"],["Awaiting your approval",String(toApprove.length)]];
   var h='<div class="stack"><div class="stats">'
     + stats.map(function(s){return '<div class="stat"><b class="serif">'+esc(s[1])+'</b><p>'+esc(s[0])+'</p></div>';}).join("")
-    +'</div>'+holidayClock(nextHoliday(),{onOpen:true});
+    +'</div>'+compactClockList([Object.assign({},nextHoliday(),{note:"Next holiday"})],"overview",true,true);
 
   h+='<section class="brief" aria-label="Weekly brief"><h2 class="serif">The Weekly Brief</h2>';
   var anyHolidayOpen=state.holidayTasks.some(function(t){return t.status==="open";});
@@ -767,9 +860,10 @@ function overviewHTML(){
     }).join("")+'</div></section>';
 
   var next=watching.slice(0,5);
-  h+='<section aria-label="Next on the radar"><h2 class="serif dsec">Next on the radar</h2>';
+  h+='<section aria-label="Next on the radar"><div class="sec-head"><h2 class="serif dsec">Next on the radar</h2>'
+    +'<span class="muted">Tap a clock for its checklist</span></div>';
   if(!next.length) h+='<p class="muted" style="margin-top:.5rem">Nothing tracked yet. Start with a template pack below, or add the date you are most afraid of missing.</p>';
-  else h+='<ul class="listbox">'+next.map(function(d){return '<li>'+dateRow(d,true)+dateControls(d)+'</li>';}).join("")+'</ul>';
+  else h+=compactClockList(next.map(dateClockItem),"overview",true,false);
   h+='</section>';
 
   h+='<section aria-label="Life event templates"><h2 class="serif dsec">Life-event template packs</h2>'
@@ -798,18 +892,15 @@ function datesHTML(){
   });
   var f=ui.dateForm;
   var h='<section aria-label="Countdown clock examples" style="margin-top:1.5rem"><div class="sec-head">'
-    +'<h2 class="serif dsec">Countdown clocks</h2><span class="muted">Examples — tap one to start its checklist</span></div>'
-    +'<div class="clock-grid" style="margin-top:.75rem">'
-    + exampleClocks().map(function(c){return holidayClock(c,{example:true});}).join("")
-    +'</div></section>'
+    +'<h2 class="serif dsec">Countdown clocks</h2><span class="muted">Examples — tap a clock for its checklist</span></div>'
+    +compactClockList(exampleClocks(),"dates",true,true)
+    +'</section>'
     +'<div class="split"><section aria-label="Tracked dates"><div class="chips" style="margin-top:0">'
     + [{id:"all",label:"All"}].concat(CATEGORIES).map(function(c){
       return '<button type="button" aria-pressed="'+(ui.dateFilter===c.id)+'" class="chip sm'+(ui.dateFilter===c.id?" on":"")+'" data-action="date-filter" data-v="'+c.id+'">'+c.label+'</button>';}).join("")
     +'</div>';
   if(!rows.length) h+='<p class="muted" style="margin-top:1rem">No dates here yet. Add one — annuity surrender, CD maturity, conversion deadline, passport, anything with a clock on it.</p>';
-  else h+='<ul class="listbox" style="margin-top:1rem">'+rows.map(function(d){
-    return '<li>'+dateRow(d,false)+dateControls(d)+'</li>';
-  }).join("")+'</ul>';
+  else h+=compactClockList(rows.map(dateClockItem),"dates",true,false);
   h+='</section><section aria-label="Add a date" class="panel"><h2 class="serif">'+(ui.dateEditing?"Edit date":"Add a date to the radar")+'</h2>'
     +'<div class="chips" style="margin-top:.75rem;gap:.375rem">'
     + DATE_TEMPLATES.map(function(t,i){
@@ -959,7 +1050,7 @@ function householdHTML(){
   return h;
 }
 /* Seasonal playbook — the same lead times Heartaura uses in the private Space. */
-function holidayPlaybook(name){
+function holidayPlaybook(name,kind){
   var n=name.toLowerCase();
   if(n.indexOf("christmas")>-1) return [
     ["Set the gift list and total budget","Decide who gets what and the total spend before prices and shipping windows tighten.","budget",45],
@@ -1036,6 +1127,72 @@ function holidayPlaybook(name){
     ["Thank-you notes for teachers","Written before the last week, while there is time to mean it.","gifts",14],
     ["Return books, laptop, and locker cleanout","Nothing left behind, no surprise fees after the last day.","family",3],
     ["Photos and celebration plan","Who is coming, where you are eating, and the camera charged.","guests",7]];
+  if(n.indexOf("anniversary")>-1) return [
+    ["Book the restaurant","The good tables go two to three weeks out.","food",18],
+    ["Book a sitter","If kids are in the picture, lock this in ten days out.","family",10],
+    ["Gift ready","Bought and wrapped with time to spare.","gifts",7],
+    ["Card written","Not in the car on the way there.","gifts",3],
+    ["Flowers ordered","For delivery on the day, ordered ahead.","gifts",5]];
+  if(n.indexOf("vacation")>-1||n.indexOf("trip")>-1) return [
+    ["Book flights and lodging","Early booking is where the savings live.","travel",60],
+    ["Request time off work","Before the calendar fills around the dates.","family",45],
+    ["Arrange pet care and mail hold","Sitters book out for school breaks and summer.","family",21],
+    ["Packing list started","Chargers, sunscreen, and everyone's must-haves.","family",7],
+    ["House set for away","Thermostat, lights, trash, and a neighbor with a key.","home",2]];
+  if(n.indexOf("school")>-1) return [
+    ["Read every form end to end","Permission slips, emergency contacts, medical authorizations.","family",5],
+    ["Gather what the forms ask for","Immunization records, proof of address, photos.","family",4],
+    ["Pay the fees","Activity, lunch account, and supply fees in one pass.","budget",3],
+    ["Sign and return the packet","Back to the school before the deadline, copy kept.","family",1],
+    ["Calendar the dates inside","Picture day, conferences, and breaks onto the family calendar.","family",0]];
+  if(n.indexOf("passport")>-1) return [
+    ["Check the expiration and photo rules","Six-month rule for many countries; photo specs are strict.","family",60],
+    ["Get the photo taken","Somewhere that guarantees acceptance.","family",45],
+    ["Complete the renewal form","Online if eligible, otherwise the paper form signed.","family",30],
+    ["Mail or submit with tracking","Old passport goes with it — track the envelope.","family",21],
+    ["File the new passport in the vault","Copy stored where a trusted person can find it.","family",0]];
+  if(n.indexOf("conversion")>-1&&n.indexOf("roth")===-1) return [
+    ["Confirm the conversion deadline in writing","The last day to convert without new underwriting.","family",60],
+    ["Compare term vs. permanent coverage","What the family actually needs from here.","budget",45],
+    ["Get the conversion quote","Premium for the amount worth converting.","budget",30],
+    ["Decide and sign before the deadline","Conversion rights expire — they do not extend.","family",7]];
+  if(n.indexOf("roth")>-1) return [
+    ["Estimate this year's bracket room","How much converts before the next bracket.","budget",45],
+    ["Confirm the conversion amount with your CPA","Taxes, estimates, and withholding decided together.","budget",30],
+    ["Set aside the tax money","Outside the account, ready for estimates.","budget",21],
+    ["Submit the conversion paperwork","Carrier cutoffs land before year-end.","family",14],
+    ["File the confirmation","Form 5498 and records into the vault.","family",0]];
+  if(n.indexOf("maturity")>-1||n.indexOf("surrender")>-1||n.indexOf("cd ")>-1||n.indexOf("treasury")>-1||n.indexOf("annuity")>-1) return [
+    ["Confirm the exact date and amount","What frees up, and any surrender charge left.","budget",45],
+    ["Decide where the money goes next","Reinvest, spend, or hold — decided before it idles.","budget",30],
+    ["Check tax consequences","Interest, gains, and bracket room this year.","budget",21],
+    ["Give the carrier or bank instructions","In writing, before auto-renewal traps it.","family",7],
+    ["Confirm the money landed","New account, rate, and next date onto the radar.","family",0]];
+  if(n.indexOf("beneficiary")>-1) return [
+    ["List every account and policy","Bank, brokerage, retirement, insurance, annuities.","family",21],
+    ["Check primary and contingent names","Births, marriages, and divorces change the answer.","family",14],
+    ["Fix anything outdated","Forms signed and submitted, not just noted.","family",7],
+    ["Confirm each change took","Written confirmation from every institution.","family",0]];
+  if(n.indexOf("registration")>-1) return [
+    ["Check for inspection or emissions first","Some states want the test before the renewal.","family",21],
+    ["Renew online or by mail","Before the late fee and the traffic stop.","budget",10],
+    ["New sticker on the plate","And the registration card in the glove box.","family",0]];
+  if(n.indexOf("insurance")>-1) return [
+    ["Review coverage before it auto-renews","Deductible, limits, and what changed this year.","budget",30],
+    ["Get one competing quote","Loyalty is rarely the cheapest rate.","budget",21],
+    ["Decide and bind the policy","No gap in coverage, ever.","family",7],
+    ["File the declarations page","In the vault, where a claim can find it.","family",0]];
+  if(n.indexOf("streaming")>-1||n.indexOf("subscription")>-1) return [
+    ["Check the new price","Renewals are where quiet increases hide.","budget",7],
+    ["Ask: did we watch it this month?","If not, this is the moment to cancel.","family",5],
+    ["Compare the annual plan","Cheaper per month if it is staying.","budget",3],
+    ["Cancel or keep — on purpose","Either way, a decision instead of a surprise charge.","family",1]];
+  if(kind==="date") return [
+    ["Confirm the date and who owns it","Exact day, and the person responsible.","family",30],
+    ["Gather the documents it needs","Statements, policy, ID, whatever the date will ask for.","family",21],
+    ["Decide the next step","What happens on this date, decided before it arrives.","family",14],
+    ["Set the money aside if it costs","No scrambling in the final week.","budget",7],
+    ["Final check the week before","Everything ready, calmly.","family",3]];
   return [
     ["Set the total budget","Decide the spend before bookings and gifts start.","budget",30],
     ["Book travel or lodging","Early booking is where the savings live.","travel",45],
@@ -1053,7 +1210,7 @@ function startHolidayChecklist(holiday, notes){
   if(daysRemaining<0) return {error:holiday.name+" has already passed — pick the next holiday on the countdown."};
   var existing=state.holidayTasks.filter(function(t){return t.holidayKey===holiday.key;});
   var seen={}; existing.forEach(function(t){seen[normName(t.title)]=true;});
-  var plan=holidayPlaybook(holiday.name);
+  var plan=holidayPlaybook(holiday.name,holiday.playbookKind);
   /* Scale to time remaining, as in the private Space. */
   if(daysRemaining>90) plan=plan.filter(function(t){return t[3]>=30;}).slice(0,8);
   var notesLow=(notes||"").toLowerCase();
@@ -1094,7 +1251,7 @@ function holidaysHTML(){
     {label:"Do now — due this week",rows:tasks.filter(function(t){return t.status==="open"&&daysUntil(t.dueDate)<=7;})},
     {label:"Coming up",rows:tasks.filter(function(t){return t.status==="open"&&daysUntil(t.dueDate)>7;})},
     {label:"Done",rows:tasks.filter(function(t){return t.status==="done";})}];
-  var h='<div class="stack">'+holidayClock(holiday,{})
+  var h='<div class="stack">'+holidayClock(holiday)
     +'<section aria-label="Upcoming holidays"><h2 class="serif dsec">Upcoming holidays</h2>'
     +'<p class="muted" style="margin-top:.25rem">Tap a holiday to see its countdown and checklist. Around each one, Heartaura knows what belongs on the list — shipping cutoffs, travel windows, meals, guests, budget — and sets every deadline so the last week stays calm.</p>'
     +'<div class="chips">'
@@ -1429,7 +1586,7 @@ function advisorHTML(){
     +'<section aria-label="Capital dates for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Timed money'+(total?' · '+fmtMoney(total)+' at stake':'')+'</h3>'
     +(capital.length===0
       ?'<p class="muted" style="margin-top:.5rem">Capital, tax, and insurance dates from your radar appear here for your advisor team.</p>'
-      :'<ul class="listbox" style="border:0;padding:0;margin-top:.5rem;background:transparent">'+capital.map(function(d){return '<li>'+dateRow(d,false)+dateControls(d)+'</li>';}).join("")+'</ul>')
+      :compactClockList(capital.map(dateClockItem),"advisor",true,false))
     +'</section><section aria-label="Open items for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Open items</h3>'
     +'<ul class="openitems">'
     +'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>'
@@ -1656,8 +1813,21 @@ function askDelete(kind,id,title,desc,confirmLabel,key){
 }
 function executeDelete(c){
   var id=c.id;
+  if(c.kind==="reset-demo"){
+    seedDemo();
+    state.search=""; ui.holidayKey=null; ui.holidayNotes=""; ui.holidayMsg="";
+    ui.dateFilter="all"; ui.paperFilter="all"; ui.hhFilter="all";
+    ui.catFilter="all"; ui.monthFilter="all"; ui.lastUpdates=[]; ui.receiptMsg="";
+    ui.dateMsg=""; ui.paperMsg=""; ui.hhMsg=""; ui.peopleMsg=""; ui.vaultMsg=""; ui.packMsg="";
+    ui.openClocks={};
+    return;
+  }
   if(c.kind==="date"){
     state.dates=state.dates.filter(function(x){return x.id!==id;});
+    /* Its started checklist goes with it. */
+    ui.customHolidays=ui.customHolidays.filter(function(x){return x.key!=="radar-date-"+id;});
+    state.holidayTasks=state.holidayTasks.filter(function(x){return x.holidayKey!=="radar-date-"+id;});
+    if(ui.holidayKey==="radar-date-"+id) ui.holidayKey=null;
     if(ui.dateEditing&&ui.dateEditing.id===id){ ui.dateEditing=null; ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""}; }
     logAudit("Date #"+id+" removed from radar."); ui.dateMsg="Date removed.";
   } else if(c.kind==="paper"){
@@ -1714,6 +1884,10 @@ document.addEventListener("click",function(e){
   else if(action==="confirm-delete"){
     if(ui.confirmDelete) executeDelete(ui.confirmDelete);
     ui.confirmDelete=null; render(true);
+  }
+  else if(action==="reset-demo"){
+    askDelete("reset-demo",null,"Reset the demo?",
+      "This restores the example household and removes any changes you made in this demo session.","Reset demo");
   }
   else if(action==="view"){ state.view=el.getAttribute("data-v"); render(); window.scrollTo(0,0); }
   else if(action==="open-dash"){ state.tab=el.getAttribute("data-tab")||"overview"; state.view="dashboard"; render(); window.scrollTo(0,0); }
@@ -1822,13 +1996,28 @@ document.addEventListener("click",function(e){
     var hr=state.household.filter(function(h){return h.id===id;})[0];
     askDelete("household",id,'Remove "'+(hr?hr.title:"this item")+'"?');
   }
-  else if(action==="example-clock"){
-    var ex=exampleClocks().filter(function(c){return c.key===el.getAttribute("data-key");})[0];
-    if(ex){
-      /* Examples become the family's own big day in Holidays — editable, removable, checklist-ready. */
-      if(ex.key.indexOf("christmas-")!==0&&!ui.customHolidays.some(function(c){return c.key===ex.key;}))
-        ui.customHolidays.push({key:ex.key,name:ex.name,date:ex.date});
-      ui.holidayKey=ex.key; ui.holidayMsg="";
+  else if(action==="toggle-clock"){
+    /* Accordion: expanding one clock collapses the rest of its section. */
+    ui.openClocks[el.getAttribute("data-scope")]=
+      el.getAttribute("data-expanded")==="1"?"none":el.getAttribute("data-key");
+    render(true);
+  }
+  else if(action==="start-clock-checklist"){
+    var item=clockByKey(el.getAttribute("data-key"));
+    if(item){
+      /* The date becomes the family's own big day in Holidays — editable,
+         removable, with its checklist started (or opened, if already going). */
+      var isRealHoliday=upcomingHolidays(8).some(function(h){return h.key===item.key;});
+      if(!isRealHoliday&&!ui.customHolidays.some(function(c){return c.key===item.key;}))
+        ui.customHolidays.push({key:item.key,name:item.name,date:item.date});
+      var hadTasks=state.holidayTasks.some(function(t){return t.holidayKey===item.key;});
+      if(!hadTasks){
+        var started=startHolidayChecklist(item,"");
+        ui.holidayMsg=started.error?started.error
+          :"Heartaura started your "+item.name+" checklist — "+started.added+" task"
+            +(started.added===1?"":"s")+", each with its deadline. Edit or remove anything that does not fit.";
+      } else ui.holidayMsg="";
+      ui.holidayKey=item.key;
       state.view="dashboard"; state.tab="holidays"; render(); window.scrollTo(0,0);
     }
   }
@@ -2199,6 +2388,177 @@ function applyDeepLink(){
 window.addEventListener("hashchange",function(){
   if(applyDeepLink()){ render(); window.scrollTo(0,0); }
 });
+
+/* ---------------- Demo household (public page only) ----------------
+   A bunch of common family examples across every dashboard tab, all
+   labeled as examples and all editable/removable with the normal
+   controls. Reset demo re-runs this. Owner mode never calls it. */
+function seedDemo(){
+  var t=todayIso();
+  function dueBefore(date,n){ var d=addDays(date,-n); return d<t?t:d; }
+  function hh(title,area,kind,dueIn,amount,recurrence,details,status){
+    return {id:nid(),title:title,area:area,kind:kind,dueDate:dueIn==null?null:addDays(t,dueIn),
+      amount:amount,amountCents:amount==null?null:Math.round(amount*100),
+      recurrence:recurrence,details:details,status:status||"open"};
+  }
+  function dt(title,category,dueDate,value,owner,notes){
+    return {id:nid(),title:title,category:category,dueDate:dueDate,valueAtStake:value,
+      owner:owner||"",notes:notes||"Example date — edit it to yours.",status:"watching"};
+  }
+  function rcpt(merchant,category,daysAgo,totalCents,extra){
+    var r={id:nid(),merchant:merchant,receiptDate:addDays(t,-daysAgo),totalCents:totalCents,
+      subtotalCents:null,taxCents:null,tipCents:null,currency:"USD",category:category,
+      paymentMethod:"Visa",paymentLast4:"4242",items:[],isSubscription:false,
+      renewalDate:null,warrantyEndDate:null,returnDeadline:null,
+      notes:"Example receipt.",priceAlert:"",hasImage:false,imageUrl:null,
+      createdAt:new Date().toISOString()};
+    return Object.assign(r,extra||{});
+  }
+  var momsBirthday=nextAnnual(2,14), anniversary=nextAnnual(5,8),
+      vacation=nextAnnual(6,18), seniorYear=nextAnnual(4,29);
+
+  state.household=[
+    hh("Electric bill","bills","bill",6,186.40,"monthly","Example — autopay on, usage up this month."),
+    hh("Mortgage / rent","bills","bill",12,1850,"monthly","Example — the big one, watched first."),
+    hh("Internet & phones","bills","bill",9,149.99,"monthly","Example — family plan, four lines."),
+    hh("Netflix subscription","bills","subscription",9,15.99,"monthly","Example — price went up $2.00; Heartaura flagged it."),
+    hh("Car insurance premium","bills","bill",18,142,"monthly","Example — two cars, safe-driver discount."),
+    hh("Weekly groceries","shopping","shopping",3,220,"weekly","Example list — milk, eggs, chicken, produce, coffee."),
+    hh("Pantry staples running low","shopping","pantry",5,45,"once","Example — rice, pasta, detergent, paper towels."),
+    hh("Reorder household supplies","shopping","reorder",14,38,"monthly","Example — filters, batteries, light bulbs."),
+    hh("Birthday gift for Mom","shopping","gift",21,75,"once","Example — flowers and the book she mentioned."),
+    hh("Holiday gift budget","holidays","budget",20,800,"yearly","Example — gift list priced before the rush."),
+    hh("Book holiday travel","holidays","travel",30,650,"once","Example — flights before prices climb."),
+    hh("Guest list, rooms & meals","holidays","guest",16,null,"once","Example — who is coming, where they sleep."),
+    hh("Holiday meal plan & shopping","holidays","holiday",10,240,"yearly","Example — menu first, one organised shop."),
+    hh("HVAC filter & service","home","maintenance",24,129,"quarterly","Example — filter size noted in the vault."),
+    hh("Car oil, tires & registration","home","car",35,180,"yearly","Example — registration renewal included."),
+    hh("Pet vet, shots & food","home","pet",20,95,"yearly","Example — annual shots and a food reorder."),
+    hh("School forms & deadlines","home","school",6,null,"once","Example — permission slips and fees due."),
+    hh("Doctor visit","home","medical",12,40,"once","Example — forms and questions list ready."),
+    hh("Dentist appointment","home","medical",26,null,"once","Example — cleaning, coverage checked."),
+    hh("Prescription refill","home","medical",8,25,"monthly","Example — refill before it runs out.")
+  ];
+  state.dates=[
+    dt("School forms due","family",addDays(t,6),null,"Alex"),
+    dt("Doctor visit","family",addDays(t,12),40,"Alex"),
+    dt("Dentist appointment","family",addDays(t,26),null,"Jordan"),
+    dt("Mom's birthday","family",momsBirthday,75,"Alex","Example — card, flowers, dinner reservation."),
+    dt("Car registration renewal","household",addDays(t,35),180,"Alex"),
+    dt("Home insurance renewal","insurance",addDays(t,58),1420,"Alex","Example — compare before it auto-renews."),
+    dt("Passport renewal","family",addDays(t,74),130,"Jordan","Example — six-month rule for many countries."),
+    dt("Last day of senior year","family",seniorYear,null,"Mia","Example — finals, cap and gown, thank-you notes."),
+    dt("Beneficiary review","documents",addDays(t,21),null,"Alex & Jordan","Example — accounts, policies, will."),
+    dt("Roth conversion window closes","tax",addDays(t,91),4500,"CPA","Example — year-end bracket room expires."),
+    dt("CD / Treasury maturity","capital",addDays(t,143),25000,"Advisor","Example — reinvest before it idles."),
+    dt("Term life conversion deadline","insurance",addDays(t,274),null,"Advisor","Example — convert without new underwriting.")
+  ];
+  state.paperwork=[
+    {id:nid(),title:"School enrollment forms",kind:"form",dueDate:addDays(t,6),amount:null,
+     details:"Example — permission slips, emergency contacts, and fees.",status:"inbox",checklist:[],nextStep:"",draft:""},
+    {id:nid(),title:"Home insurance claim — water damage",kind:"claim",dueDate:addDays(t,18),amount:2400,
+     details:"Example — kitchen leak, photos and plumber invoice ready.",status:"inbox",checklist:[],nextStep:"",draft:""},
+    {id:nid(),title:"Medical bill dispute",kind:"dispute",dueDate:addDays(t,14),amount:380,
+     details:"Example — duplicate charge on the statement.",status:"inbox",checklist:[],nextStep:"",draft:""},
+    {id:nid(),title:"Passport renewal",kind:"renewal",dueDate:addDays(t,60),amount:130,
+     details:"Example — photo taken, form signed, ready to mail.",status:"approved",checklist:[],nextStep:"",draft:""},
+    {id:nid(),title:"Utility rebate",kind:"rebate",dueDate:addDays(t,-5),amount:75,
+     details:"Example — rebate received and filed.",status:"done",checklist:[],nextStep:"",draft:""}
+  ];
+  state.people=[
+    {id:nid(),name:"Alex Rivera",role:"owner",relation:"Example household",contact:"alex@example.com",notes:"Example — bills, dates, and approvals."},
+    {id:nid(),name:"Jordan Rivera",role:"spouse",relation:"Example household",contact:"jordan@example.com",notes:"Example — shopping, school, and holidays."},
+    {id:nid(),name:"Mia Rivera",role:"family",relation:"Daughter — senior year",contact:"",notes:"Example — last day of senior year on the radar."},
+    {id:nid(),name:"Sam Rivera",role:"family",relation:"Son",contact:"",notes:"Example — school forms and dentist tracked."},
+    {id:nid(),name:"Pat Morgan",role:"trusted",relation:"Sister — trusted contact",contact:"pat@example.com",notes:"Example — alerted before a costly deadline if Alex cannot act."},
+    {id:nid(),name:"Taylor Brooks",role:"advisor",relation:"Example Financial Group",contact:"taylor@example.com",notes:"Example — timed money and conversion deadlines."},
+    {id:nid(),name:"Casey Nguyen",role:"cpa",relation:"Example Tax Group",contact:"casey@example.com",notes:"Example — Roth window and estimates."},
+    {id:nid(),name:"Robin Ellis",role:"attorney",relation:"Example Law",contact:"robin@example.com",notes:"Example — will, trust, and powers of attorney."}
+  ];
+  state.documents=[
+    {id:nid(),title:"Will",category:"estate",status:"have",lastReviewed:addDays(t,-40),notes:"Example — signed copy in the home safe."},
+    {id:nid(),title:"Revocable trust",category:"estate",status:"review",lastReviewed:null,notes:"Example — attorney review booked."},
+    {id:nid(),title:"Power of attorney",category:"estate",status:"have",lastReviewed:addDays(t,-40),notes:"Example — Pat Morgan holds a copy."},
+    {id:nid(),title:"Advance directive",category:"medical",status:"missing",lastReviewed:null,notes:"Example — the gap Heartaura keeps surfacing."},
+    {id:nid(),title:"Life insurance policies",category:"insurance",status:"have",lastReviewed:addDays(t,-25),notes:"Example — term conversion deadline on the radar."},
+    {id:nid(),title:"Home deed",category:"property",status:"have",lastReviewed:addDays(t,-90),notes:"Example — recorded copy filed."},
+    {id:nid(),title:"Passports",category:"identity",status:"review",lastReviewed:null,notes:"Example — one renewal already approved."},
+    {id:nid(),title:"Last 3 years tax returns",category:"tax",status:"have",lastReviewed:addDays(t,-15),notes:"Example — shared with the CPA."}
+  ];
+  state.leaks=[
+    {id:nid(),name:"Netflix",monthlyCost:15.99,monthlyCostCents:1599,kind:"subscription",status:"active",renewalDate:addDays(t,9)},
+    {id:nid(),name:"Music streaming",monthlyCost:11.99,monthlyCostCents:1199,kind:"subscription",status:"active",renewalDate:addDays(t,15)},
+    {id:nid(),name:"Gym membership",monthlyCost:49,monthlyCostCents:4900,kind:"subscription",status:"active",renewalDate:addDays(t,22)},
+    {id:nid(),name:"Cloud storage",monthlyCost:9.99,monthlyCostCents:999,kind:"subscription",status:"kept",renewalDate:addDays(t,11)},
+    {id:nid(),name:"Extended warranty",monthlyCost:19.99,monthlyCostCents:1999,kind:"warranty",status:"active",renewalDate:addDays(t,47)},
+    {id:nid(),name:"Old magazine subscription",monthlyCost:14.99,monthlyCostCents:1499,kind:"subscription",status:"cancelled",renewalDate:null}
+  ];
+  state.receipts=[
+    rcpt("Netflix","subscription",21,1599,{isSubscription:true,renewalDate:addDays(t,9),
+      items:[{name:"Netflix Standard plan",amountCents:1599}],
+      notes:"Example receipt — price increased this month.",
+      priceAlert:"Netflix price went up: $13.99 → $15.99 (+$2.00/month, +$24.00/year)."}),
+    rcpt("Netflix","subscription",51,1399,{isSubscription:true,renewalDate:addDays(t,-21),
+      items:[{name:"Netflix Standard plan",amountCents:1399}]}),
+    rcpt("Neighborhood Grocery","groceries",3,18427,{subtotalCents:17110,taxCents:1317,
+      items:[{name:"Milk, eggs & cheese",amountCents:2840},{name:"Chicken & produce",amountCents:8635},
+             {name:"Pantry staples",amountCents:4105},{name:"Coffee",amountCents:2530}]}),
+    rcpt("City Electric","bills",6,18640,{renewalDate:addDays(t,6),
+      items:[{name:"Electric service",amountCents:18640}],notes:"Example receipt — autopay scheduled."}),
+    rcpt("Pharmacy","health",8,4218,{items:[{name:"Prescription refill",amountCents:2500},
+      {name:"Vitamins",amountCents:1718}]}),
+    rcpt("Hardware Store","home",15,12999,{warrantyEndDate:addDays(t,350),returnDeadline:addDays(t,15),
+      items:[{name:"HVAC filters (4-pack)",amountCents:4999},{name:"Smart thermostat",amountCents:8000}],
+      notes:"Example receipt — warranty and return deadline tracked."}),
+    rcpt("Family Restaurant","dining",12,8650,{subtotalCents:7200,taxCents:650,tipCents:800,
+      items:[{name:"Dinner for four",amountCents:7200}]})
+  ];
+  ui.customHolidays=[
+    {key:"example-moms-birthday",name:"Mom's birthday",date:momsBirthday},
+    {key:"example-anniversary",name:"Anniversary",date:anniversary},
+    {key:"example-vacation",name:"Family vacation",date:vacation},
+    {key:"example-senior-year",name:"Last day of senior year",date:seniorYear}
+  ];
+  state.holidayTasks=[];
+  state.audit=[];
+  /* Next holiday gets a real Heartaura checklist, partly done. */
+  startHolidayChecklist(nextHoliday(),"hosting family");
+  var nhTasks=state.holidayTasks.filter(function(x){return x.status==="open";});
+  nhTasks.slice(-2).forEach(function(x){ x.status="done"; });
+  function htask(key,name,date,title,details,category,before,status){
+    state.holidayTasks.push({id:nid(),holidayKey:key,holidayName:name,holidayDate:date,
+      title:title,details:"Example — "+details,category:category,
+      dueDate:dueBefore(date,before),status:status||"open",source:"ai"});
+  }
+  htask("example-moms-birthday","Mom's birthday",momsBirthday,"Book the dinner reservation","the good tables go two weeks out.","food",14,"done");
+  htask("example-moms-birthday","Mom's birthday",momsBirthday,"Order flowers","delivery slot picked before prices jump.","gifts",7);
+  htask("example-moms-birthday","Mom's birthday",momsBirthday,"Mail the card","five days out for on-time delivery.","gifts",5);
+  htask("example-anniversary","Anniversary",anniversary,"Book restaurant and a sitter","reservations while the good options are open.","food",21);
+  htask("example-anniversary","Anniversary",anniversary,"Gift ready","bought and wrapped with time to spare.","gifts",7);
+  htask("example-vacation","Family vacation",vacation,"Book flights and lodging","early booking is where the savings live.","travel",60);
+  htask("example-vacation","Family vacation",vacation,"Arrange pet care","sitters book out for summer.","family",21);
+  htask("example-vacation","Family vacation",vacation,"Packing list started","chargers, sunscreen, and the kids' must-haves.","family",7);
+  htask("example-senior-year","Last day of senior year",seniorYear,"Cap, gown, and announcements ordered","sizes locked in while ordering is open.","gifts",60,"done");
+  htask("example-senior-year","Last day of senior year",seniorYear,"Thank-you notes for teachers","written before the last week.","gifts",14);
+  htask("example-senior-year","Last day of senior year",seniorYear,"Photos and celebration plan","who is coming and where you are eating.","guests",7);
+  /* One paperwork item arrives already prepared, awaiting approval. */
+  preparePaperwork(state.paperwork[1]);
+  logAudit("Demo household loaded — example bills, shopping, holidays, receipts, paperwork, dates, people, vault, and money leaks. Edit or remove anything; Reset demo restores it.");
+  /* Clear any in-progress edits pointing at the previous demo copy. */
+  ui.dateEditing=null; ui.paperEditing=null; ui.hhEditing=null; ui.personEditing=null;
+  ui.docEditing=null; ui.leakEditing=null; ui.htEditing=null; ui.customEditingKey=null;
+  ui.receiptDrafts=[]; ui.preparingId=null;
+  ui.dateForm={title:"",category:"capital",dueDate:"",value:"",owner:"",notes:""};
+  ui.paperForm={title:"",kind:"form",dueDate:"",amount:"",details:""};
+  ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""};
+  ui.personForm={name:"",role:"family",relation:"",contact:"",notes:""};
+  ui.docForm={title:"",category:"estate",status:"missing",notes:""};
+  ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""};
+  ui.htForm={title:"",dueDate:"",details:"",category:"other"};
+  ui.customForm={name:"",date:""};
+}
+if(DEMO_MODE) seedDemo();
+
 applyDeepLink();
 render();
 </script>
