@@ -675,7 +675,7 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  legalEditing:null, legalMsg:"", legalShieldOpen:false, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
+  legalEditing:null, legalMsg:"", legalShieldOpen:false, legalSavings:{consult:1,will:1,doc:1,traffic:0,letter:1,plan:29.95}, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
   clientMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calFull:false, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:CLIENT_INITIALS==="RM"?"Richard Matias":"",spouse:"",advisor:CLIENT_INITIALS==="RM"?"Johnny Harris":"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
@@ -2355,6 +2355,49 @@ function legalShieldCardHTML(){
   h+='<p class="muted" style="margin-top:.75rem;font-size:.85rem">Affiliate disclosure: Harris Assurance may receive credit or commission if you join through this link.</p></section>';
   return h;
 }
+
+/* Possible Savings — estimates only, Legal section only. */
+var LEGAL_SAVINGS=[
+ {id:"consult",label:"Attorney consultation (1 hr)",low:150,high:300},
+ {id:"will",label:"Will preparation (simple will)",low:300,high:750},
+ {id:"doc",label:"Document / contract review",low:150,high:400},
+ {id:"traffic",label:"Traffic ticket representation",low:250,high:750},
+ {id:"letter",label:"Attorney letter / call on your behalf",low:150,high:350}];
+function legalSavingsHTML(){
+  if(!ui.legalSavings) ui.legalSavings={consult:1,will:1,doc:1,traffic:0,letter:1,plan:29.95};
+  var sv=ui.legalSavings, low=0, high=0;
+  var rows=LEGAL_SAVINGS.map(function(r){
+    var q=Math.max(0,Math.min(5,Number(sv[r.id])||0)); sv[r.id]=q;
+    low+=q*r.low; high+=q*r.high;
+    return '<li style="display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--line)">'
+     +'<div style="flex:1;min-width:0"><div style="font-weight:600;line-height:1.3">'+esc(r.label)+'</div>'
+     +'<div class="muted" style="font-size:.85rem">Private attorney est. '+fmtMoney(r.low)+'–'+fmtMoney(r.high)+' each</div></div>'
+     +'<div style="display:flex;align-items:center;gap:.35rem;flex-shrink:0">'
+     +'<button type="button" class="btn-ghost" aria-label="One fewer '+esc(r.label)+'" data-action="legal-save-dec" data-v="'+r.id+'"'+(q<=0?" disabled":"")+'>−</button>'
+     +'<span aria-label="Quantity '+esc(r.label)+'" style="min-width:1.4rem;text-align:center;font-weight:700">'+q+'</span>'
+     +'<button type="button" class="btn-ghost" aria-label="One more '+esc(r.label)+'" data-action="legal-save-inc" data-v="'+r.id+'"'+(q>=5?" disabled":"")+'>+</button>'
+     +'</div></li>'; }).join("");
+  var plan=Math.max(0,Number(sv.plan)||0), annual=Math.round(plan*12);
+  var saveLow=Math.max(0,low-annual), saveHigh=Math.max(0,high-annual);
+  return '<section aria-label="Possible savings with LegalShield" class="panel" style="margin-top:1rem">'
+   +'<p class="steps" style="color:var(--gold-bright)">Possible Savings · Estimates only</p>'
+   +'<h2 class="serif">What could LegalShield save you?</h2>'
+   +'<p class="muted">Tap + on what your family might use in a year. Aura compares the estimated private-attorney cost with a year of LegalShield.</p>'
+   +'<ul style="list-style:none;margin:.75rem 0 0;padding:0">'+rows+'</ul>'
+   +'<div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.85rem">'
+   +'<label class="lab" for="legal-plan-cost" style="margin:0">LegalShield plan</label>'
+   +'<span>$<input id="legal-plan-cost" type="number" min="0" step="0.01" inputmode="decimal" class="inp" style="width:6.5rem;display:inline-block" value="'+esc(String(plan))+'"> / month</span>'
+   +'<span class="muted">= '+fmtMoney(annual)+' / year</span></div>'
+   +'<div style="margin-top:.85rem;padding:.85rem;border:1px solid var(--line);border-radius:12px">'
+   +'<div class="muted">Estimated private-attorney value selected</div>'
+   +'<div style="font-weight:700">'+fmtMoney(low)+'–'+fmtMoney(high)+'</div>'
+   +'<div class="muted" style="margin-top:.5rem">Estimated possible savings vs. plan year</div>'
+   +'<div class="serif" style="font-size:1.6rem;font-weight:700;color:var(--gold-bright)">'+fmtMoney(saveLow)+'–'+fmtMoney(saveHigh)+'</div>'
+   +(high<=annual?'<p class="muted" style="margin-top:.35rem">At this selection the plan year costs more than the estimated value — add a scenario or lower the plan cost to compare.</p>':'')
+   +'</div>'
+   +'<p class="muted" style="margin-top:.75rem;font-size:.85rem">Estimates only — not a guarantee. Ranges are conservative general U.S. private-attorney equivalents (hourly consultation, simple-will flat fee, document review, traffic representation, attorney letter/call), Dec 2026 basis. Actual fees vary by state, attorney, complexity, and plan. LegalShield benefits, limits, and any discounted (not included) services vary by plan and state; court costs, fines, and filing fees are extra. Check plan details before joining.</p>'
+   +'</section>';
+}
 function legalHTML(){
   var f=ui.legalForm, rows=legalSorted();
   var people=(state.familyMembers||[]).map(function(m){return m.name;})
@@ -2385,7 +2428,7 @@ function legalHTML(){
      +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(x.title)+'" data-action="legal-remove" data-id="'+x.id+'">Remove</button>'
      +'</div></li>'; }).join("")+'</ul>';
   if(ui.legalMsg) h+='<p role="status" class="msg">'+esc(ui.legalMsg)+'</p>';
-  h+=legalDocChecklistHTML()+legalShieldCardHTML();
+  h+=legalDocChecklistHTML()+legalShieldCardHTML()+legalSavingsHTML();
   h+='</section><section aria-label="Add a legal date" class="panel"><h2 class="serif">'+(ui.legalEditing?"Edit legal item":"Add a court date or deadline")+'</h2>'
    +'<form class="f" data-form="legal">'
    +'<div><label class="lab" for="legal-title">What is it?</label><input id="legal-title" class="inp" value="'+esc(f.title)+'" placeholder="Family court hearing · Response filing due"></div>'
@@ -3548,6 +3591,9 @@ document.addEventListener("click",function(e){
   else if(action==="biz-remove"){ var brm=state.business.items.filter(function(x){return x.id===id;})[0];
     askDelete("business",id,"Remove "+(brm?brm.title:"this business item")+"?","This removes it from the Business Suit.","Remove item"); }
   else if(action==="legalshield-toggle"){ ui.legalShieldOpen=!ui.legalShieldOpen; render(true); }
+  else if(action==="legal-save-inc"||action==="legal-save-dec"){ var sk=el.getAttribute("data-v");
+    if(ui.legalSavings&&Object.prototype.hasOwnProperty.call(ui.legalSavings,sk)){
+      ui.legalSavings[sk]=Math.max(0,Math.min(5,(Number(ui.legalSavings[sk])||0)+(action==="legal-save-inc"?1:-1))); render(true); } }
   else if(action==="legal-status"){ var lx=state.legalItems.filter(function(x){return x.id===id;})[0];
     if(lx){ lx.status=el.getAttribute("data-v"); syncLegalToRadar(lx); logAudit("Legal: "+lx.title+" marked "+lx.status+"."); ui.legalMsg=lx.title+(lx.status==="done"?" marked done.":" reopened."); render(true); } }
   else if(action==="legal-edit"){ var le=state.legalItems.filter(function(x){return x.id===id;})[0];
@@ -4117,6 +4163,8 @@ document.addEventListener("input",function(e){
 });
 document.addEventListener("change",function(e){
   if(e.target.id==="receipt-month"){ ui.monthFilter=e.target.value; render(true); }
+  if(e.target.id==="legal-plan-cost"){ if(!ui.legalSavings) ui.legalSavings={consult:1,will:1,doc:1,traffic:0,letter:1,plan:29.95};
+    ui.legalSavings.plan=Math.max(0,Number(e.target.value)||0); render(true); }
   if(e.target.id==="cal-month-picker"){ ui.calMonth=e.target.value; render(true); }
   if(e.target.id==="hh-area"){
     captureForms();
