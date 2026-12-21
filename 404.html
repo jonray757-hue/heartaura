@@ -529,7 +529,6 @@ var MODULES=[
    Add a feature here and it appears there automatically. */
 var FEATURES=[
  {id:"ask-aura",name:"Ask Aura",tab:"aura",blurb:"Chat with Aura, upload paperwork, get setup help when you are stuck.",cta:"Ask Aura"},
- {id:"muse-backend",name:"Step 1 — Get Muse",tab:"aura",blurb:"Muse is the backend behind your HeartAura build. Sign up with our referral link/code first, turn Muse into Aura first thing (name, female avatar, female voice), get into Chrome + Muse extension, then set up HeartAura.",cta:"Start onboarding"},
  {id:"call-desk",name:"Aura Call Desk",tab:"calldesk",blurb:"Your Aura call queue and history — briefs, reschedule, and cancel in one place.",cta:"Open Call Desk"},
  {id:"never-hold",name:"Never Sit On Hold Again",tab:"hold",blurb:"Common Numbers dropdown plus Recent Numbers history with one-tap redial — Aura waits on hold, you take the human.",cta:"Queue a hold call"},
  {id:"family-calendar",name:"Family Calendar",tab:"calendar",blurb:"Dad, Mom, and each kid with their own color lane and multiple connected calendars — Gmail, work, Calendly.",cta:"Open Family Calendar"},
@@ -548,9 +547,6 @@ var FEATURES=[
 ];
 /* TODO Johnny: replace with your LegalShield referral/associate link so joins credit Harris Assurance. */
 var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
-/* Johnny's Muse referral, supplied 2026-12-20. */
-var MUSE_REFERRAL_URL="https://muse.ai/join";
-var MUSE_REFERRAL_CODE="G0ARHX";
 /* PAYMENT PLACEHOLDERS — setup as if in place, Johnny 2026-12-20.
    Business accounts to be made; personal Zelle/Cash App must never be used.
    Replace TBD values at setup, then remove this note. No live payment yet. */
@@ -1069,7 +1065,7 @@ function landingHTML(){
     +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
     +'<div class="waitclaim" style="margin-top:1.25rem"><p class="note" style="line-height:1.7">'
     +'How founding signup works: <b>1.</b> Claim your place above. <b>2.</b> We email your HeartAura invoice — pay by card, Zelle to '+esc(PAYMENT.zelleName)+', Cash App '+esc(PAYMENT.cashAppTag)+', or check payable to '+esc(PAYMENT.checkPayable)+'. '
-    +'<b>3.</b> Payment recorded, we send Step 1: Muse signup with our referral code. <b>4.</b> Step 2: HeartAura setup with Aura.'
+    +'<b>3.</b> Payment recorded, we personally walk you through setup. <b>4.</b> Aura is set up for your household.'
     +'</p></div>'
     +'</div></section>';
 
@@ -1390,7 +1386,6 @@ var AURA_QUICK=[
 var AURA_KB=[
  [["court","hearing","legalshield","attorney","lawyer","filing deadline","will","power of attorney"],"Legal: I track court dates, hearings, filing deadlines and documents for you and family — tracking only, no legal advice; a licensed attorney advises. We partner with LegalShield: provider attorneys, document review, will preparation. Simple numbers: attorney $150–$300/hr vs LegalShield about $29.95/month. What date are we tracking first?","legal","Open Legal"],
  [["price","cost","pricing","founding","plan","household plan","wealth"],"Founding pricing: Household $9.99/mo (regular $20), Wealth $19.99/mo (regular $49, includes Business Suit), Advisor-VPFO $199. No hero pricing games — claim founding on the waitlist. Which fits your household?","overview","See offerings"],
- [["muse","referral code","step 1","backend","tokens"],"Step 1 is Muse, your HeartAura backend: sign up at muse.ai/join with code G0ARHX, redeem in Settings within 48 hours and we both get 1 billion Muse tokens. Mobile Settings > Redeem referral code; muse.ai Settings > General > Usage. Then Step 1a hands-off: send the AURA-PASTE-THIS paragraph as your own message; Aura sets her name, activates one female avatar herself, and picks the warmest natural female voice available herself, with no avatar or voice options. Then Step 1b: install Google Chrome (google.com/chrome), add official Muse from Meta extension (muse.ai/chrome-extension), sign in same Muse account, pin it, test on any page — so websites/forms do not hang you up. Then Step 2, set up HeartAura here.","aura","Step 1 onboarding"],
  [["income","expense","paystub","tax return","bank statement","cash flow","budget","what's left"],"Finance is simple: income in, expenses out, what's left each month, with a short summary paragraph. Put simple numbers in, or upload a paystub, tax return, or bank statement — I find income candidates and you confirm before anything saves. What's coming in each month, roughly? Range is fine.","finance","Open Finance"],
  [["business","invoice","vendor","payroll","license renewal"],"Business Suit lives in Wealth: invoices, receipts, vendor bills, license/insurance/tax/renewal dates on Date Radar, payroll and quarterly tax reminders, Never on Hold vendor calls, paperwork vault, Weekly Brief home + business. What business date must never slip?","business","Open Business Suit"],
  [["roth","annuity","401k","401(k)","rollover","pension","social security","retire"],"Education only here: I can explain how Roth conversions, annuities, 401(k) rollovers, pensions and Social Security timing generally work, track deadlines, and build your question list for Johnny — personal recommendations come from Johnny after he sees your full picture. What are you most worried about right now?","dates","Track the date"],
@@ -1474,32 +1469,10 @@ function auraCallHistoryHTML(){
       +'</article>'; }).join("");
   return h+'</div>';
 }
-function museOnboardingHTML(){
-  var h='<section class="panel" aria-label="HeartAura onboarding" style="margin:1rem 0;border-color:rgba(201,162,39,.55)">';
-  h+='<p class="steps" style="color:var(--gold-bright)">HeartAura onboarding</p>';
-  h+='<h3 class="serif" style="margin:.2rem 0">Step 1 — Get Muse (your HeartAura backend)</h3>';
-  h+='<p class="muted">Muse runs behind the scenes of your HeartAura build. Sign up with our referral link'
-    +(MUSE_REFERRAL_CODE?' and code <strong>'+esc(MUSE_REFERRAL_CODE)+'</strong>':'/code')
-    +' first, so your account is connected to your setup from day one.</p>';
-  h+='<p class="muted">Redeem my code in Settings within 48 hours of joining and we\'ll both get <strong>1 billion Muse tokens</strong>: on mobile, <strong>Settings &gt; Redeem referral code</strong>; on muse.ai, <strong>Settings &gt; General &gt; Usage</strong>.</p>';
-  h+='<div class="btnrow2"><a class="btn-gold-sm" href="'+esc(MUSE_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Sign up for Muse</a>'
-    +(MUSE_REFERRAL_CODE?'<button type="button" class="btn-ghost" data-action="copy-muse-code" aria-label="Copy Muse referral code '+esc(MUSE_REFERRAL_CODE)+'">Copy code '+esc(MUSE_REFERRAL_CODE)+'</button>':'')
-    +'</div>';
-  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 1a — Drop in one file, Aura does the rest</h3>';
-  h+='<p class="muted">Hands-off: <strong>1.</strong> Open your new Muse chat. <strong>2.</strong> Send the <strong>AURA-PASTE-THIS</strong> paragraph as your own message. Do not attach setup files as instructions. <strong>3.</strong> Tap approvals/sign-ins and answer her questions. Aura names herself <strong>Aura</strong>, sets her picked female avatar (warm woman, golden aura glow, navy and gold), picks the warmest natural female voice available, warm/calm/capable — herself, no settings menus, no prompt to copy, no avatar to choose.</p>';
-  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 1b — Get into Chrome + add the Muse extension</h3>';
-  h+='<p class="muted">This keeps you from getting hung up on websites, forms, and sign-ins. <strong>1.</strong> Install Google Chrome on your computer. <strong>2.</strong> In Chrome, add the official <strong>Muse from Meta</strong> extension (check it says offered by Meta). <strong>3.</strong> Sign in with the same Muse account from Step 1. <strong>4.</strong> Pin the Muse icon in the Chrome toolbar (puzzle-piece menu &gt; pin). <strong>5.</strong> Test it: open any page, click Muse, and ask it a question.</p>';
-  h+='<div class="btnrow2"><a class="btn-ghost" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Get Google Chrome</a>'
-    +'<a class="btn-gold-sm" href="https://muse.ai/chrome-extension" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Add Muse extension</a></div>';
-  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 2 — Set up HeartAura</h3>';
-  h+='<p class="muted" style="margin:0">Aura runs the connection sequence from the drop-in file — email, calendar, money, documents, home, legal dates, alerts — verifying each. Then come back here: tap <strong>Set up my household</strong> below.</p>';
-  return h+'</section>';
-}
 function auraChatHTML(){
   var h='<section class="card"><div style="display:flex;gap:.9rem;align-items:center">';
   h+='<div aria-hidden="true" style="width:3rem;height:3rem;flex:none;border-radius:1rem;display:grid;place-items:center;font-size:1.35rem;color:var(--gold-bright);background:linear-gradient(145deg,#1a3260,var(--navy));border:1px solid rgba(201,162,39,.55)">♥</div>';
   h+='<div><h2 class="serif" style="margin:0">Aura</h2><p class="muted" style="margin:.1rem 0 0">Your built-in assistant — the same Aura who calls for you, waits on hold, and brings you in when a person is ready.</p></div></div>';
-  h+=museOnboardingHTML();
   h+='<div class="hold-banner" style="margin:1rem 0"><div><p class="hb-kicker">Stuck on something in HeartAura?</p>'
     +'<p style="margin:.25rem 0">Calendar will not connect, a bill looks wrong, paperwork is piling up — Aura can call and walk it with you.</p></div>'
     +auraCallButtonHTML("btn-gold")+'</div>';
@@ -3675,10 +3648,6 @@ document.addEventListener("click",function(e){
     var link=clientInviteLink();
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){ui.clientMsg="Invite link copied.";render(true);},function(){window.prompt("Copy your invite link:",link);}); }
     else window.prompt("Copy your invite link:",link);
-  }
-  else if(action==="copy-muse-code"){
-    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(MUSE_REFERRAL_CODE).then(function(){el.textContent="Code copied: "+MUSE_REFERRAL_CODE;},function(){window.prompt("Copy your Muse referral code:",MUSE_REFERRAL_CODE);}); }
-    else window.prompt("Copy your Muse referral code:",MUSE_REFERRAL_CODE);
   }
   else if(action==="client-setup"){ state.client.setupDone=false; state.client.setupStep=1; render(true); }
   else if(action==="wiz-next"){ captureWizard(); state.client.setupStep=Math.min(5,(state.client.setupStep||1)+1); render(true); }
