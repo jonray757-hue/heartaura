@@ -666,18 +666,17 @@ var FEATURES=[
  {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, renewals, and callback-ready — email, SMS, push, or a call from Aura, on your lead times.",cta:"Set my alerts"},
  {id:"finance",name:"Finance — In, Out, What's Left",tab:"finance",blurb:"Simple monthly money: income in, expenses out, what's left — type the numbers or upload a paystub, tax return, or bank statement.",cta:"Open Finance"},
  {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
- {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices locked for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
+ {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
 ];
 /* TODO Johnny: replace with your LegalShield referral/associate link so joins credit Harris Assurance. */
 var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
 /* PAYMENT PLACEHOLDERS — setup as if in place, Johnny 2026-12-20.
-   Business accounts to be made; personal Zelle/Cash App must never be used.
+   Business accounts to be made; personal Zelle must never be used.
    Replace TBD values at setup, then remove this note. No live payment yet. */
 var PAYMENT={
   payee:"Harris Assurance Group LLC",
   zelleName:"Harris Assurance Group",
   zelleTag:"TBD — business Zelle tag to enroll in Chase",
-  cashAppTag:"", /* Q16 H5: unconfirmed tag removed from copy until Johnny confirms ownership */
   chaseCardLink:"TBD — Chase QuickAccept payment link",
   checkPayable:"Harris Assurance Group LLC"
 };
@@ -1181,7 +1180,7 @@ function landingHTML(){
     +'</div></section>';
 
   h+='<section class="pricing"><div class="wrap block"><h2 class="serif sec">One price for the whole household</h2>'
-    +'<p class="sub">Start with Household — everything a family needs, $9.99 a month founding price (regular $20), locked for life for the first 1,000 families. Add the Wealth layer when investments and timed money enter the picture; advisors can bring Heartaura to every client family.'
+    +'<p class="sub">Start with Household — everything a family needs, $9.99 a month founding price (regular $20) for founding families. Add the Wealth layer when investments and timed money enter the picture; advisors can bring Heartaura to every client family.'
     +(state.waitlist.length>0 ? ' '+state.waitlist.length+' '+(state.waitlist.length===1?'household has':'households have')+' claimed a place.' : '')
     +'</p><div class="plans">'
     + PLANS.map(function(p){
@@ -1193,10 +1192,10 @@ function landingHTML(){
     +(function(){var lbl={household:"Household $9.99 founding",wealth:"Wealth $19.99 founding",advisor:"Advisor-VPFO $199"}[ui.plan]||ui.plan;
         var url="https://join.harrisassurancegroup.com/heartaura-waitlist?heartaura_plan="+encodeURIComponent(lbl);
         if(OWNER_MODE) return '<div class="waitclaim"><p class="note">Owner/client mode \u2014 founding waitlist capture runs on the public demo, so nothing is submitted here. <a href="'+url+'" target="_blank" rel="noopener" style="color:var(--gold-bright)">View the public waitlist form</a></p></div>';
-        return '<div class="waitclaim"><a class="btn-gold" href="'+url+'">Claim '+esc(plan.name)+' founding place \u2192</a><p class="note">'+esc(lbl)+' \u00b7 founding price locked for the first 1,000 families.</p></div>';})()
+        return '<div class="waitclaim"><a class="btn-gold" href="'+url+'">Claim '+esc(plan.name)+' founding place \u2192</a><p class="note">'+esc(lbl)+' \u00b7 founding price for founding families.</p></div>';})()
     +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
     +'<div class="waitclaim" style="margin-top:1.25rem"><p class="note" style="line-height:1.7">'
-    +'How founding signup works: <b>1.</b> Claim your place above. <b>2.</b> We email your HeartAura invoice — pay by card, Zelle or Cash App (details on your invoice), or check payable to '+esc(PAYMENT.checkPayable)+'. '
+    +'How founding signup works: <b>1.</b> Claim your place above. <b>2.</b> We email your HeartAura invoice — pay by card or Zelle (details on your invoice), or check payable to '+esc(PAYMENT.checkPayable)+'. '
     +'<b>3.</b> Payment recorded, we personally walk you through setup. <b>4.</b> Aura is set up for your household.'
     +'</p></div>'
     +'</div></section>';
