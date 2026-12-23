@@ -887,7 +887,7 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
@@ -921,7 +921,21 @@ function storageBannerHTML(){
       :ui.syncStatus==="local"?'<span class="sync-pill local">Local only — this browser</span>'
       :'<span class="sync-pill busy">Checking shared save…</span>';
     h+='<div class="demo-banner" role="note"><p>'+pill+(ui.syncMsg?' <strong>'+esc(ui.syncMsg)+'</strong>':'')+'</p>';
-    if(ui.syncMigration) h+='<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="sync-first-save">Save my household to the shared file</button></div>';
+    if(ui.syncMigration){
+      var guard=syncMigrationGuard();
+      if(guard.warn&&ui.syncGuardCancelled){
+        h+='<p><strong>Migration paused — nothing was saved or changed.</strong> Your household stays in this browser until you review the warning.</p>'
+          +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="sync-guard-review">Review migration warning</button></div>';
+      }else if(guard.warn){
+        h+='<div role="alert"><p><strong>Wait — part of this household looks empty.</strong> '+esc(guard.message)
+          +' If that section should have items, cancel and check this browser before saving; saving now creates the shared file without them.</p>'
+          +'<p><label><input type="checkbox" id="sync-guard-confirm" '+(ui.syncGuardChecked?'checked':'')+'> I checked — save this household exactly as counted above</label></p>'
+          +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="sync-first-save-confirmed" '+(ui.syncGuardChecked?'':'disabled')+'>Save anyway</button>'
+          +'<button type="button" class="btn-ghostw-sm" data-action="sync-guard-cancel">Cancel — keep it in this browser</button></div></div>';
+      }else{
+        h+='<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="sync-first-save">Save my household to the shared file</button></div>';
+      }
+    }
     else if(ui.syncStatus==="local") h+='<div class="btnrow2"><button type="button" class="btn-ghostw-sm" data-action="sync-retry">Try shared save again</button></div>';
     h+='</div>';
   }
@@ -1028,6 +1042,34 @@ function validateHouseholdImport(d){
   delete clean.passwordVault; /* vault moves only via its encrypted backup */
   return clean;
 }
+function haMajorCounts(doc){
+  doc=doc||{};
+  return {household:(doc.household||[]).length,
+    dates:(doc.dates||[]).length+(doc.calendarEvents||[]).length,
+    familyMembers:(doc.familyMembers||[]).length};
+}
+function haMigrationGuard(doc,backupDoc){
+  var labels={household:"Household board / bills",dates:"Tracked dates / family calendar",familyMembers:"Family members"};
+  var counts=haMajorCounts(doc), keys=Object.keys(counts);
+  var total=keys.reduce(function(a,k){return a+counts[k];},0);
+  var empty=keys.filter(function(k){return counts[k]===0;});
+  var lower=[];
+  if(backupDoc){
+    var bc=haMajorCounts(backupDoc);
+    lower=keys.filter(function(k){return counts[k]<bc[k];})
+      .map(function(k){return {key:k,label:labels[k],count:counts[k],backupCount:bc[k]};});
+  }
+  var warn=total>0&&empty.length>0&&empty.length<keys.length||lower.length>0;
+  var parts=[];
+  if(total>0&&empty.length&&empty.length<keys.length)
+    parts.push(empty.map(function(k){return labels[k]+" is empty (0)";}).join("; ")
+      +" — while "+keys.filter(function(k){return counts[k]>0;})
+        .map(function(k){return labels[k]+" has "+counts[k];}).join(", ")+".");
+  if(lower.length)
+    parts.push("Lower than your pre-migration backup snapshot: "
+      +lower.map(function(x){return x.label+" "+x.count+" now vs "+x.backupCount+" in the backup";}).join("; ")+".");
+  return {warn:!!warn,counts:counts,empty:empty,lowerThanBackup:lower,message:parts.join(" ")};
+}
 /* HA-SYNC-PURE-END */
 var _syncDeleted={}, _syncPrev=null, _syncLastCommitted=null, _syncTimer=null,
     _syncSaving=false, _syncRemoteExists=false, _syncReady=false, _syncNoTokenToasted=false;
@@ -1131,6 +1173,35 @@ function syncCounts(doc){
 function syncLocalNonEmpty(doc){
   return HA_COLLECTIONS.some(function(k){return (doc[k]||[]).length>0;})||(doc.customHolidays||[]).length>0;
 }
+var SYNC_BACKUP_KEY="heartaura:owner:v1:pre-migration-backup";
+function syncReadBackup(){
+  if(!SYNC_ACTIVE) return null;
+  try{ var raw=localStorage.getItem(SYNC_BACKUP_KEY); if(!raw) return null;
+    var b=JSON.parse(raw); return b&&b.payload?b:null; }catch(_){ return null; }
+}
+function syncMigrationGuard(){
+  var backup=syncReadBackup();
+  return haMigrationGuard(householdPayload(),backup?backup.payload:null);
+}
+function syncSnapshotPreMigration(){
+  /* Local-only safety copy before a merge overwrites localStorage. Rotates
+     the prior snapshot to a :previous key so an existing backup is never
+     silently lost. Never synced, exported, or shown in Advisor/demo; the
+     household payload never contains Password Vault data. */
+  if(!SYNC_ACTIVE||!STORAGE_KEY) return false;
+  try{
+    var payload=householdPayload(); delete payload.passwordVault;
+    if(!syncLocalNonEmpty(payload)) return false;
+    var prior=localStorage.getItem(SYNC_BACKUP_KEY);
+    if(prior) localStorage.setItem(SYNC_BACKUP_KEY+":previous",prior);
+    localStorage.setItem(SYNC_BACKUP_KEY,JSON.stringify({
+      savedAt:new Date().toISOString(),counts:haMajorCounts(payload),
+      note:prior?"Latest pre-migration snapshot; the one before it is kept under the :previous key."
+                :"Pre-migration snapshot of this browser's household.",
+      payload:payload}));
+    return true;
+  }catch(_){ return false; }
+}
 function syncScheduleSave(){
   if(ui.syncMigration) return; /* explicit first save only */
   clearTimeout(_syncTimer);
@@ -1192,6 +1263,7 @@ function syncSaveRemote(manual){
   };
   return attempt(0).then(function(result){
     _syncSaving=false; _syncRemoteExists=true; ui.syncMigration=false;
+    syncSnapshotPreMigration();
     applyHouseholdDoc(result.merged); repairIds();
     _syncPrev=JSON.parse(JSON.stringify(householdPayload()));
     _syncLastCommitted=haCanonical(haStripVolatile(result.merged));
@@ -1209,7 +1281,13 @@ function syncSaveRemote(manual){
     return false;
   });
 }
-function syncFirstSave(){
+function syncFirstSave(confirmed){
+  var guard=syncMigrationGuard();
+  if(guard.warn&&!confirmed){
+    ui.syncGuardCancelled=false;
+    ui.syncMsg="Migration paused: "+guard.message+" Review the warning below — nothing was saved or changed.";
+    render(true); return;
+  }
   ui.syncMsg="Saving your household to the shared file — currently "+syncCounts(householdPayload())+".";
   render(true);
   syncSaveRemote(true).then(function(ok){
@@ -1235,6 +1313,7 @@ function syncAfterUnlock(){
       if(remote){
         _syncRemoteExists=true;
         var merged=syncLocalNonEmpty(local)?haMergeDocs(local,remote):remote;
+        if(syncLocalNonEmpty(local)) syncSnapshotPreMigration();
         applyHouseholdDoc(merged); repairIds();
         (state.calendarEvents||[]).forEach(syncCalendarToRadar);
         (state.legalItems||[]).forEach(syncLegalToRadar);
@@ -1246,7 +1325,7 @@ function syncAfterUnlock(){
         /* Push any unsaved local edits from this browser. */
         if(haCanonical(haStripVolatile(householdPayload()))!==_syncLastCommitted) syncScheduleSave();
       }else if(syncLocalNonEmpty(local)){
-        ui.syncMigration=true; ui.syncStatus="local";
+        ui.syncMigration=true; ui.syncGuardChecked=false; ui.syncGuardCancelled=false; ui.syncStatus="local";
         ui.syncMsg="Your HeartAura household ("+syncCounts(local)+") is only in this browser. Save it to your Command Center file so Safari and your other devices see it.";
         render(true);
       }else{
@@ -6366,6 +6445,8 @@ async function pwHandleSubmit(kind){
   return true;
 }
 document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="sync-guard-confirm"){
+    ui.syncGuardChecked=!!e.target.checked; render(true); return; }
   if(!e.target||e.target.id!=="pw-import-file"||!e.target.files||!e.target.files[0]) return;
   var file=e.target.files[0]; e.target.value="";
   if(!pwEnabled()){ ui.pwErr="Password Vault import is owner-only in this prototype."; render(true); return; }
@@ -6992,7 +7073,13 @@ document.addEventListener("click",function(e){
   else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
   else if(action==="plan"){ ui.plan=el.getAttribute("data-plan"); render(true); }
   else if(action==="sync-unlock"){ syncUnlockFromForm(); }
-  else if(action==="sync-first-save"){ syncFirstSave(); }
+  else if(action==="sync-first-save"){ syncFirstSave(false); }
+  else if(action==="sync-first-save-confirmed"){
+    if(!ui.syncGuardChecked){ ui.syncMsg="Tick the confirmation first — nothing was saved."; render(true); return; }
+    syncFirstSave(true); }
+  else if(action==="sync-guard-cancel"){ ui.syncGuardCancelled=true; ui.syncGuardChecked=false;
+    ui.syncMsg="Migration cancelled — your household is unchanged and stays in this browser."; render(true); }
+  else if(action==="sync-guard-review"){ ui.syncGuardCancelled=false; render(true); }
   else if(action==="sync-retry"){ syncSaveRemote(true); }
   else if(action==="export"){
     if(!window.confirm("This file contains your household’s exact numbers and phone numbers. Store it like a bank statement — never email it unencrypted. Receipt photos and the Password Vault are NOT included — export the vault’s encrypted backup separately from Password Vault. Export now?")) return;
