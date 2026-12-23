@@ -887,7 +887,7 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", pantryEditing:null, pantryForm:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
@@ -901,8 +901,7 @@ function repairIds(){
   var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
   var lists=colls.map(function(k){return Array.isArray(state[k])?state[k]:[];});
   if(state.business&&Array.isArray(state.business.items)) lists.push(state.business.items);
-  if(state.mealPlan){ if(Array.isArray(state.mealPlan.shopping)) lists.push(state.mealPlan.shopping);
-    if(Array.isArray(state.mealPlan.chores)) lists.push(state.mealPlan.chores); }
+  if(state.mealPlan){ ["shopping","chores","pantry","rewards"].forEach(function(k){ if(Array.isArray(state.mealPlan[k])) lists.push(state.mealPlan[k]); }); }
   lists.forEach(function(list){ list.forEach(function(x){
     if(x&&typeof x.id==="number"&&isFinite(x.id)&&x.id>_id) _id=Math.floor(x.id); }); });
   lists.forEach(function(list){ var seen={};
@@ -960,7 +959,7 @@ function haStripVolatile(doc){
   var c=JSON.parse(JSON.stringify(doc||{})); delete c.ts; delete c.exportedAt;
   HA_COLLECTIONS.concat(["customHolidays"]).forEach(function(k){ (c[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); });
   if(c.business&&Array.isArray(c.business.items)) c.business.items.forEach(function(r){delete r.updatedAt;});
-  if(c.mealPlan){ ["shopping","chores"].forEach(function(k){ (c.mealPlan[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); }); }
+  if(c.mealPlan){ ["shopping","chores","pantry","rewards"].forEach(function(k){ (c.mealPlan[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); }); }
   return c;
 }
 function haRecTs(r){ var t=r&&(r.updatedAt||r.ts); var n=typeof t==="number"?t:Date.parse(t||""); return isNaN(n)?0:n; }
@@ -995,7 +994,7 @@ function haMergeDocs(local,remote){
     items:haMergeCollection(lb,rb,tomb.businessItems||{},function(r){return r.id;})};
   if(local.mealPlan||remote.mealPlan){
     out.mealPlan=Object.assign({},remote.mealPlan||{},local.mealPlan||{});
-    ["shopping","chores"].forEach(function(k){
+    ["shopping","chores","pantry","rewards"].forEach(function(k){
       out.mealPlan[k]=haMergeCollection((local.mealPlan&&local.mealPlan[k])||[],(remote.mealPlan&&remote.mealPlan[k])||[],
         tomb["mealPlan."+k]||{},function(r){return r.id;});
     });
@@ -1114,7 +1113,7 @@ function syncStampChanges(payload){
   HA_COLLECTIONS.forEach(function(k){ diff(k,payload[k],_syncPrev[k],function(r){return r.id;}); });
   diff("customHolidays",payload.customHolidays,_syncPrev.customHolidays,function(r){return r.key;});
   diff("businessItems",payload.business&&payload.business.items,_syncPrev.business&&_syncPrev.business.items,function(r){return r.id;});
-  ["shopping","chores"].forEach(function(k){
+  ["shopping","chores","pantry","rewards"].forEach(function(k){
     diff("mealPlan."+k,payload.mealPlan&&payload.mealPlan[k],_syncPrev.mealPlan&&_syncPrev.mealPlan[k],function(r){return r.id;});
   });
   payload.__deleted=_syncDeleted;
@@ -5007,10 +5006,17 @@ var MEAL_RECIPES=[
  {name:"Greek chicken pitas",mins:25,tags:["kid","quick"],cost:21,avoid:["chicken","gluten","dairy"],prep:"Marinate chicken on prep day",items:[["Chicken breast","1.5 lb","Meat"],["Pita bread","1 pack","Bakery"],["Cucumber & tomatoes","1 set","Produce"],["Tzatziki","1 tub","Deli"]]},
  {name:"Herb-crusted cod & couscous",mins:30,tags:["splurge"],cost:28,avoid:["fish","cod","seafood","gluten"],prep:"Weekend-night recipe, still 30 minutes",items:[["Cod fillets","1.5 lb","Meat"],["Couscous","1 box","Pantry"],["Green beans","1 lb","Produce"],["Lemon & herbs","1 set","Produce"]]},
  {name:"Steak, baked potatoes & salad",mins:35,tags:["splurge"],cost:34,avoid:["beef","steak","dairy"],prep:"Salt steaks an hour ahead",items:[["Steaks","4","Meat"],["Russet potatoes","4","Produce"],["Salad kit","1 bag","Produce"],["Sour cream","1 tub","Dairy"]]}];
-function blankMealPlan(){ return {prefs:{people:"",budget:"",allergies:"",likes:"",dislikes:"",cookNights:"5",prepDay:"Sunday"},week:[],shopping:[],chores:[],generatedAt:""}; }
+function blankMealPlan(){ return {prefs:{people:"",budget:"",allergies:"",likes:"",dislikes:"",cookNights:"5",prepDay:"Sunday"},week:[],shopping:[],chores:[],pantry:[],rewards:[],shopPrefs:{},generatedAt:""}; }
 function mealPlan(){ if(!state.mealPlan||typeof state.mealPlan!=="object") state.mealPlan=blankMealPlan();
   var m=state.mealPlan; m.prefs=Object.assign(blankMealPlan().prefs,m.prefs||{});
-  if(!Array.isArray(m.week))m.week=[]; if(!Array.isArray(m.shopping))m.shopping=[]; if(!Array.isArray(m.chores))m.chores=[]; return m; }
+  if(!Array.isArray(m.week))m.week=[]; if(!Array.isArray(m.shopping))m.shopping=[]; if(!Array.isArray(m.chores))m.chores=[];
+  if(!Array.isArray(m.pantry))m.pantry=[]; if(!Array.isArray(m.rewards))m.rewards=[];
+  if(!m.shopPrefs||typeof m.shopPrefs!=="object")m.shopPrefs={};
+  /* Shopping-list staples migrate into the pantry checklist (deduped by
+     name, same record id so two browsers migrating agree); the shopping
+     list itself keeps working exactly as before. */
+  m.pantry=haPantryMigrateShopping(m.pantry,m.shopping);
+  return m; }
 function mealWords(s){ return String(s||"").toLowerCase().split(/[,;\/]+/).map(function(w){return w.trim();}).filter(Boolean); }
 /* Allergy/dislike synonyms: "dairy" must also block cheese and cream,
    "seafood" must block salmon and shrimp, "meat" blocks the proteins. */
@@ -5102,6 +5108,320 @@ function rebuildMealShopping(){
 function mealShoppingText(){ var m=mealPlan();
   return "HeartAura shopping list"+(m.prefs.budget?" (weekly budget $"+m.prefs.budget+")":"")+"\n"
    +m.shopping.filter(function(x){return !x.done;}).map(function(x){return "- "+x.item+" — "+x.qty+" ("+x.cat+")";}).join("\n"); }
+/* ---------------- Pantry checklist, shopping process & savings ----------------
+   The repeatable HeartAura shopping process: import order/receipt history
+   (Connections) or add staples by hand -> Aura learns staples, stores and
+   repeat cadence -> weekly pantry check-off (have / low / need) -> shopping
+   list grouped by store -> you order (in-store, Instacart or DoorDash) ->
+   mark bought, which restarts the cadence clock. Live Instacart/DoorDash
+   linking is not running yet; import and manual entry work today. Aura
+   prepares lists and recommendations; you approve before anything is
+   ordered. Savings figures are estimates from cadence, counts and the fee
+   assumptions you enter — never live shelf prices. */
+/* HA-PANTRY-PURE-START */
+var PANTRY_CATS=["Produce","Plant-based proteins","Drinks","Pantry","Freezer","Household"];
+var PANTRY_CHANNELS=["in-store","Instacart","DoorDash"];
+var PANTRY_ANIMAL=["egg","eggs","deli turkey","turkey","chicken","beef","pork","bacon","sausage","ham","salmon","fish","shrimp","tuna","milk","cheese","yogurt","butter","cream","honey","mayonnaise","mayo","gelatin","whey","ice cream"];
+function haPantryCatGuess(name,cat){
+  var c=String(cat||"").toLowerCase(), n=String(name||"").toLowerCase();
+  if(PANTRY_CATS.indexOf(cat)>-1) return cat;
+  if(/produce|fruit|vegetable/.test(c)) return "Produce";
+  if(/meat|protein|dairy/.test(c)) return "Plant-based proteins";
+  if(/drink|beverage/.test(c)) return "Drinks";
+  if(/frozen|freezer/.test(c)) return "Freezer";
+  if(/household|cleaning|paper/.test(c)) return "Household";
+  if(/avocado|tomato|spring mix|lettuce|spinach|kale|sprout|zucchini|mushroom|carrot|cucumber|celery|garlic|ginger|lemon|apple|berr|banana|onion|pepper|potato|broccoli|herb|basil|parsley/.test(n)) return "Produce";
+  if(/tofu|tempeh|bean|lentil|chickpea|nut cheese|treeline|daiya|vegenaise|hummus|protein bar|protein shake|seitan|field roast|beyond|quorn|lightlife|amy's|enchilada/.test(n)) return "Plant-based proteins";
+  if(/olipop|coffee|tea|juice|kombucha|soda|creamer|oat milk|almond milk|soy milk/.test(n)) return "Drinks";
+  if(/frozen|fries|tots|blueberr.*frozen|ice/.test(n)) return "Freezer";
+  if(/paper towel|toilet paper|detergent|soap|shampoo|toothpaste|trash bag|dish/.test(n)) return "Household";
+  return "Pantry";
+}
+function haPantryCadenceDefault(cat){
+  return cat==="Produce"?7:cat==="Plant-based proteins"?10:cat==="Drinks"?14:cat==="Freezer"?30:cat==="Household"?45:30;
+}
+function haPantryNextDue(item){
+  if(!item||!item.lastBought||!item.cadenceDays) return "";
+  var d=new Date(item.lastBought+"T00:00:00"); if(isNaN(d)) return "";
+  d.setDate(d.getDate()+Number(item.cadenceDays));
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function haPantryDue(item,today){
+  var nd=haPantryNextDue(item); return !!(nd&&nd<=(today||"9999-12-31"));
+}
+function haVeganHousehold(prefs){
+  var hay=((prefs&&prefs.allergies)||"")+" "+((prefs&&prefs.dislikes)||"")+" "+((prefs&&prefs.likes)||"");
+  return /\bvegan\b|plant-based|plant based/i.test(hay);
+}
+function haAnimalProduct(name){
+  var n=" "+String(name||"").toLowerCase()+" ";
+  /* plant-based lookalikes are not animal products */
+  if(/nut cheese|vegan|plant-based|plant based|dairy-free|dairy free|oat milk|almond milk|soy milk|coconut yogurt|vegenaise|treeline|daiya|nut butter|peanut butter|almond butter|cashew butter|cocoa butter/.test(n)) return false;
+  return PANTRY_ANIMAL.some(function(a){ return n.indexOf(a)>-1; });
+}
+function haPantryMigrateShopping(pantry,shopping){
+  /* Existing shopping-list items become pantry staples (need, or have when
+     checked off), deduped by name. The shopping list itself is untouched. */
+  var out=(pantry||[]).slice(), seen={};
+  out.forEach(function(x){ seen[String(x.name||"").toLowerCase()]=true; });
+  (shopping||[]).forEach(function(x){
+    var name=String(x.item||"").trim(); if(!name||seen[name.toLowerCase()]) return;
+    seen[name.toLowerCase()]=true;
+    var cat=haPantryCatGuess(name,x.cat);
+    out.push({id:x.id,name:name,category:cat,status:x.done?"have":"need",qty:x.qty||"1",
+      store:x.store||"",channel:x.channel||"in-store",cadenceDays:haPantryCadenceDefault(cat),
+      lastBought:"",notes:"From your shopping list"});
+  });
+  return out;
+}
+function haStarterPantry(){
+  /* Generic vegan starter set for a new household — example staples only,
+     no household's data. Review and make it yours. */
+  var rows=[["Avocado","Produce",7],["Baby spring mix","Produce",7],["Tomatoes","Produce",7],
+    ["Cucumber","Produce",7],["Carrots","Produce",14],["Garlic","Produce",21],["Lemons","Produce",14],
+    ["Tofu","Plant-based proteins",10],["Tempeh","Plant-based proteins",14],
+    ["Black beans","Plant-based proteins",30],["Chickpeas","Plant-based proteins",30],
+    ["Lentils","Plant-based proteins",45],["Hummus","Plant-based proteins",10],
+    ["Nut butter","Plant-based proteins",30],["Oat milk","Drinks",10],["Coffee","Drinks",30],
+    ["Rice","Pantry",45],["Pasta","Pantry",45],["Pasta sauce","Pantry",30],["Oats","Pantry",30],
+    ["Olive oil","Pantry",60],["Nutritional yeast","Pantry",60],["Tortilla chips","Pantry",21],
+    ["Salsa","Pantry",30],["Frozen mixed vegetables","Freezer",30],["Frozen berries","Freezer",30],
+    ["Paper towels","Household",45],["Dish soap","Household",60],["Laundry detergent","Household",60]];
+  return rows.map(function(r){ return {name:r[0],category:r[1],status:"need",qty:"1",store:"",
+    channel:"in-store",cadenceDays:r[2],lastBought:"",notes:"Starter pantry — review and make it yours"}; });
+}
+function haShoppingGroups(pantry,today){
+  /* Comprehensive list: low/need plus anything due by its repeat cadence,
+     grouped by preferred store, then category. */
+  var items=(pantry||[]).filter(function(x){
+    return x.status==="need"||x.status==="low"||haPantryDue(x,today); });
+  var byStore={};
+  items.forEach(function(x){
+    var store=x.store||"Any store";
+    byStore[store]=byStore[store]||{};
+    var cat=x.category||"Pantry";
+    byStore[store][cat]=byStore[store][cat]||[];
+    byStore[store][cat].push(x);
+  });
+  return {count:items.length,stores:Object.keys(byStore).sort().map(function(store){
+    return {store:store,categories:Object.keys(byStore[store]).sort().map(function(cat){
+      return {category:cat,items:byStore[store][cat].slice().sort(function(a,b){
+        return String(a.name).localeCompare(String(b.name)); })}; })}; })};
+}
+function haShoppingGroupsText(pantry,today){
+  var g=haShoppingGroups(pantry,today), lines=["HeartAura shopping list — "+g.count+" item(s)"];
+  g.stores.forEach(function(s){ lines.push("",s.store+" ("+(s.categories.reduce(function(a,c){return a+c.items.length;},0))+" items)");
+    s.categories.forEach(function(c){ lines.push("  "+c.category);
+      c.items.forEach(function(x){ lines.push("  - "+x.name+" — "+(x.qty||"1")+" ["+(x.channel||"in-store")+"]"); }); }); });
+  return lines.join("\n");
+}
+function haSavingsRecs(pantry,prefs,shop,rewards,today){
+  /* Plain-language recommendations from cadence, counts, channels and the
+     fee assumptions the household enters. Estimates only — no live prices. */
+  shop=shop||{}; var recs=[];
+  var trip=Number(shop.tripCost)||0, fee=Number(shop.deliveryFee)||0,
+      smallTrips=Number(shop.smallTripsPerMonth)||0,
+      memberFee=Number(shop.membershipMonthly)||0, orders=Number(shop.ordersPerMonth)||0;
+  var need=(pantry||[]).filter(function(x){return x.status==="need"||x.status==="low"||haPantryDue(x,today);});
+  var stores={}; need.forEach(function(x){ stores[x.store||"Any store"]=true; });
+  var storeCount=Object.keys(stores).length;
+  if(smallTrips>=4&&trip>0){
+    var saved=Math.round((smallTrips-2)*trip*100)/100;
+    recs.push({kind:"consolidate",title:"Fold small trips into fewer baskets",
+      body:"You make about "+smallTrips+" small trips/orders a month. Consolidating to 2 planned shops could save about $"+saved.toFixed(2)+"/mo at your $"+trip.toFixed(2)+" per-trip estimate — perishables weekly, pantry/freezer monthly.",
+      estMonthly:saved});
+  } else if(need.length>=8&&storeCount>=3){
+    recs.push({kind:"consolidate",title:"One list, fewer stores",
+      body:need.length+" items are due across "+storeCount+" stores. Grouping by store (done below) and picking one main shop per week cuts repeat trips and delivery fees."});
+  }
+  var deliveryItems=need.filter(function(x){return x.channel&&x.channel!=="in-store";});
+  if(deliveryItems.length&&fee>0){
+    recs.push({kind:"channel",title:"Batch delivery items into one order",
+      body:deliveryItems.length+" due item(s) are marked Instacart/DoorDash. At your $"+fee.toFixed(2)+" per-order fee estimate, one batched order instead of several small ones is where the fee leak stops. In-store for the weekly perishable run usually beats delivery fees on small baskets."});
+  }
+  if(memberFee>0&&fee>0){
+    var breakEven=Math.ceil(memberFee/fee);
+    recs.push({kind:"membership",title:(shop.membershipName||"Membership")+" break-even",
+      body:"At $"+memberFee.toFixed(2)+"/mo and about $"+fee.toFixed(2)+" saved per order, it pays for itself at roughly "+breakEven+" order(s)/mo. You estimated "+(orders||0)+" order(s)/mo — "+(orders>=breakEven?"that clears break-even; keep it while the habit holds.":"below break-even; cancelling or ordering less often saves the difference."),
+      estMonthly:orders>=breakEven?null:memberFee});
+  }
+  (rewards||[]).forEach(function(r){
+    var pts=Number(r.points)||0, toGo=Number(r.pointsToReward)||0;
+    if(toGo>0&&toGo<=Math.max(50,pts*0.35))
+      recs.push({kind:"rewards",title:r.store+" reward is close",
+        body:"You have "+pts+" points at "+r.store+", "+toGo+" away from a $"+(Number(r.rewardValue)||0).toFixed(2)+" reward"+(r.expiry?"; earned rewards expire "+r.expiry:"")+". Route the next planned shop there to cross the line before it lapses."});
+    else if(r.expiry&&today&&r.expiry>=today){
+      var days=Math.round((new Date(r.expiry+"T00:00:00")-new Date(today+"T00:00:00"))/86400000);
+      if(days<=45) recs.push({kind:"rewards",title:r.store+" reward expiry watch",
+        body:"A "+r.store+" reward expires "+r.expiry+" ("+days+" days). Spend it on a planned basket, not a special trip."});
+    }
+  });
+  (rewards||[]).forEach(function(r){
+    if(Number(r.unclaimedValue)>0)
+      recs.push({kind:"rewards",title:"Claim your "+r.store+" reward",
+        body:"$"+Number(r.unclaimedValue).toFixed(2)+" is unclaimed at "+r.store+(r.claimBy?"; claim by "+r.claimBy:"")+". Claim it before the next planned shop so it applies to a basket you were buying anyway."});
+    if(Number(r.couponsValue)>0)
+      recs.push({kind:"rewards",title:"Clip "+r.store+" coupons before they expire",
+        body:"About $"+Number(r.couponsValue).toFixed(2)+" in unclipped "+r.store+" coupons"+(r.couponsExpiry?", most expiring "+r.couponsExpiry:"")+". Clip the ones that match your pantry staples and dietary prefs; skip the rest — a coupon is only a saving on something already on the list."});
+  });
+  var taxRate=Number(shop.homeTaxRate), oregonTrip=Number(shop.oregonTripCost)||0;
+  if(taxRate>0&&oregonTrip>0){
+    var breakEven=Math.round(oregonTrip/(taxRate/100)*100)/100;
+    var bulkDue=need.filter(function(x){return (Number(x.cadenceDays)||0)>=21;});
+    recs.push({kind:"tax",title:"Oregon pickup run for larger baskets",
+      body:"At your "+taxRate+"% home sales-tax estimate (verify your local rate) vs 0% in Oregon, a $"+oregonTrip.toFixed(2)+" round-trip pickup breaks even at about a $"+breakEven.toFixed(2)+" basket"+(shop.oregonMiles?" ("+shop.oregonMiles+" miles":"")+(shop.oregonMinutes?", "+shop.oregonMinutes+" min)":(shop.oregonMiles?")":""))+". Above that, group long-cadence bulk/pantry/household items"+(bulkDue.length?" ("+bulkDue.length+" due now)":"")+" into one Oregon run; keep perishables local and frequent. Below break-even, the drive eats the tax saving."});
+  }
+  var byName={};
+  (pantry||[]).forEach(function(x){ var k=String(x.name||"").toLowerCase();
+    byName[k]=byName[k]||[]; byName[k].push(x); });
+  Object.keys(byName).forEach(function(k){
+    var rows=byName[k], sts={};
+    rows.forEach(function(x){ if(x.store) sts[x.store]=true; });
+    if(rows.length>1&&Object.keys(sts).length>1)
+      recs.push({kind:"overlap",title:"Same staple, two stores: "+rows[0].name,
+        body:rows[0].name+" is tracked at "+Object.keys(sts).join(" and ")+". Pick the cheaper or more convenient one as its home store and buy it only there — split staples are how small orders happen."});
+  });
+  (pantry||[]).forEach(function(x){
+    var cad=Number(x.cadenceDays)||0;
+    if((x.category==="Produce"||x.category==="Plant-based proteins")&&cad>14)
+      recs.push({kind:"waste",title:"Perishable on a long cadence: "+x.name,
+        body:x.name+" repeats every "+cad+" days but perishables usually turn in 7–10. Shorten the cadence or buy a smaller quantity so it is eaten, not tossed."});
+    if((x.category==="Pantry"||x.category==="Freezer"||x.category==="Household")&&cad>0&&cad<=14)
+      recs.push({kind:"bulk",title:"Bulk candidate: "+x.name,
+        body:x.name+" repeats every "+cad+" days and keeps well. A larger pack on a 30–45 day cadence usually costs less per unit and removes a repeat trip — check the shelf unit price before switching."});
+  });
+  var dueSoon=(pantry||[]).filter(function(x){ return haPantryDue(x,today)&&x.status==="have"; });
+  if(dueSoon.length)
+    recs.push({kind:"timing",title:"Due by repeat timing",
+      body:dueSoon.slice(0,6).map(function(x){return x.name+" (every "+x.cadenceDays+"d, last "+(x.lastBought||"?")+")";}).join(", ")+(dueSoon.length>6?", and "+(dueSoon.length-6)+" more":"")+" — marked have, but their cadence says check before the next shop."});
+  if(haVeganHousehold(prefs)){
+    var flagged=(pantry||[]).filter(function(x){return haAnimalProduct(x.name);});
+    if(flagged.length)
+      recs.push({kind:"vegan",title:"Check these against your vegan prefs",
+        body:flagged.map(function(x){return x.name;}).join(", ")+" — still on the checklist from earlier orders. Aura never deletes your items; remove them below if they are not for your household, or keep them if they are for someone else."});
+  }
+  return recs;
+}
+/* HA-PANTRY-PURE-END */
+function pantryHTML(m){
+  var p=m.prefs, today=todayIso(), vegan=haVeganHousehold(p);
+  var counts={have:0,low:0,need:0};
+  m.pantry.forEach(function(x){ if(counts[x.status]!=null) counts[x.status]++; });
+  var groups=haShoppingGroups(m.pantry,today);
+  var recs=haSavingsRecs(m.pantry,p,m.shopPrefs,m.rewards,today);
+  var h='<div class="split" style="margin-top:1rem"><section class="panel" aria-label="Pantry checklist">'
+   +'<h2 class="serif">Pantry checklist'+(m.pantry.length?' · '+counts.need+' need · '+counts.low+' low · '+counts.have+' have':'')+'</h2>'
+   +'<p class="muted"><strong>The HeartAura shopping process:</strong> 1) import order/receipt history in Connections (or add staples by hand) → 2) Aura learns staples, stores and repeat timing → 3) weekly check-off: have, low, or need → 4) shopping list grouped by store → 5) you order in-store, Instacart or DoorDash → 6) mark bought and the timing clock restarts. Live Instacart/DoorDash linking is not running yet — import and manual entry work today, and Aura never places an order on her own.</p>';
+  if(vegan){
+    var flagged=m.pantry.filter(function(x){return haAnimalProduct(x.name);});
+    if(flagged.length) h+='<p role="status" class="msg">Vegan household — check these from earlier orders: <strong>'
+      +flagged.map(function(x){return esc(x.name);}).join(", ")
+      +'</strong>. Aura will not delete them; remove any that are not for your household.</p>';
+  }
+  if(!m.pantry.length)
+    h+='<p class="muted">No pantry checklist yet. Seed the starter set and make it yours, import order history, or add your first staple below.</p>'
+     +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-gold-sm" data-action="pantry-seed">Seed starter pantry (vegan)</button>'
+     +'<button type="button" class="btn-ghost" data-action="tab" data-tab="connections">Import order history</button></div>';
+  PANTRY_CATS.forEach(function(cat){
+    var rows=m.pantry.filter(function(x){return (x.category||"Pantry")===cat;});
+    if(!rows.length) return;
+    h+='<h3 class="serif" style="margin-top:1rem">'+esc(cat)+'</h3><ul class="listbox">'
+     +rows.map(function(x){
+       var nd=haPantryNextDue(x), due=haPantryDue(x,today);
+       return '<li style="padding:.45rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start">'
+        +'<div style="min-width:0"><strong>'+esc(x.name)+'</strong> · '+esc(x.qty||"1")
+        +' <span class="muted">('+(x.store?esc(x.store)+" · ":"")+esc(x.channel||"in-store")
+        +(x.cadenceDays?' · every '+x.cadenceDays+'d':'')
+        +(x.lastBought?' · last '+esc(x.lastBought):'')
+        +(nd?' · next ~'+esc(nd):'')+')</span>'
+        +(due?' <strong>due</strong>':'')
+        +(vegan&&haAnimalProduct(x.name)?' <strong>check vegan prefs</strong>':'')
+        +(x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</div>'
+        +'<div style="display:flex;gap:.35rem;flex-wrap:wrap;flex-shrink:0">'
+        +["have","low","need"].map(function(s){
+           return '<button type="button" class="btn-ghost" data-action="pantry-status" data-id="'+x.id+'" data-v="'+s+'" aria-pressed="'+(x.status===s)+'">'+(x.status===s?"● ":"")+s+'</button>'; }).join("")
+        +'<button type="button" class="btn-ghost" data-action="pantry-bought" data-id="'+x.id+'">Bought</button>'
+        +'<button type="button" class="btn-ghost" data-action="pantry-edit" data-id="'+x.id+'">Edit</button>'
+        +'<button type="button" class="btn-ghost" data-action="pantry-remove" data-id="'+x.id+'" aria-label="Remove '+esc(x.name)+'">Remove</button>'
+        +'</div></div></li>'; }).join("")+'</ul>';
+  });
+  var f=ui.pantryForm||{};
+  h+='<form class="f" data-form="pantry-add" style="margin-top:.75rem">'
+   +'<div class="f2"><div><label class="lab" for="pantry-name">Staple</label><input id="pantry-name" class="inp" value="'+esc(f.name||"")+'" placeholder="Avocado, tofu, oats…"></div>'
+   +'<div><label class="lab" for="pantry-cat">Category</label><select id="pantry-cat" class="inp">'
+   +PANTRY_CATS.map(function(c){return '<option'+(f.category===c?" selected":"")+'>'+c+'</option>';}).join("")+'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="pantry-qty">Quantity / unit</label><input id="pantry-qty" class="inp" value="'+esc(f.qty||"")+'" placeholder="1, 2 lb, 1 bag"></div>'
+   +'<div><label class="lab" for="pantry-status">Status</label><select id="pantry-status" class="inp">'
+   +["need","low","have"].map(function(s){return '<option value="'+s+'"'+(f.status===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="pantry-store">Preferred store</label><input id="pantry-store" class="inp" value="'+esc(f.store||"")+'" placeholder="Your grocery store"></div>'
+   +'<div><label class="lab" for="pantry-channel">Order via</label><select id="pantry-channel" class="inp">'
+   +PANTRY_CHANNELS.map(function(c){return '<option'+(f.channel===c?" selected":"")+'>'+c+'</option>';}).join("")+'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="pantry-cadence">Repeat every (days)</label><input id="pantry-cadence" class="inp" type="number" min="1" max="365" value="'+esc(f.cadenceDays||"")+'" placeholder="7 perishable · 30 pantry"></div>'
+   +'<div><label class="lab" for="pantry-last">Last bought</label><input id="pantry-last" class="inp" type="date" value="'+esc(f.lastBought||"")+'"></div></div>'
+   +'<div><label class="lab" for="pantry-notes">Notes</label><input id="pantry-notes" class="inp" value="'+esc(f.notes||"")+'" placeholder="Brand, size, who it is for…"></div>'
+   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">'+(ui.pantryEditing?"Save staple":"Add staple")+'</button>'
+   +(m.pantry.length?'<button type="button" class="btn-ghost" data-action="pantry-seed">Add starter staples I am missing</button>':'')
+   +'</div></form></section>';
+  h+='<section class="panel" aria-label="Shopping list by store and savings recommendations">'
+   +'<h2 class="serif">Shopping list by store'+(groups.count?' · '+groups.count+' items':'')+'</h2>';
+  if(!groups.count) h+='<p class="muted">Nothing low, needed, or due by repeat timing. Check the pantry weekly and the list builds itself here, grouped by store.</p>';
+  else h+=groups.stores.map(function(s){
+      var n=s.categories.reduce(function(a,c){return a+c.items.length;},0);
+      return '<h3 class="serif" style="margin-top:.8rem">'+esc(s.store)+' · '+n+' item'+(n===1?"":"s")+'</h3>'
+       +s.categories.map(function(c){
+         return '<p class="muted" style="margin:.35rem 0"><strong>'+esc(c.category)+':</strong> '
+          +c.items.map(function(x){return esc(x.name)+" ("+esc(x.qty||"1")+", "+esc(x.channel||"in-store")+")";}).join(", ")+'</p>'; }).join("");
+    }).join("")
+   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">'
+   +'<button type="button" class="btn-gold-sm" data-action="pantry-to-shopping">Build shopping list from pantry</button>'
+   +'<button type="button" class="btn-ghost" data-action="pantry-copy">Copy list by store</button>'
+   +'<button type="button" class="btn-ghost" data-action="meal-to-household">Put on Household board</button>'
+   +'<button type="button" class="btn-ghost" data-action="pantry-clear-bought">Clear bought / checked</button></div>';
+  h+='<h3 class="serif" style="margin-top:1.1rem">Savings recommendations</h3>'
+   +'<p class="muted">From your repeat timing, stores, channels and the fee estimates below — plain-language estimates, never live shelf prices. You approve before anything is ordered.</p>';
+  if(!recs.length) h+='<p class="muted">Add staples with stores, channels and repeat timing (and your fee estimates below) and Aura flags consolidation, channel, membership, rewards, overlap and waste savings here.</p>';
+  else h+='<ul>'+recs.map(function(r){
+      return '<li style="margin:.45rem 0">• <strong>'+esc(r.title)+':</strong> '+esc(r.body)
+       +(r.estMonthly?' <strong>Est. $'+Number(r.estMonthly).toFixed(2)+'/mo.</strong>':'')+'</li>'; }).join("")+'</ul>'
+   +shoppingAuditHTML();
+  var sp=m.shopPrefs||{};
+  h+='<form class="f" data-form="pantry-shop-prefs" style="margin-top:.75rem">'
+   +'<div class="f2"><div><label class="lab" for="shop-trip">Cost per small trip/order ($ est.)</label><input id="shop-trip" class="inp" type="number" min="0" step="0.01" value="'+esc(sp.tripCost||"")+'" placeholder="6"></div>'
+   +'<div><label class="lab" for="shop-small">Small trips/orders per month</label><input id="shop-small" class="inp" type="number" min="0" step="1" value="'+esc(sp.smallTripsPerMonth||"")+'" placeholder="8"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="shop-fee">Delivery/service fee per order ($ est.)</label><input id="shop-fee" class="inp" type="number" min="0" step="0.01" value="'+esc(sp.deliveryFee||"")+'" placeholder="4.99"></div>'
+   +'<div><label class="lab" for="shop-orders">Delivery orders per month</label><input id="shop-orders" class="inp" type="number" min="0" step="1" value="'+esc(sp.ordersPerMonth||"")+'" placeholder="4"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="shop-member-name">Membership (e.g. DashPass)</label><input id="shop-member-name" class="inp" value="'+esc(sp.membershipName||"")+'" placeholder="DashPass"></div>'
+   +'<div><label class="lab" for="shop-member-fee">Membership $/month</label><input id="shop-member-fee" class="inp" type="number" min="0" step="0.01" value="'+esc(sp.membershipMonthly||"")+'" placeholder="9.99"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="shop-tax">Home sales tax % (estimate — verify)</label><input id="shop-tax" class="inp" type="number" min="0" step="0.1" value="'+esc(sp.homeTaxRate||"")+'" placeholder="8.7"></div>'
+   +'<div><label class="lab" for="shop-oregon-trip">Oregon round-trip cost $ (gas/tolls est.)</label><input id="shop-oregon-trip" class="inp" type="number" min="0" step="0.01" value="'+esc(sp.oregonTripCost||"")+'" placeholder="12"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="shop-oregon-miles">Oregon round-trip miles</label><input id="shop-oregon-miles" class="inp" type="number" min="0" step="1" value="'+esc(sp.oregonMiles||"")+'" placeholder="30"></div>'
+   +'<div><label class="lab" for="shop-oregon-min">Oregon round-trip minutes</label><input id="shop-oregon-min" class="inp" type="number" min="0" step="1" value="'+esc(sp.oregonMinutes||"")+'" placeholder="60"></div></div>'
+   +'<p class="muted">Cross-border option: Oregon has no sales tax. Aura computes the break-even basket (trip cost ÷ tax rate) and only recommends the drive above it — assumptions are yours to edit, no live tax or price claims.</p>'
+   +'<button type="submit" class="btn-navy">Save savings estimates</button></form>';
+  h+='<h3 class="serif" style="margin-top:1.1rem">Store rewards</h3>';
+  if(m.rewards.length) h+='<ul class="listbox">'+m.rewards.map(function(r){
+      return '<li style="padding:.45rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:center">'
+       +'<span><strong>'+esc(r.store)+'</strong> · '+(Number(r.points)||0)+' pts'
+       +(r.pointsToReward?' · '+esc(r.pointsToReward)+' to $'+esc(r.rewardValue||"")+' reward':'')
+       +(r.expiry?' · reward expires '+esc(r.expiry):'')
+       +(Number(r.unclaimedValue)>0?' · $'+esc(r.unclaimedValue)+' unclaimed'+(r.claimBy?' claim by '+esc(r.claimBy):''):'')
+       +(Number(r.couponsValue)>0?' · $'+esc(r.couponsValue)+' unclipped coupons'+(r.couponsExpiry?' exp '+esc(r.couponsExpiry):''):'')+'</span>'
+       +'<button type="button" class="btn-ghost" data-action="pantry-reward-remove" data-id="'+r.id+'" aria-label="Remove '+esc(r.store)+' rewards">Remove</button></div></li>'; }).join("")+'</ul>';
+  else h+='<p class="muted">Track points here and Aura flags when a reward is close or about to expire, so the next planned shop crosses the line.</p>';
+  h+='<form class="f" data-form="pantry-reward-add" style="margin-top:.6rem">'
+   +'<div class="f2"><div><label class="lab" for="reward-store">Store</label><input id="reward-store" class="inp" placeholder="Grocery store"></div>'
+   +'<div><label class="lab" for="reward-points">Points balance</label><input id="reward-points" class="inp" type="number" min="0" placeholder="0"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="reward-togo">Points to next reward</label><input id="reward-togo" class="inp" type="number" min="0" placeholder="0"></div>'
+   +'<div><label class="lab" for="reward-value">Reward value ($)</label><input id="reward-value" class="inp" type="number" min="0" step="0.01" placeholder="5"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="reward-unclaimed">Unclaimed reward ($)</label><input id="reward-unclaimed" class="inp" type="number" min="0" step="0.01" placeholder="2"></div>'
+   +'<div><label class="lab" for="reward-claimby">Claim by</label><input id="reward-claimby" class="inp" type="date"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="reward-coupons">Unclipped coupons ($)</label><input id="reward-coupons" class="inp" type="number" min="0" step="0.01" placeholder="0"></div>'
+   +'<div><label class="lab" for="reward-coupons-expiry">Coupons expire</label><input id="reward-coupons-expiry" class="inp" type="date"></div></div>'
+   +'<div><label class="lab" for="reward-expiry">Reward expiry (if earned)</label><input id="reward-expiry" class="inp" type="date"></div>'
+   +'<button type="submit" class="btn-navy">Add rewards tracker</button></form>'
+   +'</section></div>';
+  return h;
+}
 function mealsHTML(){
   var m=mealPlan(), p=m.prefs;
   var openShop=m.shopping.filter(function(x){return !x.done;}).length;
@@ -5167,7 +5487,7 @@ function mealsHTML(){
    +'<div><label class="lab" for="meal-chore-who">Who</label><input id="meal-chore-who" class="inp" placeholder="Name"></div></div>'
    +'<div><label class="lab" for="meal-chore-days">Days</label><input id="meal-chore-days" class="inp" placeholder="Mon / Wed / Fri"></div>'
    +'<button type="submit" class="btn-navy">Add chore</button></form>'
-   +'</section></div></section>';
+   +'</section></div>'+pantryHTML(m)+'</section>';
   return h;
 }
 function householdHTML(){
@@ -7409,6 +7729,41 @@ document.addEventListener("click",function(e){
   else if(action==="meal-chore-starters"){ var mcs=mealPlan();
     ["Dishes / dishwasher","Trash & recycling","Laundry","Bathrooms"].forEach(function(t){ if(!mcs.chores.some(function(c){return normName(c.title)===normName(t);})) mcs.chores.push({id:nid(),title:t,who:"",days:"",done:false}); });
     ui.mealMsg="Basics added — put a name and days on each."; render(true); }
+  else if(action==="pantry-seed"){ var mps=mealPlan(), added=0;
+    haStarterPantry().forEach(function(x){
+      if(!mps.pantry.some(function(y){return y.name.toLowerCase()===x.name.toLowerCase();})){
+        mps.pantry.push(Object.assign({id:nid()},x)); added++; } });
+    ui.mealMsg=added?added+" starter staples added — review stores, quantities and timing, then check off what you have.":"Starter staples are already on your checklist.";
+    logAudit("Starter pantry seeded ("+added+" staples)."); render(true); }
+  else if(action==="pantry-status"){ var mpst=mealPlan();
+    mpst.pantry.forEach(function(x){ if(x.id===id) x.status=el.getAttribute("data-v"); }); render(true); }
+  else if(action==="pantry-bought"){ var mpb=mealPlan();
+    mpb.pantry.forEach(function(x){ if(x.id===id){ x.status="have"; x.lastBought=todayIso(); } });
+    mpb.shopping.forEach(function(x){ if(x.id===id) x.done=true; });
+    ui.mealMsg="Marked bought — timing clock restarted."; render(true); }
+  else if(action==="pantry-edit"){ var mpe=mealPlan(), row=mpe.pantry.filter(function(x){return x.id===id;})[0];
+    if(row){ ui.pantryEditing=id; ui.pantryForm=Object.assign({},row); ui.mealMsg="Editing "+row.name+" — save below the checklist."; } render(true); }
+  else if(action==="pantry-remove"){ var mpr=mealPlan(), prow=mpr.pantry.filter(function(x){return x.id===id;})[0];
+    mpr.pantry=mpr.pantry.filter(function(x){return x.id!==id;});
+    if(ui.pantryEditing===id){ ui.pantryEditing=null; ui.pantryForm={}; }
+    ui.mealMsg=(prow?prow.name:"Staple")+" removed from the pantry checklist."; render(true); }
+  else if(action==="pantry-reward-remove"){ var mrr=mealPlan();
+    mrr.rewards=mrr.rewards.filter(function(x){return x.id!==id;}); render(true); }
+  else if(action==="pantry-to-shopping"){ var mpt=mealPlan(), grp=haShoppingGroups(mpt.pantry,todayIso()), addedN=0;
+    grp.stores.forEach(function(st){ st.categories.forEach(function(c){ c.items.forEach(function(x){
+      var ex=mpt.shopping.filter(function(y){return y.item.toLowerCase()===x.name.toLowerCase();})[0];
+      if(ex){ ex.done=false; ex.qty=x.qty||ex.qty; ex.cat=x.category; ex.store=x.store||""; ex.channel=x.channel||"in-store"; }
+      else { mpt.shopping.push({id:x.id,item:x.name,qty:x.qty||"1",cat:x.category,store:x.store||"",channel:x.channel||"in-store",done:false,manual:true,source:"Pantry"}); addedN++; }
+    }); }); });
+    ui.mealMsg="Shopping list built from the pantry — "+grp.count+" item(s) by store ("+addedN+" new). Review, copy it into your store app, and approve the order yourself.";
+    logAudit("Shopping list built from pantry checklist."); render(true); }
+  else if(action==="pantry-copy"){ var ptxt=haShoppingGroupsText(mealPlan().pantry,todayIso());
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ptxt).then(function(){ui.mealMsg="Shopping list by store copied.";render(true);},function(){window.prompt("Copy your shopping list:",ptxt);}); }
+    else window.prompt("Copy your shopping list:",ptxt); }
+  else if(action==="pantry-clear-bought"){ var mpc=mealPlan(), before=mpc.shopping.length;
+    mpc.shopping=mpc.shopping.filter(function(x){return !x.done;});
+    ui.mealMsg=(before-mpc.shopping.length)+" checked item(s) cleared from the shopping list. Pantry staples stay tracked.";
+    render(true); }
   else if(action==="meal-copy"){ var mtxt=mealShoppingText();
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(mtxt).then(function(){ui.mealMsg="Shopping list copied — paste it into Instacart or DoorDash and approve the order yourself.";render(true);},function(){window.prompt("Copy your shopping list:",mtxt);}); }
     else window.prompt("Copy your shopping list:",mtxt); }
@@ -7526,6 +7881,35 @@ document.addEventListener("submit",function(e){
     if(!item){ ui.mealMsg="Name the item first — coffee, paper towels, milk."; render(true); return; }
     msa.shopping.push({id:nid(),item:item,qty:val("meal-shop-qty").trim()||"1",cat:"Added by you",done:false,manual:true,source:"You"});
     ui.mealMsg=item+" added — Aura keeps it when the plan changes."; render(true); }
+  else if(kind==="pantry-add"){ var mpa=mealPlan(), pname=val("pantry-name").trim();
+    if(!pname){ ui.mealMsg="Name the staple first — avocado, tofu, oats."; render(true); return; }
+    var prec={name:pname,category:val("pantry-cat")||haPantryCatGuess(pname,""),
+      qty:val("pantry-qty").trim()||"1",status:val("pantry-status")||"need",
+      store:val("pantry-store").trim(),channel:val("pantry-channel")||"in-store",
+      cadenceDays:Math.max(1,Math.min(365,Number(val("pantry-cadence"))||haPantryCadenceDefault(val("pantry-cat")))),
+      lastBought:val("pantry-last"),notes:val("pantry-notes").trim()};
+    if(ui.pantryEditing){ mpa.pantry.forEach(function(x){ if(x.id===ui.pantryEditing) Object.assign(x,prec); });
+      ui.mealMsg=pname+" updated on the pantry checklist."; }
+    else if(mpa.pantry.some(function(x){return x.name.toLowerCase()===pname.toLowerCase();})){
+      ui.mealMsg=pname+" is already on the checklist — edit that row instead of doubling it."; render(true); return; }
+    else { mpa.pantry.push(Object.assign({id:nid()},prec));
+      ui.mealMsg=pname+" on the pantry checklist."; }
+    ui.pantryEditing=null; ui.pantryForm={}; render(true); }
+  else if(kind==="pantry-shop-prefs"){ var msp=mealPlan();
+    msp.shopPrefs={tripCost:val("shop-trip"),smallTripsPerMonth:val("shop-small"),
+      deliveryFee:val("shop-fee"),ordersPerMonth:val("shop-orders"),
+      membershipName:val("shop-member-name").trim(),membershipMonthly:val("shop-member-fee"),
+      homeTaxRate:val("shop-tax"),oregonTripCost:val("shop-oregon-trip"),
+      oregonMiles:val("shop-oregon-miles"),oregonMinutes:val("shop-oregon-min")};
+    ui.mealMsg="Savings estimates saved — recommendations updated."; render(true); }
+  else if(kind==="pantry-reward-add"){ var mrw=mealPlan(), rstore=val("reward-store").trim();
+    if(!rstore){ ui.mealMsg="Name the store first."; render(true); return; }
+    mrw.rewards.push({id:nid(),store:rstore,points:Number(val("reward-points"))||0,
+      pointsToReward:Number(val("reward-togo"))||0,rewardValue:Number(val("reward-value"))||0,
+      unclaimedValue:Number(val("reward-unclaimed"))||0,claimBy:val("reward-claimby"),
+      couponsValue:Number(val("reward-coupons"))||0,couponsExpiry:val("reward-coupons-expiry"),
+      expiry:val("reward-expiry")});
+    ui.mealMsg=rstore+" rewards tracked — Aura flags it when a reward is close."; render(true); }
   else if(kind==="meal-chore-add"){ var mca=mealPlan(), ct=val("meal-chore-title").trim();
     if(!ct){ ui.mealMsg="Name the chore first."; render(true); return; }
     mca.chores.push({id:nid(),title:ct,who:val("meal-chore-who").trim(),days:val("meal-chore-days").trim(),done:false});
@@ -8182,6 +8566,13 @@ function seedDemo(){
     {id:nid(),title:"Laundry",who:"Jordan",days:"Sunday",done:false}],generatedAt:""};
   buildMealWeek();
   state.mealPlan.shopping.forEach(function(x,i){ if(i<2) x.done=true; });
+  state.mealPlan.pantry=[
+    {id:nid(),name:"Avocado (example)",category:"Produce",status:"need",qty:"4",store:"Example Market",channel:"in-store",cadenceDays:7,lastBought:addDays(todayIso(),-8),notes:"Example staple"},
+    {id:nid(),name:"Tofu (example)",category:"Plant-based proteins",status:"low",qty:"2 packs",store:"Example Market",channel:"Instacart",cadenceDays:10,lastBought:addDays(todayIso(),-9),notes:"Example staple"},
+    {id:nid(),name:"Oats (example)",category:"Pantry",status:"have",qty:"1 bag",store:"Example Market",channel:"in-store",cadenceDays:30,lastBought:addDays(todayIso(),-12),notes:"Example staple"},
+    {id:nid(),name:"Paper towels (example)",category:"Household",status:"have",qty:"6 rolls",store:"Example Market",channel:"DoorDash",cadenceDays:45,lastBought:addDays(todayIso(),-20),notes:"Example staple"}];
+  state.mealPlan.rewards=[{id:nid(),store:"Example Market",points:620,pointsToReward:130,rewardValue:5,expiry:""}];
+  state.mealPlan.shopPrefs={tripCost:6,smallTripsPerMonth:8,deliveryFee:4.99,ordersPerMonth:4,membershipName:"Example membership",membershipMonthly:9.99};
   state.shoppingOrders=[
     {id:nid(),source:"instacart",store:"Example Market",date:addDays(todayIso(),-42),items:[{name:"Whole milk 1 gal",qty:1,priceCents:429},{name:"Eggs 12 ct",qty:1,priceCents:389},{name:"Paper towels 6 rolls",qty:1,priceCents:899},{name:"Coffee beans 12 oz",qty:1,priceCents:1099},{name:"Chicken thighs",qty:1,priceCents:1240}],subtotalCents:4056,taxCents:120,tipCents:500,fees:{delivery:399,service:240,smallOrder:0,other:0},totalCents:5315},
     {id:nid(),source:"instacart",store:"Example Market",date:addDays(todayIso(),-28),items:[{name:"Whole milk 1 gal",qty:1,priceCents:429},{name:"Eggs 12 ct",qty:1,priceCents:419},{name:"Paper towels 6 rolls",qty:1,priceCents:899},{name:"Rice 5 lb",qty:1,priceCents:549},{name:"Ground turkey",qty:1,priceCents:980}],subtotalCents:3276,taxCents:98,tipCents:500,fees:{delivery:399,service:210,smallOrder:0,other:0},totalCents:4483},
