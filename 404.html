@@ -693,7 +693,7 @@ var MODULES=[
  {name:"Bills & Subscriptions",tab:"household",cta:"Run bills & subscriptions",body:"Electric, internet, phones, insurance, streaming — every bill and subscription with its due date and amount, flagged before it charges so nothing surprises the family budget."},
  {name:"Receipts, Checked With You",tab:"receipts",cta:"Add a receipt",body:"Add a receipt photo and check the numbers with Aura. You type what it says — Aura checks it adds up and tracks prices, renewals, and deadlines. If a price creeps up, you hear about it."},
  {name:"Shopping, Pantry & Gifts",tab:"household",cta:"Open shopping & pantry",body:"The weekly shop, pantry staples running low, household reorders, and birthday gifts to buy — one running list everyone can add to, cleared as you go."},
- {name:"Meal Prep & Plans",tab:"meals",cta:"Plan my week",body:"A weekly dinner plan built around your household — people, budget, allergies, favorites — with the shopping list written for you and tied to your Instacart and DoorDash audit: repeat staples, buy-in-bulk flags, and fees watched. Aura prepares the list; you approve before anything is ordered."},
+ {name:"Shopping & Pantry",tab:"meals",cta:"Open shopping & pantry",body:"Your shopping list and pantry checklist up front, most-purchased first — what you buy most, what is running low, grouped by store and tied to your Instacart and DoorDash audit: repeat staples, buy-in-bulk flags, and fees watched. Meal prep is an optional side panel for households that plan cook nights. Aura prepares the list; you approve before anything is ordered."},
  {name:"Holiday Countdown & Checklist",tab:"holidays",cta:"Open the holiday countdown",body:"A live countdown clock to the next holiday. Tap it and Aura builds the checklist with real deadlines — gifts shipped before the cutoff, travel booked before prices jump, meal, guests, and budget handled in time."},
  {name:"Home, Cars, Pets & Family",tab:"household",cta:"Open home & family",body:"Home maintenance, car service, pet care, school deadlines, doctor appointments, and prescription refills — the everyday running of a family, handled."},
  {name:"Paperwork, Handled",tab:"paperwork",cta:"Try the paperwork queue",body:"Forms, renewals, claims, refunds, and rebates. Drop it in the inbox; Aura prepares the checklist and draft. You approve, and only then it moves."},
@@ -716,7 +716,7 @@ var FEATURES=[
  {id:"receipts",name:"Receipts, Checked With You",tab:"receipts",blurb:"Add a receipt photo and check the numbers with Aura — prices tracked to the cent, creep flagged.",cta:"Add a receipt"},
  {id:"paperwork-vault",name:"Paperwork & Vault",tab:"paperwork",blurb:"Forms, renewals, claims, and refunds prepared for your approval; documents and trusted people in the vault.",cta:"Open paperwork"},
  {id:"connections-import",name:"Connections & Import",tab:"connections",blurb:"Connect email, calendar, money, document, ParentSquare, Instacart, and DoorDash accounts — or import CSV, .ics, statements, and shopping receipts today.",cta:"Connect accounts"},
- {id:"meal-prep",name:"Meal Prep & Plans",tab:"meals",blurb:"Weekly dinner plan around people, budget, allergies, and favorites — shopping list written for you, tied to the Instacart/DoorDash audit, plus a simple optional chore chart.",cta:"Plan my week"},
+ {id:"shopping-pantry",name:"Shopping & Pantry",tab:"meals",blurb:"Shopping list and pantry checklist front and center, most-purchased first, tied to the Instacart/DoorDash audit — with optional meal prep and a simple chore chart on the side.",cta:"Open shopping & pantry"},
  {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
  {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
  {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, and renewals — in-app alerts on your lead times, browser notifications while HeartAura is open if you allow them, and email alerts Aura sends through HighLevel. SMS and Call from Aura are not live yet.",cta:"Set my alerts"},
@@ -887,7 +887,7 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", pantryEditing:null, pantryForm:{}, ledgerQuery:"", ledgerAnswer:"", ledgerPreview:null, ledgerImportText:"", approvalMsg:"", approvalSelected:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", mealPrepOpen:false, pantryEditing:null, pantryForm:{}, ledgerQuery:"", ledgerAnswer:"", ledgerPreview:null, ledgerImportText:"", approvalMsg:"", approvalSelected:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
@@ -1035,6 +1035,17 @@ function validateHouseholdImport(d){
     if(clean[k]!=null&&(typeof clean[k]!=="object"||Array.isArray(clean[k]))) throw new Error(k+" is invalid");
   });
   if(clean.business&&clean.business.items!=null&&!Array.isArray(clean.business.items)) throw new Error("business items must be a list");
+  if(clean.mealPlan&&clean.mealPlan.pantry!=null){
+    if(!Array.isArray(clean.mealPlan.pantry)) throw new Error("pantry must be a list");
+    clean.mealPlan.pantry=clean.mealPlan.pantry.map(function(r){
+      if(!r||typeof r!=="object"||Array.isArray(r)) throw new Error("pantry contains an invalid record");
+      var raw=r.frequencyScore!=null?r.frequencyScore:r.frequencyRank;
+      if(raw!=null&&raw!==""&&(typeof haFreqClean!=="function"||haFreqClean(raw)==null))
+        throw new Error("pantry buy-frequency score must be a positive number");
+      return r; });
+    if(typeof haPantryRepair==="function")
+      clean.mealPlan.pantry=haPantryRepair(clean.mealPlan.pantry);
+  }
   if(clean.mealPlan&&clean.mealPlan.ledger!=null){
     if(!Array.isArray(clean.mealPlan.ledger)) throw new Error("purchase ledger must be a list");
     clean.mealPlan.ledger=clean.mealPlan.ledger.map(function(r){
@@ -1682,7 +1693,7 @@ function summaryHTML(){
       if(r.unclaimedValue) bits.push("$"+r.unclaimedValue+" unclaimed"+(r.claimBy?" by "+r.claimBy:""));
       if(r.couponsValue) bits.push("$"+r.couponsValue+" coupons"+(r.couponsExpiry?" exp "+r.couponsExpiry:""));
       return bits.join(" · ");
-    }).join("; "):"No rewards tracked yet — add store points in Meal Prep.";
+    }).join("; "):"No rewards tracked yet — add store points in Shopping & Pantry.";
   var tiles=[
     haSummaryTile("Needs you",String(a.overdue+a.today),
       a.overdue+" overdue · "+a.today+" due today · "+a.due7+" within 7 days"
@@ -1694,7 +1705,7 @@ function summaryHTML(){
     haSummaryTile("Approvals",String(d.approvals.length)+" pending",
       d.approvals.length?"Pushed to your approvers — batch decide in one tap."
         :"Nothing waiting. Aura prepares; you approve.","approvals"),
-    haSummaryTile("Pantry & shopping",d.pantryNeed+" need · "+d.pantryLow+" low",
+    haSummaryTile("Shopping & Pantry",d.pantryNeed+" need · "+d.pantryLow+" low",
       d.shoppingCount+" on the shopping list across "+d.shoppingStores+" store"
       +(d.shoppingStores===1?"":"s")+".","meals"),
     haSummaryTile("Family & dates",String(d.family.length)+" family",
@@ -1866,7 +1877,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["meals","Meal Prep"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["passwords","Password Vault"],["approvals","Approvals"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["meals","Shopping & Pantry"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["passwords","Password Vault"],["approvals","Approvals"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -2202,7 +2213,7 @@ var AURA_QUICK=[
  ["paperwork","Paperwork help","Drop the form in my inbox and tell me the deadline. I prepare the checklist and draft — you approve before anything moves.","paperwork","Open Paperwork"],
  ["call","Call someone for me","Give me who, their number, and why. I confirm what we know, ask what matters, skip what they don’t have handy, and bring you in when needed. No call without your approval.","calldesk","Open Aura Call Desk"],
  ["hold","Wait on hold for me","Social Security, IRS, insurance, airline, utility — give me the number and reason. I work the menu, sit on hold, and warm-transfer the human to you.","hold","Never on Hold"],
- ["meals","Plan our meals","Meal Prep is built for that: tell me people, budget, allergies, and favorites and I plan the week, write the shopping list, and tie it to your Instacart and DoorDash audit — repeat staples, bulk-instead flags, fees watched. I prepare the list; you approve before anything is ordered.","meals","Open Meal Prep"],
+ ["meals","Shopping & pantry","Shopping & Pantry is built for that: your shopping list and pantry checklist up front, most-purchased first, tied to your Instacart and DoorDash audit — repeat staples, bulk-instead flags, fees watched. Meal prep is an optional side panel if you plan cook nights. I prepare the list; you approve before anything is ordered.","meals","Open Shopping & Pantry"],
  ["brief","What needs me this week?","That’s my Weekly Brief: bills due, dates closing in, paperwork waiting on your approval, and anything I flagged. One list, plain language.","overview","See Aura’s Weekly Brief"],
  ["dates","Track an important date","Birthday, renewal, maturity, last day of senior year — tell me the date and I count it down with a checklist — renewals, legal, capital, and documents alert at 180 / 90 / 30 / 7 / 1 days, bills and family dates at 30 / 7 / 1 days, plus due-today and overdue.","dates","Open Date Radar"]
 ];
@@ -2212,7 +2223,7 @@ var AURA_QUICK=[
    Guardrails: education only, no legal/tax/medical/investment advice. */
 var AURA_KB=[
  [["court","hearing","legalshield","attorney","lawyer","filing deadline","will","power of attorney"],"Legal: I track court dates, hearings, filing deadlines and documents for you and family — tracking only, no legal advice; a licensed attorney advises. We partner with LegalShield: provider attorneys, document review, will preparation. Simple numbers: attorney $150–$300/hr vs LegalShield about $29.95/month. What date are we tracking first?","legal","Open Legal"],
- [["meal","dinner","groceries","grocery","shopping list","chore","instacart","doordash","meal prep"],"Meal Prep: tell me people, weekly budget, allergies, favorites, and dislikes — I plan cook nights, keep leftovers and an easy night in the mix, write the shopping list, and tie it to your Instacart and DoorDash audit. I prepare the list; you approve before anything is ordered. What are we planning around first — budget, allergies, or favorites?","meals","Open Meal Prep"],
+ [["meal","dinner","groceries","grocery","shopping list","chore","instacart","doordash","meal prep"],"Shopping & Pantry: your shopping list and pantry checklist, most-purchased first, tied to your Instacart and DoorDash audit. Meal prep sits on the side if you want it — tell me people, weekly budget, allergies, favorites, and dislikes and I plan cook nights. I prepare the list; you approve before anything is ordered. What are we planning around first — the list, budget, allergies, or favorites?","meals","Open Shopping & Pantry"],
  [["price","cost","pricing","founding","plan","household plan","wealth"],"Founding pricing: Household $9.99/mo (regular $20), Wealth $19.99/mo (regular $49, includes Business Suit), Advisor-VPFO $199. No hero pricing games — claim founding on the waitlist. Which fits your household?","overview","See offerings"],
  [["muse","referral code","step 1","backend","tokens"],"Step 1 is Muse, your HeartAura backend: sign up at muse.ai/join with code G0ARHX, redeem in Settings within 48 hours and we both get 1 billion Muse tokens. Mobile Settings > Redeem referral code; muse.ai Settings > General > Usage. Then Step 1a hands-off: send the AURA-PASTE-THIS paragraph as your own message; Aura sets her name, activates one female avatar herself, and picks the warmest natural female voice available herself, with no avatar or voice options. Then Step 1b: install Google Chrome (google.com/chrome), add official Muse from Meta extension (muse.ai/chrome-extension), sign in same Muse account, pin it, test on any page — so websites/forms do not hang you up. Then Step 2, set up HeartAura here.","aura","Step 1 onboarding"],
  [["income","expense","paystub","tax return","bank statement","cash flow","budget","what's left"],"Finance is simple: income in, expenses out, what's left each month, with a short summary paragraph. Put simple numbers in, or upload a paystub, tax return, or bank statement — I find income candidates and you confirm before anything saves. What's coming in each month, roughly? Range is fine.","finance","Open Finance"],
@@ -5312,7 +5323,7 @@ function finHandleDoc(file){
 }
 
 
-/* ---------------- Meal Prep & Plans (beta) ----------------
+/* ---------------- Shopping & Pantry (beta) — meal prep optional side panel ----------------
    Weekly plan built in this browser from household prefs. Shopping list
    ties to the Instacart/DoorDash Monthly Shopping Audit: Aura prepares
    the list, you approve before anything is ordered. Live Instacart /
@@ -5361,7 +5372,7 @@ function mealPlan(){ if(!state.mealPlan||typeof state.mealPlan!=="object") state
   /* Shopping-list staples migrate into the pantry checklist (deduped by
      name, same record id so two browsers migrating agree); the shopping
      list itself keeps working exactly as before. */
-  m.pantry=haPantryMigrateShopping(m.pantry,m.shopping);
+  m.pantry=haPantryRepair(haPantryMigrateShopping(m.pantry,m.shopping));
   return m; }
 function mealWords(s){ return String(s||"").toLowerCase().split(/[,;\/]+/).map(function(w){return w.trim();}).filter(Boolean); }
 /* Allergy/dislike synonyms: "dairy" must also block cheese and cream,
@@ -5448,12 +5459,13 @@ function rebuildMealShopping(){
       agg[k].qty=mergeMealQty(agg[k].qty,manual.qty); agg[k].manual=true;
       agg[k].done=!!(agg[k].done&&manual.done); agg[k].source="Meal plan + you"; }
     else agg[k]=manual; });
-  m.shopping=Object.keys(agg).map(function(k){return agg[k];})
-    .sort(function(a,b){return (a.cat+a.item).localeCompare(b.cat+b.item);});
+  m.shopping=haFreqSort(Object.keys(agg).map(function(k){return agg[k];}),
+    m.ledger,m.pantry);
 }
 function mealShoppingText(){ var m=mealPlan();
   return "HeartAura shopping list"+(m.prefs.budget?" (weekly budget $"+m.prefs.budget+")":"")+"\n"
-   +m.shopping.filter(function(x){return !x.done;}).map(function(x){return "- "+x.item+" — "+x.qty+" ("+x.cat+")";}).join("\n"); }
+   +haFreqSort(m.shopping.filter(function(x){return !x.done;}),m.ledger,m.pantry)
+     .map(function(x){return "- "+x.item+" — "+x.qty+" ("+x.cat+")";}).join("\n"); }
 /* ---------------- Pantry checklist, shopping process & savings ----------------
    The repeatable HeartAura shopping process: import order/receipt history
    (Connections) or add staples by hand -> Aura learns staples, stores and
@@ -5470,6 +5482,10 @@ var PANTRY_CHANNELS=["in-store","Instacart","DoorDash"];
 var PANTRY_ANIMAL=["egg","eggs","deli turkey","turkey","chicken","beef","pork","bacon","sausage","ham","salmon","fish","shrimp","tuna","milk","cheese","yogurt","butter","cream","honey","mayonnaise","mayo","gelatin","whey","ice cream"];
 function haPantryCatGuess(name,cat){
   var c=String(cat||"").toLowerCase(), n=String(name||"").toLowerCase();
+  /* "Frozen blueberries" is a freezer item, never Produce — the frozen
+     word wins over the berry/produce guess below. A category the owner
+     explicitly set (categoryUserSet) is respected by the repair pass. */
+  if(/\bfrozen\b/.test(n)) return "Freezer";
   if(PANTRY_CATS.indexOf(cat)>-1) return cat;
   if(/produce|fruit|vegetable/.test(c)) return "Produce";
   if(/meat|protein|dairy/.test(c)) return "Plant-based proteins";
@@ -5536,7 +5552,81 @@ function haStarterPantry(){
   return rows.map(function(r){ return {name:r[0],category:r[1],status:"need",qty:"1",store:"",
     channel:"in-store",cadenceDays:r[2],lastBought:"",notes:"Starter pantry — review and make it yours"}; });
 }
-function haShoppingGroups(pantry,today){
+/* Most-purchased-first ordering. Evidence tiers, strongest first:
+   1) dated purchase-ledger count for that exact item,
+   2) editable frequencyScore/frequencyRank (seeded from order-history
+      summaries, higher = bought more often),
+   3) unknown frequency — always last, never guessed.
+   Inside a tier: count/score descending, then next-due soonest, then name.
+   Matching is exact-item: "Berries" and "Frozen blueberries" are distinct
+   items and never share a count or a score. */
+function haFreqKey(name){
+  return String(name||"").toLowerCase().replace(/\(example\)/g," ")
+    .replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean).map(function(w){
+      if(/ies$/.test(w)&&w.length>3) return w.slice(0,-3)+"y";
+      if(/(ches|shes|sses|xes)$/.test(w)) return w.slice(0,-2);
+      if(/s$/.test(w)&&!/ss$/.test(w)&&w.length>2) return w.slice(0,-1);
+      return w; }).join(" ");
+}
+function haFreqClean(v){
+  if(v===""||v==null) return null;
+  var n=Number(v);
+  if(!isFinite(n)||n<=0||n>100000) return null;
+  return Math.round(n*100)/100;
+}
+function haFreqInfo(item,ledger,pantry){
+  var name=(item&&(item.name||item.item))||"", key=haFreqKey(name);
+  var count=0;
+  (ledger||[]).forEach(function(e){
+    if(e&&haFreqKey(e.item)===key&&key) count++; });
+  var score=haFreqClean(item&&(item.frequencyScore!=null?item.frequencyScore:item.frequencyRank));
+  if(score==null&&(pantry||[]).length){
+    var match=(pantry||[]).filter(function(x){ return haFreqKey(x.name)===key; })[0];
+    if(match) score=haFreqClean(match.frequencyScore!=null?match.frequencyScore:match.frequencyRank);
+  }
+  if(count>0) return {tier:2,count:count,score:score,source:"ledger",
+    label:count+" dated purchase"+(count===1?"":"s")+" — frequency from order history"};
+  if(score!=null) return {tier:1,count:0,score:score,source:"rank",
+    label:"buy-frequency score "+score+" — frequency from order history (editable)"};
+  return {tier:0,count:0,score:null,source:"unknown",label:"frequency unknown"};
+}
+function haFreqNextDue(item,pantry){
+  var nd=haPantryNextDue(item||{});
+  if(nd) return nd;
+  if(item&&(item.nextDue||item.dueDate)) return item.nextDue||item.dueDate;
+  var key=haFreqKey(item&&(item.name||item.item));
+  var match=(pantry||[]).filter(function(x){ return haFreqKey(x.name)===key; })[0];
+  return match?haPantryNextDue(match):"";
+}
+function haFreqSort(items,ledger,pantry){
+  return (items||[]).slice().map(function(x){
+    return {x:x,f:haFreqInfo(x,ledger,pantry),nd:haFreqNextDue(x,pantry),
+      name:String((x&&(x.name||x.item))||"")}; })
+   .sort(function(a,b){
+     if(a.f.tier!==b.f.tier) return b.f.tier-a.f.tier;
+     var av=a.f.tier===2?a.f.count:(a.f.score||0),
+         bv=b.f.tier===2?b.f.count:(b.f.score||0);
+     if(av!==bv) return bv-av;
+     if(a.nd!==b.nd){ if(!a.nd) return 1; if(!b.nd) return -1;
+       return a.nd<b.nd?-1:1; }
+     return a.name.localeCompare(b.name); })
+   .map(function(r){ return r.x; });
+}
+function haPantryRepair(pantry){
+  /* Migration repair, idempotent: a frozen item filed under Produce (the
+     old berry guess) moves to Freezer unless the owner explicitly set its
+     category. Frequency scores are cleaned to a number or null. */
+  return (pantry||[]).map(function(x){
+    if(!x||typeof x!=="object") return x;
+    var out=Object.assign({},x);
+    if(/\bfrozen\b/i.test(String(out.name||""))&&!out.categoryUserSet)
+      out.category="Freezer";
+    var sc=haFreqClean(out.frequencyScore!=null?out.frequencyScore:out.frequencyRank);
+    if(sc==null){ delete out.frequencyScore; }
+    else out.frequencyScore=sc;
+    return out; });
+}
+function haShoppingGroups(pantry,today,ledger){
   /* Comprehensive list: low/need plus anything due by its repeat cadence,
      grouped by preferred store, then category. */
   var items=(pantry||[]).filter(function(x){
@@ -5551,11 +5641,10 @@ function haShoppingGroups(pantry,today){
   });
   return {count:items.length,stores:Object.keys(byStore).sort().map(function(store){
     return {store:store,categories:Object.keys(byStore[store]).sort().map(function(cat){
-      return {category:cat,items:byStore[store][cat].slice().sort(function(a,b){
-        return String(a.name).localeCompare(String(b.name)); })}; })}; })};
+      return {category:cat,items:haFreqSort(byStore[store][cat],ledger,pantry)}; })}; })};
 }
-function haShoppingGroupsText(pantry,today){
-  var g=haShoppingGroups(pantry,today), lines=["HeartAura shopping list — "+g.count+" item(s)"];
+function haShoppingGroupsText(pantry,today,ledger){
+  var g=haShoppingGroups(pantry,today,ledger), lines=["HeartAura shopping list — "+g.count+" item(s)"];
   g.stores.forEach(function(s){ lines.push("",s.store+" ("+(s.categories.reduce(function(a,c){return a+c.items.length;},0))+" items)");
     s.categories.forEach(function(c){ lines.push("  "+c.category);
       c.items.forEach(function(x){ lines.push("  - "+x.name+" — "+(x.qty||"1")+" ["+(x.channel||"in-store")+"]"); }); }); });
@@ -5653,7 +5742,7 @@ function pantryHTML(m){
   var p=m.prefs, today=todayIso(), vegan=haVeganHousehold(p);
   var counts={have:0,low:0,need:0};
   m.pantry.forEach(function(x){ if(counts[x.status]!=null) counts[x.status]++; });
-  var groups=haShoppingGroups(m.pantry,today);
+  var groups=haShoppingGroups(m.pantry,today,m.ledger);
   var recs=haSavingsRecs(m.pantry,p,m.shopPrefs,m.rewards,today);
   var h='<div class="split" style="margin-top:1rem"><section class="panel" aria-label="Pantry checklist">'
    +'<h2 class="serif">Pantry checklist'+(m.pantry.length?' · '+counts.need+' need · '+counts.low+' low · '+counts.have+' have':'')+'</h2>'
@@ -5668,19 +5757,22 @@ function pantryHTML(m){
     h+='<p class="muted">No pantry checklist yet. Seed the starter set and make it yours, import order history, or add your first staple below.</p>'
      +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-gold-sm" data-action="pantry-seed">Seed starter pantry (vegan)</button>'
      +'<button type="button" class="btn-ghost" data-action="tab" data-tab="connections">Import order history</button></div>';
-  PANTRY_CATS.forEach(function(cat){
-    var rows=m.pantry.filter(function(x){return (x.category||"Pantry")===cat;});
-    if(!rows.length) return;
-    h+='<h3 class="serif" style="margin-top:1rem">'+esc(cat)+'</h3><ul class="listbox">'
-     +rows.map(function(x){
+  if(m.pantry.length)
+    h+='<p class="muted">Most-purchased first: dated purchase-ledger counts lead, then the editable buy-frequency score from order history; unknown frequency sits last — Aura never guesses it. Category rides on each row.</p><ul class="listbox">'
+     +haFreqSort(m.pantry,m.ledger,m.pantry).map(function(x,idx){
        var nd=haPantryNextDue(x), due=haPantryDue(x,today);
+       var fi=haFreqInfo(x,m.ledger,m.pantry);
        return '<li style="padding:.45rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start">'
-        +'<div style="min-width:0"><strong>'+esc(x.name)+'</strong> · '+esc(x.qty||"1")
-        +' <span class="muted">('+(x.store?esc(x.store)+" · ":"")+esc(x.channel||"in-store")
+        +'<div style="min-width:0">'
+        +(fi.source!=="unknown"?'<strong>#'+(idx+1)+'</strong> ':'')
+        +'<strong>'+esc(x.name)+'</strong> · '+esc(x.qty||"1")
+        +' <span class="muted">('+esc(x.category||"Pantry")
+        +(x.store?" · "+esc(x.store):"")+" · "+esc(x.channel||"in-store")
         +(x.cadenceDays?' · every '+x.cadenceDays+'d':'')
         +(x.lastBought?' · last '+esc(x.lastBought):'')
         +(nd?' · next ~'+esc(nd):'')+')</span>'
         +(due?' <strong>due</strong>':'')
+        +'<div class="muted">'+esc(fi.label)+'</div>'
         +(function(){ var lr=haLedgerRollup(m.ledger||[],x.name,x.cadenceDays);
            return '<div class="muted">Ledger: '+(lr.unknown?lr.unknownText
              :'last '+esc(lr.last.date)+(lr.last.store?' at '+esc(lr.last.store):'')
@@ -5691,13 +5783,12 @@ function pantryHTML(m){
         +(vegan&&haAnimalProduct(x.name)?' <strong>check vegan prefs</strong>':'')
         +(x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</div>'
         +'<div style="display:flex;gap:.35rem;flex-wrap:wrap;flex-shrink:0">'
-        +["have","low","need"].map(function(s){
-           return '<button type="button" class="btn-ghost" data-action="pantry-status" data-id="'+x.id+'" data-v="'+s+'" aria-pressed="'+(x.status===s)+'">'+(x.status===s?"● ":"")+s+'</button>'; }).join("")
+        +["have","low","need"].map(function(st){
+           return '<button type="button" class="btn-ghost" data-action="pantry-status" data-id="'+x.id+'" data-v="'+st+'" aria-pressed="'+(x.status===st)+'">'+(x.status===st?"● ":"")+st+'</button>'; }).join("")
         +'<button type="button" class="btn-ghost" data-action="pantry-bought" data-id="'+x.id+'">Bought</button>'
         +'<button type="button" class="btn-ghost" data-action="pantry-edit" data-id="'+x.id+'">Edit</button>'
         +'<button type="button" class="btn-ghost" data-action="pantry-remove" data-id="'+x.id+'" aria-label="Remove '+esc(x.name)+'">Remove</button>'
         +'</div></div></li>'; }).join("")+'</ul>';
-  });
   var f=ui.pantryForm||{};
   h+='<form class="f" data-form="pantry-add" style="margin-top:.75rem">'
    +'<div class="f2"><div><label class="lab" for="pantry-name">Staple</label><input id="pantry-name" class="inp" value="'+esc(f.name||"")+'" placeholder="Avocado, tofu, oats…"></div>'
@@ -5711,6 +5802,7 @@ function pantryHTML(m){
    +PANTRY_CHANNELS.map(function(c){return '<option'+(f.channel===c?" selected":"")+'>'+c+'</option>';}).join("")+'</select></div></div>'
    +'<div class="f2"><div><label class="lab" for="pantry-cadence">Repeat every (days)</label><input id="pantry-cadence" class="inp" type="number" min="1" max="365" value="'+esc(f.cadenceDays||"")+'" placeholder="7 perishable · 30 pantry"></div>'
    +'<div><label class="lab" for="pantry-last">Last bought</label><input id="pantry-last" class="inp" type="date" value="'+esc(f.lastBought||"")+'"></div></div>'
+   +'<div><label class="lab" for="pantry-frequency">Buy-frequency score — higher = bought more often (blank = unknown)</label><input id="pantry-frequency" class="inp" type="number" min="0" step="any" value="'+esc(f.frequencyScore!=null?f.frequencyScore:(f.frequencyRank||""))+'" placeholder="From order history, e.g. 90 most weeks · 10 rarely"></div>'
    +'<div><label class="lab" for="pantry-notes">Notes</label><input id="pantry-notes" class="inp" value="'+esc(f.notes||"")+'" placeholder="Brand, size, who it is for…"></div>'
    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">'+(ui.pantryEditing?"Save staple":"Add staple")+'</button>'
    +(m.pantry.length?'<button type="button" class="btn-ghost" data-action="pantry-seed">Add starter staples I am missing</button>':'')
@@ -5723,7 +5815,7 @@ function pantryHTML(m){
       return '<h3 class="serif" style="margin-top:.8rem">'+esc(s.store)+' · '+n+' item'+(n===1?"":"s")+'</h3>'
        +s.categories.map(function(c){
          return '<p class="muted" style="margin:.35rem 0"><strong>'+esc(c.category)+':</strong> '
-          +c.items.map(function(x){return esc(x.name)+" ("+esc(x.qty||"1")+", "+esc(x.channel||"in-store")+")";}).join(", ")+'</p>'; }).join("");
+          +c.items.map(function(x){return esc(x.name)+" ("+esc(x.qty||"1")+", "+esc(x.channel||"in-store")+" — "+esc(haFreqInfo(x,m.ledger,m.pantry).label)+")";}).join(", ")+'</p>'; }).join("");
     }).join("")
    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">'
    +'<button type="button" class="btn-gold-sm" data-action="pantry-to-shopping">Build shopping list from pantry</button>'
@@ -5850,7 +5942,7 @@ function haLedgerAnswer(entries,query,pantry){
   if(r.unknown) return {found:false,rollup:r,text:
     "For "+(q||"that")+", the last purchase date is unknown — no dated receipt yet in your purchase ledger. "+
     "Summary lists without item dates cannot answer this, and Aura will not guess a date or price. "+
-    "Add it by hand or paste dated lines (date,item,store,price,qty,channel) in Meal Prep ▸ Purchase ledger, "+
+    "Add it by hand or paste dated lines (date,item,store,price,qty,channel) in Shopping & Pantry ▸ Purchase ledger, "+
     "or mark it Bought on the pantry checklist and the ledger starts from today."};
   var l=r.last;
   return {found:true,rollup:r,text:
@@ -5957,9 +6049,43 @@ function ledgerHTML(m){
 function mealsHTML(){
   var m=mealPlan(), p=m.prefs;
   var openShop=m.shopping.filter(function(x){return !x.done;}).length;
-  var h='<section aria-label="Meal prep and plans"><p class="muted">Aura plans the week, builds the shopping list, and ties it to your Instacart &amp; DoorDash Monthly Shopping Audit — what you buy most, what to buy in bulk instead, and where fees add up. <strong>Beta:</strong> the plan is built here from your household prefs and confirmed imports. Live Instacart and DoorDash linking is not running yet, so Aura prepares the list and you approve before anything is ordered — she never places an order on her own.</p>';
+  /* Shopping & Pantry is the front door: shopping list, pantry checklist,
+     purchase ledger, savings and rewards up top, most-purchased first.
+     Meal prep is an optional collapsed side panel beside the chore chart —
+     not everyone meal preps. (Internal state key stays mealPlan.) */
+  var h='<section aria-label="Shopping and pantry"><h2 class="serif">Shopping &amp; Pantry</h2>'
+   +'<p class="muted">Your shopping list and pantry checklist, <strong>most-purchased first</strong> — dated purchase-ledger counts lead, then the editable buy-frequency score from your order history, and anything with unknown frequency sits last until real purchases prove it. Aura ties the list to your Instacart &amp; DoorDash audit — what you buy most, what to buy in bulk instead, and where fees add up. <strong>Beta:</strong> live Instacart and DoorDash linking is not running yet, so Aura prepares the list and you approve before anything is ordered — she never places an order on her own. Meal prep is optional, on the side below with the chore chart.</p>';
   if(ui.mealMsg) h+='<p role="status" class="msg">'+esc(ui.mealMsg)+'</p>';
-  h+='<div class="split"><section class="panel" aria-label="Household meal preferences"><h2 class="serif">Your household</h2>'
+  var sortedShop=haFreqSort(m.shopping.filter(function(x){return !x.done;}),m.ledger,m.pantry)
+    .concat(haFreqSort(m.shopping.filter(function(x){return x.done;}),m.ledger,m.pantry));
+  h+='<div class="split"><section class="panel" aria-label="Shopping list"><h2 class="serif">Shopping list'+(m.shopping.length?' · '+openShop+' to buy':'')+'</h2>'
+   +'<p class="muted">Most-purchased first. Add staples anytime — Aura keeps them when anything else changes.</p>';
+  if(!m.shopping.length) h+='<p class="muted">Nothing on the list yet. Check the pantry checklist below (have / low / need) and build the list from what is low, needed, or due — or add an item here.</p>';
+  else h+='<ul class="listbox">'+sortedShop.map(function(x){
+      return '<li style="padding:.45rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:center">'
+       +'<label style="display:flex;gap:.5rem;align-items:center;min-width:0"><input type="checkbox" data-action-change="meal-shop-toggle" data-id="'+x.id+'"'+(x.done?" checked":"")+'>'
+       +'<span class="'+(x.done?"done-t":"")+'"><strong>'+esc(x.item)+'</strong> · '+esc(x.qty)+' <span class="muted">('+esc(x.cat)+(x.manual?", added by you":"")+' — '+esc(haFreqInfo(x,m.ledger,m.pantry).label)+')</span></span></label>'
+       +'<button type="button" class="btn-ghost" data-action="meal-shop-remove" data-id="'+x.id+'" aria-label="Remove '+esc(x.item)+'">Remove</button></div></li>'; }).join("")+'</ul>';
+  h+='<form class="f" data-form="meal-shop-add" style="margin-top:.75rem"><div class="f2">'
+   +'<div><label class="lab" for="meal-shop-item">Add an item</label><input id="meal-shop-item" class="inp" placeholder="Coffee, paper towels…"></div>'
+   +'<div><label class="lab" for="meal-shop-qty">Quantity</label><input id="meal-shop-qty" class="inp" placeholder="1"></div></div>'
+   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">Add to list</button>'
+   +(m.shopping.length?'<button type="button" class="btn-ghost" data-action="meal-copy">Copy list</button>'
+     +'<button type="button" class="btn-ghost" data-action="meal-to-household">Put on Household board</button>':'')
+   +'</div></form></section>';
+  h+='<section class="panel" aria-label="Instacart and DoorDash audit tie-in"><h2 class="serif">Instacart &amp; DoorDash audit</h2>'
+   +'<p class="muted">Your shopping list and your order history belong together. Aura audits repeat Instacart and DoorDash orders — what you buy most, monthly staples due to run low, buy-in-bulk-instead flags, and delivery, service, and small-order fees — then folds the winners into this list and the Weekly Brief.</p>'
+   +shoppingAuditHTML()
+   +'<p class="muted">Today: import Instacart or DoorDash receipt / order records in Connections and Aura builds repeat-items and monthly staples from what you confirm. Live linking opens with HeartAura accounts and provider permission. Aura prepares lists and recommendations; you approve before anything is ordered.</p>'
+   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="connections">Open Connections &amp; import</button>'
+   +'<button type="button" class="btn-ghost" data-action="tab" data-tab="household">Household board</button></div>'
+   +'</section></div>'+pantryHTML(m)+ledgerHTML(m);
+  /* Side panels: optional meal prep (collapsed) beside the chore chart. */
+  h+='<div class="split" style="margin-top:1rem">'
+   +'<details class="panel" id="meal-prep-details" aria-label="Meal prep (optional)"'+(ui.mealPrepOpen?" open":"")+'>'
+   +'<summary class="serif" style="font-size:1.25rem;cursor:pointer">Meal Prep <span class="muted">(optional)</span></summary>'
+   +'<p class="muted">Not everyone meal preps — this side panel is here if you do. Set prefs, build the week, and the shopping list above writes itself from the plan.</p>'
+   +'<h3 class="serif" style="margin-top:.8rem">Your household</h3>'
    +'<form class="f" data-form="meal-prefs">'
    +'<div class="f2"><div><label class="lab" for="meal-people">People eating</label><input id="meal-people" class="inp" type="number" inputmode="numeric" min="1" max="20" value="'+esc(p.people)+'" placeholder="4"></div>'
    +'<div><label class="lab" for="meal-budget">Weekly grocery budget ($)</label><input id="meal-budget" class="inp" type="number" inputmode="decimal" min="0" step="5" value="'+esc(p.budget)+'" placeholder="175"></div></div>'
@@ -5972,8 +6098,8 @@ function mealsHTML(){
    +MEAL_DAYS.map(function(d){return '<option value="'+d+'"'+(p.prepDay===d?" selected":"")+'>'+d+'</option>';}).join("")+'</select></div></div>'
    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">Save prefs</button>'
    +'<button type="button" class="btn-gold-sm" data-action="meal-build">Build my week</button></div>'
-   +'<p class="muted">Allergies and dislikes are hard filters — a recipe that contains them never lands on the plan. Tell Aura in Ask Aura too; she keeps the same list.</p></form></section>';
-  h+='<section class="panel" aria-label="This week meal plan"><h2 class="serif">This week</h2>';
+   +'<p class="muted">Allergies and dislikes are hard filters — a recipe that contains them never lands on the plan. Tell Aura in Ask Aura too; she keeps the same list.</p></form>'
+   +'<h3 class="serif" style="margin-top:1.1rem">This week</h3>';
   if(!m.week.length) h+='<p class="muted">No plan yet. Set your prefs and tap <strong>Build my week</strong> — Aura fills cook nights, keeps leftovers and an easy night in the mix, and writes the shopping list for you.</p>';
   else h+='<ul class="listbox">'+m.week.map(function(d,i){
       return '<li style="padding:.6rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start"><div style="min-width:0">'
@@ -5985,28 +6111,8 @@ function mealsHTML(){
    +(m.poolEmpty?'<p role="status" class="msg">No recipe in the bank fits every allergy and dislike yet, so Aura left the week on easy nights rather than plan something unsafe. Loosen a dislike and build again.</p>':'')
    +'<p class="muted">Prep day: <strong>'+esc(p.prepDay)+'</strong> — chop, marinate, and batch-cook once; weeknights stay short.'
    +(mealWeekEstimate(m)?' Estimated groceries for cook nights: <strong>$'+mealWeekEstimate(m)+'</strong>'+(p.budget?' against a $'+esc(p.budget)+' weekly budget':'')+' (estimate for '+(p.people||4)+' people, before staples you already have).':'')+'</p>';
-  h+='</section></div>';
-  h+='<div class="split" style="margin-top:1rem"><section class="panel" aria-label="Shopping list"><h2 class="serif">Shopping list'+(m.shopping.length?' · '+openShop+' to buy':'')+'</h2>';
-  if(!m.shopping.length) h+='<p class="muted">Build a week and the list writes itself, grouped by aisle. Add staples anytime — Aura keeps them when the plan changes.</p>';
-  else h+='<ul class="listbox">'+m.shopping.map(function(x){
-      return '<li style="padding:.45rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:center">'
-       +'<label style="display:flex;gap:.5rem;align-items:center;min-width:0"><input type="checkbox" data-action-change="meal-shop-toggle" data-id="'+x.id+'"'+(x.done?" checked":"")+'>'
-       +'<span class="'+(x.done?"done-t":"")+'"><strong>'+esc(x.item)+'</strong> · '+esc(x.qty)+' <span class="muted">('+esc(x.cat)+(x.manual?", added by you":"")+')</span></span></label>'
-       +'<button type="button" class="btn-ghost" data-action="meal-shop-remove" data-id="'+x.id+'" aria-label="Remove '+esc(x.item)+'">Remove</button></div></li>'; }).join("")+'</ul>';
-  h+='<form class="f" data-form="meal-shop-add" style="margin-top:.75rem"><div class="f2">'
-   +'<div><label class="lab" for="meal-shop-item">Add an item</label><input id="meal-shop-item" class="inp" placeholder="Coffee, paper towels…"></div>'
-   +'<div><label class="lab" for="meal-shop-qty">Quantity</label><input id="meal-shop-qty" class="inp" placeholder="1"></div></div>'
-   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="submit" class="btn-navy">Add to list</button>'
-   +(m.shopping.length?'<button type="button" class="btn-ghost" data-action="meal-copy">Copy list</button>'
-     +'<button type="button" class="btn-ghost" data-action="meal-to-household">Put on Household board</button>':'')
-   +'</div></form></section>';
-  h+='<section class="panel" aria-label="Instacart and DoorDash audit tie-in"><h2 class="serif">Instacart &amp; DoorDash audit</h2>'
-   +'<p class="muted">Your meal plan and your order history belong together. Aura audits repeat Instacart and DoorDash orders — what you buy most, monthly staples due to run low, buy-in-bulk-instead flags, and delivery, service, and small-order fees — then folds the winners into this list and the Weekly Brief.</p>'
-   +shoppingAuditHTML()
-   +'<p class="muted">Today: import Instacart or DoorDash receipt / order records in Connections and Aura builds repeat-items and monthly staples from what you confirm. Live linking opens with HeartAura accounts and provider permission. Aura prepares lists and recommendations; you approve before anything is ordered.</p>'
-   +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="connections">Open Connections &amp; import</button>'
-   +'<button type="button" class="btn-ghost" data-action="tab" data-tab="household">Household board</button></div>'
-   +'<h3 class="serif" style="margin-top:1.1rem">Simple chore chart <span class="muted">(optional)</span></h3>';
+  h+='</details>';
+  h+='<section class="panel" aria-label="Chore chart"><h2 class="serif">Simple chore chart <span class="muted">(optional)</span></h2>';
   if(!m.chores.length) h+='<p class="muted">Keep it light: who does what, checked off for the week. No points economy unless your family wants one.</p>'
    +'<button type="button" class="btn-ghost" data-action="meal-chore-starters">Start with the basics</button>';
   else h+='<ul class="listbox">'+m.chores.map(function(c){
@@ -6019,7 +6125,7 @@ function mealsHTML(){
    +'<div><label class="lab" for="meal-chore-who">Who</label><input id="meal-chore-who" class="inp" placeholder="Name"></div></div>'
    +'<div><label class="lab" for="meal-chore-days">Days</label><input id="meal-chore-days" class="inp" placeholder="Mon / Wed / Fri"></div>'
    +'<button type="submit" class="btn-navy">Add chore</button></form>'
-   +'</section></div>'+pantryHTML(m)+ledgerHTML(m)+'</section>';
+   +'</section></div></section>';
   return h;
 }
 function householdHTML(){
@@ -7574,6 +7680,7 @@ function captureForms(){
   if(document.getElementById("legal-title")) ui.legalForm={person:val("legal-person"),type:val("legal-type"),title:val("legal-title"),date:val("legal-date"),time:val("legal-time"),location:val("legal-location"),caseLabel:val("legal-case"),reminder:val("legal-reminder"),notes:val("legal-notes")};
   if(document.getElementById("fin-name")) ui.financeForm={kind:val("fin-kind"),name:val("fin-name"),amount:val("fin-amount"),frequency:val("fin-frequency")};
   capturePwForm();
+  var _mpd=document.getElementById("meal-prep-details"); if(_mpd) ui.mealPrepOpen=!!_mpd.open;
   captureMealPrefs();
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
@@ -8252,7 +8359,7 @@ document.addEventListener("click",function(e){
     askDelete("hold",id,'Remove "'+(hr?hr.company:"this hold call")+'" request?');
   }
   else if(action==="leak-cancel"){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; render(true); }
-  else if(action==="meal-build"){ captureMealPrefs(); buildMealWeek(); logAudit("Meal plan built for the week."); ui.mealMsg="Week planned and shopping list written. Swap any night, check off what you already have."; render(true); }
+  else if(action==="meal-build"){ ui.mealPrepOpen=true; captureMealPrefs(); buildMealWeek(); logAudit("Meal plan built for the week."); ui.mealMsg="Week planned and shopping list written. Swap any night, check off what you already have."; render(true); }
   else if(action==="meal-swap"){ var mi=Number(el.getAttribute("data-i")), mm=mealPlan(), cur=mm.week[mi];
     if(cur){ var nr=swapMealDay(mi);
       if(nr) ui.mealMsg=cur.day+" swapped to "+nr.name+". List updated.";
@@ -8308,8 +8415,8 @@ document.addEventListener("click",function(e){
       else { mpt.shopping.push({id:x.id,item:x.name,qty:x.qty||"1",cat:x.category,store:x.store||"",channel:x.channel||"in-store",done:false,manual:true,source:"Pantry"}); addedN++; }
     }); }); });
     ui.mealMsg="Shopping list built from the pantry — "+grp.count+" item(s) by store ("+addedN+" new). Review, copy it into your store app, and approve the order yourself.";
-    logAudit("Shopping list built from pantry checklist."); haQueueApproval({type:"pay",title:"Approve shopping order ("+grp.count+" items)",detail:"Shopping list built from pantry, grouped by store. Approving records the decision; ordering is the execution step.",amount:mpt.prefs.budget?Number(mpt.prefs.budget):null,recipient:grp.stores.map(function(x){return x.store;}).join(", "),risk:"low",source:"Meal Prep",sourceId:"shopping:"+todayIso()+":"+grp.count}); render(true); }
-  else if(action==="pantry-copy"){ var ptxt=haShoppingGroupsText(mealPlan().pantry,todayIso());
+    logAudit("Shopping list built from pantry checklist."); haQueueApproval({type:"pay",title:"Approve shopping order ("+grp.count+" items)",detail:"Shopping list built from pantry, grouped by store. Approving records the decision; ordering is the execution step.",amount:mpt.prefs.budget?Number(mpt.prefs.budget):null,recipient:grp.stores.map(function(x){return x.store;}).join(", "),risk:"low",source:"Shopping & Pantry",sourceId:"shopping:"+todayIso()+":"+grp.count}); render(true); }
+  else if(action==="pantry-copy"){ var _mpc=mealPlan(), ptxt=haShoppingGroupsText(_mpc.pantry,todayIso(),_mpc.ledger);
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ptxt).then(function(){ui.mealMsg="Shopping list by store copied.";render(true);},function(){window.prompt("Copy your shopping list:",ptxt);}); }
     else window.prompt("Copy your shopping list:",ptxt); }
   else if(action==="pantry-clear-bought"){ var mpc=mealPlan(), before=mpc.shopping.length;
@@ -8349,8 +8456,8 @@ document.addEventListener("click",function(e){
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(mtxt).then(function(){ui.mealMsg="Shopping list copied — paste it into Instacart or DoorDash and approve the order yourself.";render(true);},function(){window.prompt("Copy your shopping list:",mtxt);}); }
     else window.prompt("Copy your shopping list:",mtxt); }
   else if(action==="meal-to-household"){ var mth=mealPlan(), open=mth.shopping.filter(function(x){return !x.done;});
-    if(open.length){ state.household.push({id:nid(),title:"Meal plan shopping — "+open.length+" items",area:"shopping",kind:"shopping",dueDate:addDays(todayIso(),2),amount:mth.prefs.budget?Number(mth.prefs.budget):null,amountCents:mth.prefs.budget?Math.round(Number(mth.prefs.budget)*100):null,recurrence:"weekly",details:open.map(function(x){return x.item+" ("+x.qty+")";}).join(", "),status:"open"});
-      logAudit("Meal plan shopping list put on the Household board."); ui.mealMsg="On the Household board as a weekly shop, due in 2 days."; }
+    if(open.length){ state.household.push({id:nid(),title:"Shopping & pantry — "+open.length+" items",area:"shopping",kind:"shopping",dueDate:addDays(todayIso(),2),amount:mth.prefs.budget?Number(mth.prefs.budget):null,amountCents:mth.prefs.budget?Math.round(Number(mth.prefs.budget)*100):null,recurrence:"weekly",details:open.map(function(x){return x.item+" ("+x.qty+")";}).join(", "),status:"open"});
+      logAudit("Shopping list put on the Household board."); ui.mealMsg="On the Household board as a weekly shop, due in 2 days."; }
     else ui.mealMsg="Nothing left to buy — build a week or add an item first.";
     render(true); }
   else if(action==="leak-remove"){
@@ -8483,7 +8590,7 @@ document.addEventListener("submit",function(e){
     ui.hhEditing=null; ui.hhForm={title:"",area:"bills",kind:"bill",dueDate:"",amount:"",recurrence:"once",details:""};
     render(true);
   }
-  else if(kind==="meal-prefs"){ captureMealPrefs(); logAudit("Meal prefs saved."); ui.mealMsg="Prefs saved. Tap Build my week and Aura plans around them."; render(true); }
+  else if(kind==="meal-prefs"){ ui.mealPrepOpen=true; captureMealPrefs(); logAudit("Meal prefs saved."); ui.mealMsg="Prefs saved. Tap Build my week and Aura plans around them."; render(true); }
   else if(kind==="meal-shop-add"){ var msa=mealPlan(), item=val("meal-shop-item").trim();
     if(!item){ ui.mealMsg="Name the item first — coffee, paper towels, milk."; render(true); return; }
     msa.shopping.push({id:nid(),item:item,qty:val("meal-shop-qty").trim()||"1",cat:"Added by you",done:false,manual:true,source:"You"});
@@ -8509,12 +8616,22 @@ document.addEventListener("submit",function(e){
     render(true); }
   else if(kind==="pantry-add"){ var mpa=mealPlan(), pname=val("pantry-name").trim();
     if(!pname){ ui.mealMsg="Name the staple first — avocado, tofu, oats."; render(true); return; }
-    var prec={name:pname,category:val("pantry-cat")||haPantryCatGuess(pname,""),
+    var pcat=val("pantry-cat")||haPantryCatGuess(pname,"");
+    /* A frozen staple left on the default Produce category files itself
+       under Freezer; a category the owner deliberately changed sticks. */
+    var pcatUserSet=!!(ui.pantryEditing&&ui.pantryForm&&pcat!==ui.pantryForm.category);
+    if(/\bfrozen\b/i.test(pname)&&!pcatUserSet) pcat="Freezer";
+    var prec={name:pname,category:pcat,categoryUserSet:pcatUserSet||undefined,
+      frequencyScore:haFreqClean(val("pantry-frequency")),
       qty:val("pantry-qty").trim()||"1",status:val("pantry-status")||"need",
       store:val("pantry-store").trim(),channel:val("pantry-channel")||"in-store",
-      cadenceDays:Math.max(1,Math.min(365,Number(val("pantry-cadence"))||haPantryCadenceDefault(val("pantry-cat")))),
+      cadenceDays:Math.max(1,Math.min(365,Number(val("pantry-cadence"))||haPantryCadenceDefault(pcat))),
       lastBought:val("pantry-last"),notes:val("pantry-notes").trim()};
-    if(ui.pantryEditing){ mpa.pantry.forEach(function(x){ if(x.id===ui.pantryEditing) Object.assign(x,prec); });
+    if(prec.frequencyScore==null) delete prec.frequencyScore;
+    if(ui.pantryEditing){ mpa.pantry.forEach(function(x){ if(x.id===ui.pantryEditing){
+        Object.assign(x,prec);
+        if(prec.frequencyScore==null){ delete x.frequencyScore; delete x.frequencyRank; }
+        if(!prec.categoryUserSet) delete x.categoryUserSet; } });
       ui.mealMsg=pname+" updated on the pantry checklist."; }
     else if(mpa.pantry.some(function(x){return x.name.toLowerCase()===pname.toLowerCase();})){
       ui.mealMsg=pname+" is already on the checklist — edit that row instead of doubling it."; render(true); return; }
@@ -9193,10 +9310,11 @@ function seedDemo(){
   buildMealWeek();
   state.mealPlan.shopping.forEach(function(x,i){ if(i<2) x.done=true; });
   state.mealPlan.pantry=[
-    {id:nid(),name:"Avocado (example)",category:"Produce",status:"need",qty:"4",store:"Example Market",channel:"in-store",cadenceDays:7,lastBought:addDays(todayIso(),-8),notes:"Example staple"},
-    {id:nid(),name:"Tofu (example)",category:"Plant-based proteins",status:"low",qty:"2 packs",store:"Example Market",channel:"Instacart",cadenceDays:10,lastBought:addDays(todayIso(),-9),notes:"Example staple"},
-    {id:nid(),name:"Oats (example)",category:"Pantry",status:"have",qty:"1 bag",store:"Example Market",channel:"in-store",cadenceDays:30,lastBought:addDays(todayIso(),-12),notes:"Example staple"},
-    {id:nid(),name:"Paper towels (example)",category:"Household",status:"have",qty:"6 rolls",store:"Example Market",channel:"DoorDash",cadenceDays:45,lastBought:addDays(todayIso(),-20),notes:"Example staple"}];
+    {id:nid(),name:"Avocado (example)",category:"Produce",status:"need",qty:"4",store:"Example Market",channel:"in-store",cadenceDays:7,frequencyScore:90,lastBought:addDays(todayIso(),-8),notes:"Example staple — example buy-frequency score"},
+    {id:nid(),name:"Tofu (example)",category:"Plant-based proteins",status:"low",qty:"2 packs",store:"Example Market",channel:"Instacart",cadenceDays:10,frequencyScore:70,lastBought:addDays(todayIso(),-9),notes:"Example staple — example buy-frequency score"},
+    {id:nid(),name:"Oats (example)",category:"Pantry",status:"have",qty:"1 bag",store:"Example Market",channel:"in-store",cadenceDays:30,frequencyScore:40,lastBought:addDays(todayIso(),-12),notes:"Example staple — example buy-frequency score"},
+    {id:nid(),name:"Frozen blueberries (example)",category:"Freezer",status:"have",qty:"1 bag",store:"Example Market",channel:"in-store",cadenceDays:30,frequencyScore:15,lastBought:addDays(todayIso(),-18),notes:"Example staple — example buy-frequency score"},
+    {id:nid(),name:"Paper towels (example)",category:"Household",status:"have",qty:"6 rolls",store:"Example Market",channel:"DoorDash",cadenceDays:45,frequencyScore:25,lastBought:addDays(todayIso(),-20),notes:"Example staple — example buy-frequency score"}];
   state.mealPlan.rewards=[{id:nid(),store:"Example Market",points:620,pointsToReward:130,rewardValue:5,expiry:""}];
   state.mealPlan.ledger=[
     {id:nid(),item:"Avocado (example)",key:"avocado",date:addDays(todayIso(),-15),store:"Example Market",channel:"in-store",price:5.96,qty:"4",source:"Example",note:"Example dated purchase"},
@@ -9205,7 +9323,7 @@ function seedDemo(){
   state.approvalPrefs={primary:"Advisor (example)",backup:"Backup approver (example)",clientSelf:"Client (example)",digestTime:"08:00",quietStart:"21:00",quietEnd:"07:00",routing:{}};
   state.approvalRules=[{id:nid(),name:"Weekly groceries (example)",type:"pay",maxAmount:150,trusted:"Example Market",frequencyCap:4,expires:"",status:"active",createdAt:new Date().toISOString()}];
   state.approvals=[
-    {id:nid(),type:"pay",title:"Order weekly groceries (example)",detail:"Example approval routed to advisor + backup.",amount:86.4,recipient:"Example Market",risk:"low",requestedBy:"Aura",createdAt:new Date().toISOString(),expires:"",source:"Meal Prep",sourceId:"",status:"pending",decidedAt:"",decidedBy:"",ruleId:null,execution:"not started",routedTo:"Advisor (example) + Backup approver (example)"},
+    {id:nid(),type:"pay",title:"Order weekly groceries (example)",detail:"Example approval routed to advisor + backup.",amount:86.4,recipient:"Example Market",risk:"low",requestedBy:"Aura",createdAt:new Date().toISOString(),expires:"",source:"Shopping & Pantry",sourceId:"",status:"pending",decidedAt:"",decidedBy:"",ruleId:null,execution:"not started",routedTo:"Advisor (example) + Backup approver (example)"},
     {id:nid(),type:"share",title:"Share documents with a professional (example)",detail:"Hard gate example — never auto-approves.",amount:null,recipient:"Example professional",risk:"high",requestedBy:"Aura",createdAt:new Date().toISOString(),expires:"",source:"Paperwork",sourceId:"",status:"pending",decidedAt:"",decidedBy:"",ruleId:null,execution:"not started",routedTo:"Advisor (example) + Backup approver (example)"}];
   state.mealPlan.shopPrefs={tripCost:6,smallTripsPerMonth:8,deliveryFee:4.99,ordersPerMonth:4,membershipName:"Example membership",membershipMonthly:9.99};
   state.shoppingOrders=[
