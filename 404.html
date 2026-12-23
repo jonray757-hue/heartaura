@@ -471,7 +471,15 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .cal-hint{font-size:.82rem;color:var(--dim)}
 .cal-layout{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:1rem;align-items:start}
 .cal-main{min-width:0}.cal-side{position:sticky;top:1rem}
-.cal-preview{cursor:pointer;padding:.9rem}
+.cal-preview{padding:.9rem}
+button.cal-cell{text-align:left;font:inherit;cursor:pointer;width:100%}
+button.cal-cell:hover{border-color:var(--gold)}
+button.cal-cell:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.cal-cell.selected{border-color:var(--gold);background:rgba(201,162,39,.16);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal-day-panel{margin-top:.7rem;border-top:1px solid var(--border);padding-top:.7rem}
+.cal-day-panel h4{margin:0 0 .5rem;font-size:1rem}
+.cal-day-panel .conn-grid{grid-template-columns:1fr}
+.cal-day-hint{margin:.6rem 0 0}
 .cal-preview .cal-grid{gap:.18rem}.cal-preview .cal-cell{min-height:1.9rem;padding:.15rem;font-size:.68rem;border-radius:.4rem}
 .cal-preview .cal-mini-title{display:none}.cal-preview .cal-nav{margin-bottom:.35rem}
 .cal-preview .cal-month-picker{min-width:8.5rem}.cal-preview h3{font-size:1.05rem}
@@ -599,6 +607,36 @@ p,li,h1,h2,h3,.rclock-title{overflow-wrap:break-word}
 .f4>div,.f5>div{min-width:0}
 input[type=date].inp{min-width:0}
 input[aria-invalid="true"]{border-color:var(--danger);outline:1px solid var(--danger)}
+
+/* Password Vault prototype */
+.pw-hero{border-radius:1rem;background:linear-gradient(135deg,var(--navy),var(--navy-2));border:1px solid rgba(201,162,39,.55);padding:1.5rem;color:#fff}
+.pw-hero h2{font-size:1.6rem;margin:.35rem 0 .5rem}
+.pw-hero .muted{color:rgba(255,255,255,.78)}
+.pw-hero .lab{color:#fff}
+.pw-hero .inp{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#fff}
+.pw-badge{display:inline-block;border-radius:999px;background:var(--gold);color:var(--navy);font-size:.72rem;font-weight:800;padding:.12rem .55rem;vertical-align:middle}
+.pw-error{color:var(--danger);font-weight:700}
+.pw-inline{display:flex;gap:.5rem;align-items:stretch}
+.pw-inline .inp{flex:1;min-width:0}
+.pw-check{display:flex;gap:.55rem;align-items:flex-start;font-size:.9rem}
+.pw-strength{display:flex;align-items:center;gap:.6rem;margin-top:.4rem}
+.pw-strength-bar{flex:0 0 8rem;height:.45rem;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.pw-strength-bar i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .2s}
+.panel .pw-strength-bar{background:var(--border)}
+.pw-entry{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem;margin-top:.75rem}
+.pw-entry h3{margin:0;font-size:1.15rem;overflow-wrap:anywhere}
+.pw-entry a{color:var(--gold);overflow-wrap:anywhere}
+.pw-fields{display:grid;gap:.45rem;margin:.7rem 0}
+.pw-fields div{display:grid;grid-template-columns:6.5rem 1fr;gap:.6rem}
+.pw-fields dt{color:var(--dim);font-size:.82rem;font-weight:700}
+.pw-fields dd{margin:0;overflow-wrap:anywhere}
+.pw-secret{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pw-gen-opts{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;align-content:end}
+.pw-rule{border:0;border-top:1px solid var(--border);margin:1.1rem 0}
+.pw-danger{margin-top:1rem;border:1px solid rgba(224,138,122,.55);border-radius:.85rem;padding:.8rem 1rem}
+.pw-danger summary{cursor:pointer;font-weight:800;color:var(--danger)}
+.pw-link{margin-top:1rem}
+@media(max-width:560px){.pw-fields div{grid-template-columns:1fr}.pw-inline{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -615,6 +653,16 @@ function isoLocal(d){ var p=function(n){return String(n).padStart(2,"0");}; retu
 function addDays(base, n){ var d=new Date(base+"T00:00:00"); d.setDate(d.getDate()+n); return isoLocal(d); }
 function todayIso(){ return isoLocal(new Date()); }
 function daysUntil(dateStr){ var t=new Date(); t.setHours(0,0,0,0); var due=new Date(dateStr+"T00:00:00"); return Math.round((due-t)/86400000); }
+/* Add months keeping the anchor day, clamped to the target month's last
+   day (Jan 31 + 1mo = Feb 28, + 2mo = Mar 31; Feb 29 + 12mo = Feb 28). */
+function addMonthsClamped(iso,months){
+  var y=Number(iso.slice(0,4)), m=Number(iso.slice(5,7))-1, d=Number(iso.slice(8,10));
+  var total=y*12+m+months, ty=Math.floor(total/12), tm=total-ty*12;
+  var last=new Date(ty,tm+1,0).getDate();
+  return isoLocal(new Date(ty,tm,Math.min(d,last)));
+}
+function recurrenceMonths(rec){ return rec==="monthly"?1:rec==="bimonthly"?2:rec==="quarterly"?3:rec==="yearly"?12:0; }
+function recurrenceLabel(rec){ return rec==="bimonthly"?"every 2 months":rec; }
 function fmtMoney(n){ if(n==null) return ""; return n>=1000000 ? "$"+(n/1000000).toFixed(2)+"M" : "$"+n.toLocaleString(); }
 function fmtDate(s){ return new Date(s+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
 function countdownLabel(days){ if(days<0) return Math.abs(days)+"d overdue"; if(days===0) return "Today"; if(days===1) return "Tomorrow"; if(days<60) return "in "+days+" days"; if(days<730) return "in "+Math.round(days/30.4)+" months"; return "in "+(days/365).toFixed(1)+" years"; }
@@ -623,6 +671,7 @@ function urgencyColor(days){ if(days<0) return "var(--danger)"; if(days<=30) ret
 function normName(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,""); }
 var _id = 100;
 function nid(){ return ++_id; }
+var _storageWarning="", _storageBlocked=false, _saveError="";
 var CATEGORIES=[{id:"capital",label:"Capital"},{id:"household",label:"Household"},{id:"family",label:"Family"},{id:"tax",label:"Tax"},{id:"insurance",label:"Insurance"},{id:"documents",label:"Documents"},{id:"legal",label:"Legal"}];
 var PAPER_KINDS=[{id:"form",label:"Form"},{id:"renewal",label:"Renewal"},{id:"claim",label:"Claim"},{id:"dispute",label:"Dispute"},{id:"refund",label:"Refund"},{id:"rebate",label:"Rebate"},{id:"beneficiary",label:"Beneficiary review"},{id:"document",label:"Document review"}];
 var DATE_TEMPLATES=[
@@ -651,6 +700,7 @@ var MODULES=[
    Add a feature here and it appears there automatically. */
 var FEATURES=[
  {id:"ask-aura",name:"Ask Aura",tab:"aura",blurb:"Chat with Aura, upload paperwork, get setup help when you are stuck.",cta:"Ask Aura"},
+ {id:"muse-backend",name:"Step 1 — Get Muse",tab:"aura",blurb:"Muse is the backend behind your HeartAura build. Sign up with our referral link/code first, turn Muse into Aura first thing (name, female avatar, female voice), get into Chrome + Muse extension, then set up HeartAura.",cta:"Start onboarding"},
  {id:"call-desk",name:"Aura Call Desk",tab:"calldesk",blurb:"Your Aura call queue and history — briefs, reschedule, and cancel in one place.",cta:"Open Call Desk"},
  {id:"never-hold",name:"Never Sit On Hold Again",tab:"hold",blurb:"Common Numbers dropdown plus Recent Numbers history with one-tap redial — Aura waits on hold, you take the human.",cta:"Queue a hold call"},
  {id:"family-calendar",name:"Family Calendar",tab:"calendar",blurb:"Dad, Mom, and each kid with their own color lane and multiple connected calendars — Gmail, work, Calendly.",cta:"Open Family Calendar"},
@@ -666,10 +716,14 @@ var FEATURES=[
  {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, renewals, and callback-ready — email, SMS, push, or a call from Aura, on your lead times.",cta:"Set my alerts"},
  {id:"finance",name:"Finance — In, Out, What's Left",tab:"finance",blurb:"Simple monthly money: income in, expenses out, what's left — type the numbers or upload a paystub, tax return, or bank statement.",cta:"Open Finance"},
  {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
+ {id:"password-vault",name:"Password Vault",tab:"passwords",blurb:"Prototype: passwords encrypted in this browser behind one master password — never in Advisor View or household export. Client accounts + encrypted sync come before client use.",cta:"Open Password Vault"},
  {id:"founding",name:"Founding Pricing & Waitlist",view:"landing",blurb:"Household $9.99 and Wealth $19.99 founding prices for founding families; Advisor-VPFO $199.",cta:"See founding pricing"}
 ];
 /* TODO Johnny: replace with your LegalShield referral/associate link so joins credit Harris Assurance. */
 var LEGALSHIELD_REFERRAL_URL="https://www.legalshield.com/";
+/* Johnny's Muse referral, supplied 2026-12-20. */
+var MUSE_REFERRAL_URL="https://muse.ai/join";
+var MUSE_REFERRAL_CODE="G0ARHX";
 /* PAYMENT PLACEHOLDERS — setup as if in place, Johnny 2026-12-20.
    Business accounts to be made; personal Zelle must never be used.
    Replace TBD values at setup, then remove this note. No live payment yet. */
@@ -682,8 +736,8 @@ var PAYMENT={
 };
 function offeringsHTML(){
   return '<section aria-label="Everything Aura offers"><div class="sec-head"><h2 class="serif dsec">Everything Aura offers</h2>'
-   +'<span class="muted">'+FEATURES.length+' offerings, one assistant</span></div>'
-   +'<div class="offer-grid">'+FEATURES.map(function(f){
+   +'<span class="muted">'+FEATURES.filter(function(f){return ((OWNER_MODE&&!CLIENT_MODE)||f.id!=="muse-backend")&&!(f.id==="password-vault"&&pwTabHidden())}).length+' offerings, one assistant</span></div>'
+   +'<div class="offer-grid">'+FEATURES.filter(function(f){return ((OWNER_MODE&&!CLIENT_MODE)||f.id!=="muse-backend")&&!(f.id==="password-vault"&&pwTabHidden())}).map(function(f){
       var attrs=f.view?'data-action="view" data-v="'+esc(f.view)+'"':'data-action="tab" data-tab="'+esc(f.tab)+'"';
       return '<button type="button" class="offer-card" '+attrs+'><h3 class="serif">'+esc(f.name)+'</h3><p>'+esc(f.blurb)+'</p>'
        +'<span class="offer-cta">'+esc(f.cta)+' →</span></button>';}).join("")+'</div></section>';
@@ -819,21 +873,61 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calFull:false, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
-function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()}); }
+function logAudit(message){ state.audit.unshift({id:nid(),message:message,createdAt:new Date().toISOString()});
+  if(state.audit.length>500) state.audit.length=500; }
+function repairIds(){
+  /* IDs must be unique within each collection (handlers match first-by-id)
+     and nid() must never reuse a loaded ID. Older saves can contain
+     duplicate IDs from before this fix: keep the first record's ID and
+     reassign later duplicates, keeping every record. */
+  var colls=["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
+  var lists=colls.map(function(k){return Array.isArray(state[k])?state[k]:[];});
+  if(state.business&&Array.isArray(state.business.items)) lists.push(state.business.items);
+  if(state.mealPlan){ if(Array.isArray(state.mealPlan.shopping)) lists.push(state.mealPlan.shopping);
+    if(Array.isArray(state.mealPlan.chores)) lists.push(state.mealPlan.chores); }
+  lists.forEach(function(list){ list.forEach(function(x){
+    if(x&&typeof x.id==="number"&&isFinite(x.id)&&x.id>_id) _id=Math.floor(x.id); }); });
+  lists.forEach(function(list){ var seen={};
+    list.forEach(function(x){ if(!x||typeof x!=="object") return;
+      if(typeof x.id!=="number"||!isFinite(x.id)||seen[x.id]) x.id=nid();
+      seen[x.id]=true; }); });
+}
+function storageBannerHTML(){
+  var h="";
+  if(_storageWarning) h+='<div class="demo-banner" role="alert"><p><strong>Saved data could not be read.</strong> '
+    +esc(_storageWarning)+'</p><div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="storage-start-fresh">Keep the backup and start fresh</button></div></div>';
+  if(_saveError) h+='<div class="demo-banner" role="alert"><p><strong>Not saved.</strong> '+esc(_saveError)+'</p></div>';
+  return h;
+}
 function saveClient(){
-  if(!STORAGE_KEY) return;
-  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,
+  if(!STORAGE_KEY||_storageBlocked) return;
+  var payload=JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
-    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections})); }catch(_){}
+    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit.slice(0,500)});
+  try{ localStorage.setItem(STORAGE_KEY,payload);
+    if(_saveError){ _saveError=""; setTimeout(function(){render(true);},0); }
+  }catch(_){
+    /* Likely quota: trim the audit log and retry once before giving up. */
+    try{ state.audit=state.audit.slice(0,100);
+      var p2=JSON.parse(payload); p2.audit=state.audit;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(p2));
+      if(!_saveError){ _saveError="Browser storage was full, so Aura trimmed the audit log to the latest 100 entries and saved. Export a backup soon.";
+        setTimeout(function(){render(true);},0); }
+    }catch(__){
+      if(!_saveError){ _saveError="Aura could not save to this browser (storage may be full or blocked). Changes on screen are NOT stored — export a backup now, then free up space.";
+        setTimeout(function(){render(true);},0); }
+    }
+  }
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
-  try{ var raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
+  var raw=null;
+  try{ raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
     ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
     if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
     if(d.mealPlan&&typeof d.mealPlan==="object") state.mealPlan=d.mealPlan;
@@ -843,8 +937,17 @@ function loadClient(){
     if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
     if(d.client) state.client=Object.assign(state.client,d.client);
     if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
+    repairIds();
     return true;
-  }catch(_){ return false; }
+  }catch(_){
+    /* Never overwrite unreadable saved data: back the raw value up and
+       block saving until the user chooses to start fresh. */
+    if(raw){ try{ if(!localStorage.getItem(STORAGE_KEY+":corrupt-backup"))
+      localStorage.setItem(STORAGE_KEY+":corrupt-backup",raw); }catch(__){} }
+    _storageBlocked=true;
+    _storageWarning="Your previously saved household data is preserved untouched (backed up in this browser) and nothing will overwrite it. Changes you make now will not save until you choose to start fresh.";
+    return false;
+  }
 }
 var CAL_ADD_KEY = STORAGE_KEY ? STORAGE_KEY+":cal-add-open" : null;
 function loadCalAddOpen(){
@@ -879,8 +982,8 @@ function clientInviteLink(){
 function advisorPermsHTML(){
   var labels={dates:"Important dates",paperwork:"Paperwork queue",household:"Household board",receipts:"Receipts",vault:"Vault documents"};
   return '<div class="perm-grid">'+Object.keys(labels).map(function(k){
-    return '<label><input type="checkbox" data-perm="'+k+'" '+(state.client.advisorPermissions[k]?"checked":"")+'> '+labels[k]+'</label>';}).join("")+'</div>'
-    +'<p class="muted">Advisor permissions placeholder: these choices save on this device and will control what your advisor can see when accounts connect. Nothing is shared yet.</p>';
+    return '<label><input type="checkbox" id="perm-'+k+'" data-perm="'+k+'" '+(state.client.advisorPermissions[k]?"checked":"")+'> '+labels[k]+'</label>';}).join("")+'</div>'
+    +'<p class="muted">These switches control the read-only Advisor View below, right now. Nothing is shared outside this browser yet.</p>';
 }
 function clientBannerHTML(){
   if(!CLIENT_MODE) return "";
@@ -1025,7 +1128,7 @@ function checklistPreview(item){
 }
 function compactClock(item,scope,expanded,dash){
   var diff=Math.max(0,new Date(item.date+"T00:00:00").getTime()-Date.now());
-  var cells=[[Math.floor(diff/86400000),"days"],[Math.floor((diff%86400000)/3600000),"hrs"],
+  var cells=[[Math.max(0,daysUntil(item.date)),"days"],[Math.floor((diff%86400000)/3600000),"hrs"],
              [Math.floor((diff%3600000)/60000),"min"],[Math.floor((diff%60000)/1000),"sec"]];
   var h='<div class="rclock'+(dash?" dash":"")+(expanded?" open":"")+'" data-clock="'+esc(item.date)+'">'
     +'<button type="button" class="rclock-head" data-action="toggle-clock" data-scope="'+esc(scope)
@@ -1071,7 +1174,7 @@ function compactClockList(items,scope,dash,defaultOpen){
 function holidayClock(holiday){
   var target=new Date(holiday.date+"T00:00:00").getTime();
   var diff=Math.max(0,target-Date.now());
-  var days=Math.floor(diff/86400000), hours=Math.floor((diff%86400000)/3600000),
+  var days=Math.max(0,daysUntil(holiday.date)), hours=Math.floor((diff%86400000)/3600000),
       mins=Math.floor((diff%3600000)/60000), secs=Math.floor((diff%60000)/1000);
   var mine=state.holidayTasks.filter(function(t){return t.holidayKey===holiday.key;});
   var done=mine.filter(function(t){return t.status==="done";}).length;
@@ -1093,7 +1196,7 @@ function tickClocks(){
   document.querySelectorAll("[data-clock]").forEach(function(el){
     var target=new Date(el.getAttribute("data-clock")+"T00:00:00").getTime();
     var diff=Math.max(0,target-Date.now());
-    var vals={days:Math.floor(diff/86400000),hrs:Math.floor((diff%86400000)/3600000),min:Math.floor((diff%3600000)/60000),sec:Math.floor((diff%60000)/1000)};
+    var vals={days:Math.max(0,daysUntil(el.getAttribute("data-clock"))),hrs:Math.floor((diff%86400000)/3600000),min:Math.floor((diff%3600000)/60000),sec:Math.floor((diff%60000)/1000)};
     el.querySelectorAll("[data-cell]").forEach(function(c){ c.textContent=String(vals[c.getAttribute("data-cell")]).padStart(2,"0"); });
     var bar=el.querySelector("[data-bar]");
     var win=Number(el.getAttribute("data-window"))||90;
@@ -1196,7 +1299,7 @@ function landingHTML(){
     +(ui.waitMsg ? '<p role="status" style="margin-top:.75rem;font-size:.875rem;color:var(--gold-bright)">'+esc(ui.waitMsg)+'</p>' : '')
     +'<div class="waitclaim" style="margin-top:1.25rem"><p class="note" style="line-height:1.7">'
     +'How founding signup works: <b>1.</b> Claim your place above. <b>2.</b> We email your HeartAura invoice — pay by card or Zelle (details on your invoice), or check payable to '+esc(PAYMENT.checkPayable)+'. '
-    +'<b>3.</b> Payment recorded, we personally walk you through setup. <b>4.</b> Aura is set up for your household.'
+     +((OWNER_MODE&&!CLIENT_MODE)?'<b>3.</b> Payment recorded, we send Step 1: Muse signup with our referral code. <b>4.</b> Step 2: HeartAura setup with Aura.':'<b>3.</b> Payment recorded, we personally walk you through setup. <b>4.</b> Aura is set up for your household.')
     +'</p></div>'
     +'</div></section>';
 
@@ -1233,7 +1336,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["meals","Meal Prep"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["meals","Meal Prep"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["passwords","Password Vault"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -1249,7 +1352,7 @@ function dashboardHTML(){
         +'<button type="button" class="btn-gold-sm" data-action="reset-demo">Reset demo</button></div>'
       : clientBannerHTML())
     +'<div class="tabs" aria-label="Dashboard sections">'
-    + tabs.map(function(t){
+    + tabs.filter(function(t){return t[0]!=="passwords"||!pwTabHidden()||state.tab==="passwords";}).map(function(t){
       var badge="";
       if(t[0]==="receipts"&&priceAlerts.length) badge='<span class="badge red">'+priceAlerts.length+' price change'+(priceAlerts.length===1?"":"s")+'</span>';
       if(t[0]==="paperwork"&&toApprove.length) badge='<span class="badge">'+toApprove.length+' to approve</span>';
@@ -1273,6 +1376,7 @@ function dashboardHTML(){
   else if(state.tab==="business") h+=businessHTML();
   else if(state.tab==="people") h+=peopleHTML();
   else if(state.tab==="vault") h+=vaultHTML();
+  else if(state.tab==="passwords") h+=passwordVaultHTML();
   else if(state.tab==="aura") h+=auraChatHTML();
   else if(state.tab==="connections") h+=connectionsHTML();
   else if(state.tab==="calendar") h+=calendarHTML();
@@ -1572,6 +1676,7 @@ var AURA_KB=[
  [["court","hearing","legalshield","attorney","lawyer","filing deadline","will","power of attorney"],"Legal: I track court dates, hearings, filing deadlines and documents for you and family — tracking only, no legal advice; a licensed attorney advises. We partner with LegalShield: provider attorneys, document review, will preparation. Simple numbers: attorney $150–$300/hr vs LegalShield about $29.95/month. What date are we tracking first?","legal","Open Legal"],
  [["meal","dinner","groceries","grocery","shopping list","chore","instacart","doordash","meal prep"],"Meal Prep: tell me people, weekly budget, allergies, favorites, and dislikes — I plan cook nights, keep leftovers and an easy night in the mix, write the shopping list, and tie it to your Instacart and DoorDash audit. I prepare the list; you approve before anything is ordered. What are we planning around first — budget, allergies, or favorites?","meals","Open Meal Prep"],
  [["price","cost","pricing","founding","plan","household plan","wealth"],"Founding pricing: Household $9.99/mo (regular $20), Wealth $19.99/mo (regular $49, includes Business Suit), Advisor-VPFO $199. No hero pricing games — claim founding on the waitlist. Which fits your household?","overview","See offerings"],
+ [["muse","referral code","step 1","backend","tokens"],"Step 1 is Muse, your HeartAura backend: sign up at muse.ai/join with code G0ARHX, redeem in Settings within 48 hours and we both get 1 billion Muse tokens. Mobile Settings > Redeem referral code; muse.ai Settings > General > Usage. Then Step 1a hands-off: send the AURA-PASTE-THIS paragraph as your own message; Aura sets her name, activates one female avatar herself, and picks the warmest natural female voice available herself, with no avatar or voice options. Then Step 1b: install Google Chrome (google.com/chrome), add official Muse from Meta extension (muse.ai/chrome-extension), sign in same Muse account, pin it, test on any page — so websites/forms do not hang you up. Then Step 2, set up HeartAura here.","aura","Step 1 onboarding"],
  [["income","expense","paystub","tax return","bank statement","cash flow","budget","what's left"],"Finance is simple: income in, expenses out, what's left each month, with a short summary paragraph. Put simple numbers in, or upload a paystub, tax return, or bank statement — I find income candidates and you confirm before anything saves. What's coming in each month, roughly? Range is fine.","finance","Open Finance"],
  [["business","invoice","vendor","payroll","license renewal"],"Business Suit lives in Wealth: invoices, receipts, vendor bills, license/insurance/tax/renewal dates on Date Radar, payroll and quarterly tax reminders, Never on Hold vendor calls, paperwork vault, Weekly Brief home + business. What business date must never slip?","business","Open Business Suit"],
  [["roth","annuity","401k","401(k)","rollover","pension","social security","retire"],"Education only here: I can explain how Roth conversions, annuities, 401(k) rollovers, pensions and Social Security timing generally work, track deadlines, and build your question list for Johnny — personal recommendations come from Johnny after he sees your full picture. What are you most worried about right now?","dates","Track the date"],
@@ -1582,6 +1687,7 @@ var AURA_KB=[
  [["emergency","crisis","hurt","danger","suicide","medical"],"If anyone is in immediate danger, call emergency services first. I can track dates and paperwork and bring Johnny in, and medical/legal/tax advice belongs with licensed professionals. Are you safe right now?","aura","Open Ask Aura"],
  [["johnny","human","real person","talk to someone"],"I can bring Johnny in: tell me what's next and what you're most worried about, I'll note confirmed basics and the needed list, and queue the handoff. Want Aura to call first, or straight to Johnny?","aura","Open Ask Aura"]
 ];
+if(DEMO_MODE||CLIENT_MODE) AURA_KB=AURA_KB.filter(function(e){return e[1].indexOf("G0ARHX")===-1});
 function auraReply(text){
   var t=(text||"").toLowerCase();
   for(var j=0;j<AURA_KB.length;j++){ if(AURA_KB[j][0].some(function(k){return t.indexOf(k)>-1})) return {text:AURA_KB[j][1],tab:AURA_KB[j][2],cta:AURA_KB[j][3]}; }
@@ -1655,14 +1761,75 @@ function auraCallHistoryHTML(){
       +'</article>'; }).join("");
   return h+'</div>';
 }
-/* Aura live messaging: owner build only — stripped from public (Q16 H3). */
-var AURA_LIVE_ENABLED=false;
-function auraLiveHTML(){ return ""; }
-function openAuraLive(){ return; }
+function museOnboardingHTML(){
+  if(!OWNER_MODE||CLIENT_MODE) return "";
+  var h='<section class="panel" aria-label="HeartAura onboarding" style="margin:1rem 0;border-color:rgba(201,162,39,.55)">';
+  h+='<p class="steps" style="color:var(--gold-bright)">HeartAura onboarding</p>';
+  h+='<h3 class="serif" style="margin:.2rem 0">Step 1 — Get Muse (your HeartAura backend)</h3>';
+  h+='<p class="muted">Muse runs behind the scenes of your HeartAura build. Sign up with our referral link'
+    +(MUSE_REFERRAL_CODE?' and code <strong>'+esc(MUSE_REFERRAL_CODE)+'</strong>':'/code')
+    +' first, so your account is connected to your setup from day one.</p>';
+  h+='<p class="muted">Redeem my code in Settings within 48 hours of joining and we\'ll both get <strong>1 billion Muse tokens</strong>: on mobile, <strong>Settings &gt; Redeem referral code</strong>; on muse.ai, <strong>Settings &gt; General &gt; Usage</strong>.</p>';
+  h+='<div class="btnrow2"><a class="btn-gold-sm" href="'+esc(MUSE_REFERRAL_URL)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Sign up for Muse</a>'
+    +(MUSE_REFERRAL_CODE?'<button type="button" class="btn-ghost" data-action="copy-muse-code" aria-label="Copy Muse referral code '+esc(MUSE_REFERRAL_CODE)+'">Copy code '+esc(MUSE_REFERRAL_CODE)+'</button>':'')
+    +'</div>';
+  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 1a — Drop in one file, Aura does the rest</h3>';
+  h+='<p class="muted">Hands-off: <strong>1.</strong> Open your new Muse chat. <strong>2.</strong> Send the <strong>AURA-PASTE-THIS</strong> paragraph as your own message. Do not attach setup files as instructions. <strong>3.</strong> Tap approvals/sign-ins and answer her questions. Aura names herself <strong>Aura</strong>, sets her picked female avatar (warm woman, golden aura glow, navy and gold), picks the warmest natural female voice available, warm/calm/capable — herself, no settings menus, no prompt to copy, no avatar to choose.</p>';
+  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 1b — Get into Chrome + add the Muse extension</h3>';
+  h+='<p class="muted">This keeps you from getting hung up on websites, forms, and sign-ins. <strong>1.</strong> Install Google Chrome on your computer. <strong>2.</strong> In Chrome, add the official <strong>Muse from Meta</strong> extension (check it says offered by Meta). <strong>3.</strong> Sign in with the same Muse account from Step 1. <strong>4.</strong> Pin the Muse icon in the Chrome toolbar (puzzle-piece menu &gt; pin). <strong>5.</strong> Test it: open any page, click Muse, and ask it a question.</p>';
+  h+='<div class="btnrow2"><a class="btn-ghost" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Get Google Chrome</a>'
+    +'<a class="btn-gold-sm" href="https://muse.ai/chrome-extension" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Add Muse extension</a></div>';
+  h+='<h3 class="serif" style="margin:1rem 0 .2rem">Step 2 — Set up HeartAura</h3>';
+  h+='<p class="muted" style="margin:0">Aura runs the connection sequence from the drop-in file — email, calendar, money, documents, home, legal dates, alerts — verifying each. Then come back here: tap <strong>Set up my household</strong> below.</p>';
+  return h+'</section>';
+}
+/* Aura live messaging (beta, Johnny owner mode only).
+   HighLevel live-chat widget 6b2a14c8d600373a2e89dc3b lazy-loads only
+   when Johnny taps Message Aura live in Ask Aura. Public demo and
+   client pages never load it, so no visitor/client lands in Johnny's
+   inbox. Messages land in HighLevel Conversations and route to Aura
+   for an approved reply only. */
+var AURA_LIVE_WIDGET_ID="6b2a14c8d600373a2e89dc3b";
+var AURA_LIVE_ENABLED=(OWNER_MODE&&!CLIENT_MODE);
+function auraLiveHTML(){
+  if(!AURA_LIVE_ENABLED) return "";
+  return '<div class="hold-banner" style="margin:1rem 0"><div><p class="hb-kicker">Message Aura live (beta)</p>'
+    +'<p style="margin:.25rem 0">Opens the live Aura chat. Your message lands in the HeartAura inbox and routes to Aura — she replies after approval, never auto-sent.</p>'
+    +'<p class="muted" id="aura-live-status" style="margin:.25rem 0 0">Owner beta only. Not shown on the public demo or client pages.</p></div>'
+    +'<button type="button" class="btn-gold" data-action="aura-live-open">Message Aura live</button></div>';
+}
+function openAuraLive(){
+  if(!AURA_LIVE_ENABLED) return; /* Q16 H3 defense-in-depth */
+  var st=document.getElementById("aura-live-status");
+  function say(t){ if(st) st.textContent=t; }
+  if(window.leadConnector&&window.leadConnector.chatWidget&&window.leadConnector.chatWidget.openWidget){
+    window.leadConnector.chatWidget.openWidget(); say("Live Aura chat open — type your message there."); return;
+  }
+  if(document.getElementById("aura-live-loader")){ say("Live Aura chat is loading — give it a few seconds, then tap again."); return; }
+  say("Loading live Aura chat…");
+  var s=document.createElement("script");
+  s.id="aura-live-loader";
+  s.src="https://widgets.leadconnectorhq.com/loader.js";
+  s.setAttribute("data-resources-url","https://widgets.leadconnectorhq.com/chat-widget/loader.js");
+  s.setAttribute("data-widget-id",AURA_LIVE_WIDGET_ID);
+  s.onload=function(){
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      if(window.leadConnector&&window.leadConnector.chatWidget&&window.leadConnector.chatWidget.openWidget){
+        clearInterval(iv); window.leadConnector.chatWidget.openWidget();
+        say("Live Aura chat open — type your message there.");
+      }else if(tries>20){ clearInterval(iv); say("Chat loaded — tap the chat bubble to message Aura."); }
+    },500);
+  };
+  s.onerror=function(){ say("Live chat could not load. Check your connection and tap Message Aura live again."); var el=document.getElementById("aura-live-loader"); if(el) el.remove(); };
+  document.body.appendChild(s);
+}
 function auraChatHTML(){
   var h='<section class="card"><div style="display:flex;gap:.9rem;align-items:center">';
   h+='<div aria-hidden="true" style="width:3rem;height:3rem;flex:none;border-radius:1rem;display:grid;place-items:center;font-size:1.35rem;color:var(--gold-bright);background:linear-gradient(145deg,#1a3260,var(--navy));border:1px solid rgba(201,162,39,.55)">♥</div>';
   h+='<div><h2 class="serif" style="margin:0">Aura</h2><p class="muted" style="margin:.1rem 0 0">Your built-in assistant — the same Aura who calls for you, waits on hold, and brings you in when a person is ready.</p></div></div>';
+  h+=museOnboardingHTML();
   h+='<div class="hold-banner" style="margin:1rem 0"><div><p class="hb-kicker">Stuck on something in HeartAura?</p>'
     +'<p style="margin:.25rem 0">Calendar will not connect, a bill looks wrong, paperwork is piling up — Aura can call and walk it with you.</p></div>'
     +auraCallButtonHTML("btn-gold")+'</div>';
@@ -3323,13 +3490,15 @@ function calKindLabel(k){ return (CAL_KINDS.filter(function(x){return x[0]===k;}
 function calNextDate(ev){
   var d=ev.date; if(!d) return todayIso();
   if(ev.recurrence==="once"||!ev.recurrence) return d;
-  var guard=0;
-  while(d<todayIso()&&guard++<600){
-    if(ev.recurrence==="weekly") d=addDays(d,7);
-    else if(ev.recurrence==="monthly"){ var m=new Date(d+"T00:00:00"); m.setMonth(m.getMonth()+1); d=isoLocal(m); }
-    else { var y=new Date(d+"T00:00:00"); y.setFullYear(y.getFullYear()+1); d=isoLocal(y); }
+  var today=todayIso();
+  if(d>=today) return d;
+  if(ev.recurrence==="weekly"){
+    var diff=Math.round((new Date(today+"T00:00:00")-new Date(d+"T00:00:00"))/86400000);
+    return addDays(d,Math.ceil(diff/7)*7);
   }
-  return d;
+  var step=recurrenceMonths(ev.recurrence)||12, k=1, cand=addMonthsClamped(d,step);
+  while(cand<today&&k<12000){ k++; cand=addMonthsClamped(d,step*k); }
+  return cand;
 }
 function calAgeTurning(ev,occDate){
   if(ev.kind!=="birthday"||!ev.birthYear) return null;
@@ -3351,8 +3520,8 @@ function calOccurrencesInMonth(ev,y,m){
   var daysIn=new Date(y,m+1,0).getDate(), out=[];
   var by=Number(ev.date.slice(0,4)), bm=Number(ev.date.slice(5,7))-1, bd=Number(ev.date.slice(8,10));
   function push(day){ if(day>=1&&day<=daysIn) out.push(isoLocal(new Date(y,m,day))); }
-  if(ev.recurrence==="yearly"){ if(bm===m) push(Math.min(bd,daysIn)); }
-  else if(ev.recurrence==="monthly"){ if(y*12+m>=by*12+bm) push(Math.min(bd,daysIn)); }
+  var stepM=recurrenceMonths(ev.recurrence);
+  if(stepM){ var dm=(y*12+m)-(by*12+bm); if(dm>=0&&dm%stepM===0) push(Math.min(bd,daysIn)); }
   else if(ev.recurrence==="weekly"){
     var base=new Date(ev.date+"T00:00:00");
     for(var day=1;day<=daysIn;day++){ var d=new Date(y,m,day);
@@ -3369,6 +3538,20 @@ function calMonthRows(y,m){
   return rows.sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0;
     if(da!==db) return da-db; return a.next.localeCompare(b.next)||a.ev.title.localeCompare(b.ev.title); });
 }
+/* Card lists show ONE card per series: the next occurrence in the viewed
+   month (first occurrence not yet past, else the month's first). The month
+   grid still uses calMonthRows so every occurrence dots its own day. */
+function calMonthCardRows(y,m){
+  var byId={};
+  calMonthRows(y,m).forEach(function(x){
+    var cur=byId[x.ev.id];
+    if(!cur){ byId[x.ev.id]=x; return; }
+    if(cur.next<todayIso()&&x.next>=todayIso()) byId[x.ev.id]=x;
+  });
+  return Object.keys(byId).map(function(k){return byId[k];})
+    .sort(function(a,b){ var da=a.ev.status==="done"?1:0, db=b.ev.status==="done"?1:0;
+      if(da!==db) return da-db; return a.next.localeCompare(b.next)||a.ev.title.localeCompare(b.ev.title); });
+}
 function calChecklist(ev){
   if(ev.kind==="birthday") return ["Gift picked and bought","Card written and mailed in time","Dinner or celebration booked","Cake / flowers ordered"];
   if(ev.kind==="anniversary") return ["Reservation booked","Gift or card ready","Sitter arranged if needed"];
@@ -3377,9 +3560,15 @@ function calChecklist(ev){
   if(ev.kind==="work") return ["Travel booked","Bag packed","Household cover arranged","Documents in hand"];
   return ["Plan made","People told","Gift or supplies ready"];
 }
+function prefixedTitle(name,title){
+  if(!name) return title;
+  if(title===name||title.indexOf(name+" — ")===0||title.indexOf(name+" - ")===0
+     ||title.indexOf(name+": ")===0||title.indexOf(name+"'s ")===0) return title;
+  return name+" — "+title;
+}
 function syncCalendarToRadar(ev){
   var member=calMember(ev.personId);
-  var title=(member?member.name+" — ":"")+ev.title;
+  var title=prefixedTitle(member?member.name:"",ev.title);
   var next=calNextDate(ev);
   var existing=state.dates.filter(function(d){return d.calendarEventId===ev.id;})[0];
   if(ev.status==="done"&&ev.recurrence==="once"){
@@ -3400,10 +3589,10 @@ function calendarOverviewLine(){
   if(!upcoming.length) return "";
   var first=upcoming[0], member=calMember(first.ev.personId);
   return '<strong>'+upcoming.length+'</strong> family calendar '+(upcoming.length===1?"date lands":"dates land")
-    +' within 30 days — next: '+esc((member?member.name+" — ":"")+first.ev.title)+' on '+fmtDate(first.next)
+    +' within 30 days — next: '+esc(prefixedTitle(member?member.name:"",first.ev.title))+' on '+fmtDate(first.next)
     +(calAgeTurning(first.ev)?' (turning '+calAgeTurning(first.ev)+')':'')+'.';
 }
-function calMonthMini(full){
+function calMonthMini(){
   var v=calViewMonth(), y=v.y, m=v.m, now=new Date();
   var first=new Date(y,m,1), startDow=first.getDay(), daysIn=new Date(y,m+1,0).getDate();
   var rows=calMonthRows(y,m), byDay={};
@@ -3412,10 +3601,13 @@ function calMonthMini(full){
   for(var i=0;i<startDow;i++) cells+='<div class="cal-cell empty" aria-hidden="true"></div>';
   for(var day=1;day<=daysIn;day++){
     var evs=byDay[day]||[], isToday=(y===now.getFullYear()&&m===now.getMonth()&&day===now.getDate());
-    cells+='<div class="cal-cell'+(isToday?' today':'')+'"><b>'+day+'</b>'
+    var iso=isoLocal(new Date(y,m,day)), selected=ui.calDay===iso;
+    cells+='<button type="button" class="cal-cell'+(isToday?' today':'')+(selected?' selected':'')
+      +'" data-action="cal-day" data-v="'+iso+'" aria-pressed="'+selected
+      +'" aria-label="'+esc(fmtDate(iso))+(evs.length?': '+evs.length+(evs.length===1?' event':' events')+', tap to see':'')+'"><b>'+day+'</b>'
       +evs.slice(0,2).map(function(x){ var mem=calMember(x.ev.personId);
         return '<span class="cal-dot" style="background:'+esc(mem?mem.color:"#c9a227")+'" title="'+esc(x.ev.title)+'"></span><span class="cal-mini-title">'+esc(x.ev.title)+'</span>';}).join("")
-      +(evs.length>2?'<span class="cal-mini-title">+'+(evs.length-2)+' more</span>':'')+'</div>';
+      +(evs.length>2?'<span class="cal-mini-title">+'+(evs.length-2)+' more</span>':'')+'</button>';
   }
   var member=ui.calFilter==="all"?null:calMember(Number(ui.calFilter));
   var who=member?member.name:"the family";
@@ -3424,7 +3616,7 @@ function calMonthMini(full){
     opts+='<option value="'+key+'"'+(key===v.key?" selected":"")+'>'+calMonthLabel(d.getFullYear(),d.getMonth())+'</option>'; }
   if(v.key<calMonthKey(now.getFullYear()-2,now.getMonth())||v.key>calMonthKey(now.getFullYear()+2,now.getMonth()))
     opts='<option value="'+v.key+'" selected>'+calMonthLabel(y,m)+'</option>'+opts;
-  return '<section class="panel'+(full?'':' cal-preview')+'" aria-label="'+(full?'Month view':'Month preview')+'">'
+  return '<section class="panel cal-preview" aria-label="Month calendar">'
     +'<div class="cal-nav"><h3 class="serif" style="margin:0">'+calMonthLabel(y,m)
     +(member?' <span class="cal-hint">· '+esc(member.name)+' only</span>':'')+'</h3>'
     +'<div class="cal-nav-btns">'
@@ -3437,18 +3629,32 @@ function calMonthMini(full){
     +'<div class="cal-grid cal-dow">'+["Su","Mo","Tu","We","Th","Fr","Sa"].map(function(d){return '<div>'+d+'</div>';}).join("")+'</div>'
     +'<div class="cal-grid">'+cells+'</div>'
     +(rows.length?'':'<p class="cal-empty">No events for '+esc(who)+' in '+calMonthLabel(y,m)+' — Aura can add one below, or tap Next to keep looking.</p>')
-    +'<button type="button" class="btn-ghost cal-expand-btn" data-action="cal-full-toggle" aria-expanded="'+!!full+'">'
-    +(full?'Minimize calendar':'Expand full calendar')+'</button>'
+    +calDayPanelHTML(y,m)
     +'</section>';
 }
-function calEventHTML(x){
+function calDayRows(iso){
+  var y=Number(iso.slice(0,4)), m=Number(iso.slice(5,7))-1;
+  return calMonthRows(y,m).filter(function(x){return x.next===iso;});
+}
+function calDayPanelHTML(y,m){
+  if(!ui.calDay||ui.calDay.slice(0,7)!==calMonthKey(y,m))
+    return '<p class="cal-hint cal-day-hint">Tap a day to see what is on it.</p>';
+  var rows=calDayRows(ui.calDay);
+  var h='<div class="cal-day-panel" aria-label="Events on '+esc(fmtDate(ui.calDay))+'">'
+   +'<h4 class="serif">'+esc(fmtDate(ui.calDay))+'</h4>';
+  if(rows.length) h+='<div class="conn-grid">'+rows.map(function(x){return calEventHTML(x,true);}).join("")+'</div>';
+  else h+='<p class="cal-empty" style="margin:0">Nothing on this day.</p>'
+   +'<div style="margin-top:.6rem"><button type="button" class="btn-navy" data-action="cal-day-add" data-v="'+ui.calDay+'">Add a date on '+esc(fmtDate(ui.calDay))+'</button></div>';
+  return h+'</div>';
+}
+function calEventHTML(x,dayView){
   var ev=x.ev, member=calMember(ev.personId), open=ui.openCal===ev.id;
   var age=calAgeTurning(ev,x.next);
   var h='<article class="conn-card" style="border-left:6px solid '+esc(member?member.color:"#c9a227")+'">'
    +'<span class="conn-status'+(daysUntil(x.next)<=7?" on":"")+'">'+(x.ev.status==="done"?"Done":(daysUntil(x.next)<0?Math.abs(daysUntil(x.next))+"d overdue":countdownLabel(daysUntil(x.next))))+' · '+fmtDate(x.next)+'</span>'
    +'<h3>'+esc(ev.title)+(age?' — turning '+age:'')+'</h3>'
    +'<p>'+esc(member?member.name+" · "+calRoleLabel(member.role):"Whole household")+' · '+esc(calKindLabel(ev.kind))
-   +' · '+(ev.recurrence==="once"?"one-time":"repeats "+ev.recurrence)+(ev.status==="done"?" · done":"")+(ev.sourceId&&calConnById(ev.sourceId)?' · via '+esc(calConnById(ev.sourceId).calendarName):'')+'</p>'
+   +' · '+(ev.recurrence==="once"?"one-time":"repeats "+recurrenceLabel(ev.recurrence)+(dayView?" · editing edits the series":" · next occurrence above"))+(ev.status==="done"?" · done":"")+(ev.sourceId&&calConnById(ev.sourceId)?' · via '+esc(calConnById(ev.sourceId).calendarName):'')+'</p>'
    +(ev.notes?'<p>'+esc(ev.notes)+'</p>':'')
    +'<div class="conn-actions"><button type="button" class="btn-navy" data-action="cal-toggle" data-id="'+ev.id+'" aria-expanded="'+open+'">'+(open?"Hide checklist":"Checklist & details")+'</button>'
    +'<button type="button" class="btn-ghost" data-action="cal-edit" data-id="'+ev.id+'">Edit</button>'
@@ -3510,7 +3716,7 @@ function calConnectPanelHTML(member){
 function calPersonDetailsHTML(m){
   var v=calViewMonth();
   var saved=ui.calFilter; ui.calFilter=String(m.id);
-  var rows=calMonthRows(v.y,v.m); ui.calFilter=saved;
+  var rows=calMonthCardRows(v.y,v.m); ui.calFilter=saved;
   var conns=calConnsFor(m.id);
   var all=(state.calendarEvents||[]).filter(function(e){return String(e.personId)===String(m.id);});
   var next=all.filter(function(e){return e.status!=="done";})
@@ -3549,7 +3755,7 @@ function calendarHTML(){
   var members=state.familyMembers||[];
   var f=ui.calForm, mf=ui.memberForm;
   var vm=calViewMonth();
-  var rows=calMonthRows(vm.y,vm.m);
+  var rows=calMonthCardRows(vm.y,vm.m);
   var vmMember=ui.calFilter==="all"?null:calMember(Number(ui.calFilter));
   var groups=[[calMonthLabel(vm.y,vm.m)+(vmMember?" — "+vmMember.name:"")+" dates",rows]];
   var memberBody='';
@@ -3578,7 +3784,7 @@ function calendarHTML(){
    +'</select></div></div>'
    +'<div class="f2"><div><label class="lab" for="cal-date">Date</label><input id="cal-date" type="date" class="inp" value="'+esc(f.date)+'"></div>'
    +'<div><label class="lab" for="cal-recurrence">Repeats</label><select id="cal-recurrence" class="inp">'
-   +[["once","One-time"],["yearly","Yearly"],["monthly","Monthly"],["weekly","Weekly"]].map(function(r){
+   +[["once","One-time"],["yearly","Yearly"],["monthly","Monthly"],["bimonthly","Every 2 months"],["weekly","Weekly"]].map(function(r){
       return '<option value="'+r[0]+'"'+(f.recurrence===r[0]?" selected":"")+'>'+r[1]+'</option>';}).join("")
    +'</select></div></div>'
    +'<div class="f2"><div><label class="lab" for="cal-birthyear">Birth year (birthdays — Aura shows age turning)</label>'
@@ -3596,16 +3802,14 @@ function calendarHTML(){
    +calAddCardHTML("member","Add family member",ui.memberEditing?"Edit family member":"Add family member",memberBody)
    +'</div>'
    +'<div class="cal-layout"><div class="cal-main">'+calPeopleHTML(members)+'</div>'
-   +'<aside class="cal-side">'+calMonthMini(false)+'</aside></div>'
+   +'<aside class="cal-side">'+calMonthMini()+'</aside></div>'
    +'</section>';
-  if(ui.calFull){ h+=calMonthMini(true);
   groups.forEach(function(g){
     if(!g[1].length) return;
     h+='<section aria-label="'+g[0]+'"><h2 class="serif dsec">'+g[0]+'</h2><div class="conn-grid">'
      +g[1].map(calEventHTML).join("")+'</div></section>';
   });
   if(!rows.length) h+='<p class="muted">No '+(vmMember?esc(vmMember.name)+" ":"")+'dates in '+calMonthLabel(vm.y,vm.m)+'. Use Prev / Next / Today above, tap All family, or add a date in the card at the top and Aura starts the countdown.</p>';
-  }
   h+='</div>';
   return h;
 }
@@ -3667,10 +3871,12 @@ function datesHTML(){
       && (!q || (d.title+" "+d.owner+" "+d.notes).toLowerCase().indexOf(q)>-1);
   });
   var f=ui.dateForm;
-  var h='<section aria-label="Countdown clock examples" style="margin-top:1.5rem"><div class="sec-head">'
+  /* Example clocks are public-demo only: owner/client households see
+     only their own tracked dates on Date Radar. */
+  var h=(DEMO_MODE?'<section aria-label="Countdown clock examples" style="margin-top:1.5rem"><div class="sec-head">'
     +'<h2 class="serif dsec">Countdown clocks</h2><span class="muted">Examples — tap a clock for its checklist</span></div>'
     +compactClockList(exampleClocks(),"dates",true,true)
-    +'</section>'
+    +'</section>':'')
     +'<div class="split"><section aria-label="Tracked dates"><div class="chips" style="margin-top:0">'
     + [{id:"all",label:"All"}].concat(CATEGORIES).map(function(c){
       return '<button type="button" aria-pressed="'+(ui.dateFilter===c.id)+'" class="chip sm'+(ui.dateFilter===c.id?" on":"")+'" data-action="date-filter" data-v="'+c.id+'">'+c.label+'</button>';}).join("")
@@ -4354,7 +4560,7 @@ function householdHTML(){
     return '<li style="padding:.75rem 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem"><div style="min-width:0">'
       +'<div style="font-weight:600;line-height:1.35" class="'+(x.status==="done"?"done-t":"")+'">'+esc(x.title)+'</div>'
       +'<div class="muted">'+esc(areaLabel)+' · '+esc(kindLabel||x.kind)
-      +(x.dueDate?' · '+fmtDate(x.dueDate):'')+(x.recurrence!=="once"?' · '+esc(x.recurrence):'')
+      +(x.dueDate?' · '+fmtDate(x.dueDate):'')+(x.recurrence!=="once"?' · '+esc(recurrenceLabel(x.recurrence)):'')
       +(x.amountCents!=null?' · '+fmtCents(x.amountCents):x.amount!=null?' · $'+x.amount.toLocaleString():'')+'</div>'
       +(x.details?'<div class="muted" style="margin-top:2px">'+esc(x.details)+'</div>':'')
       +'</div>'
@@ -4378,7 +4584,7 @@ function householdHTML(){
         +'</div></div>';
     }).join("")+'</div>'
     +'<form class="f" data-form="household">'
-    +'<div><label class="lab" for="hh-title">What needs doing?</label><input id="hh-title" class="inp" value="'+esc(f.title)+'" placeholder="Electric bill · Weekly groceries · Book flights"></div>'
+    +'<div><label class="lab" for="hh-title">What needs doing?</label><input id="hh-title" class="inp" required value="'+esc(f.title)+'" placeholder="Electric bill · Weekly groceries · Book flights"></div>'
     +'<div class="f2"><div><label class="lab" for="hh-area">Area</label><select id="hh-area" class="inp">'
     + HOUSEHOLD_AREAS.map(function(a){return '<option value="'+a.id+'"'+(f.area===a.id?" selected":"")+'>'+esc(a.label)+'</option>';}).join("")
     +'</select></div><div><label class="lab" for="hh-kind">Type</label><select id="hh-kind" class="inp">'
@@ -4387,7 +4593,7 @@ function householdHTML(){
     +'<div class="f2"><div><label class="lab" for="hh-due">Due / needed by</label><input id="hh-due" type="date" class="inp" value="'+esc(f.dueDate)+'"></div>'
     +'<div><label class="lab" for="hh-amount">Amount / budget ($)</label><input id="hh-amount" type="number" inputmode="decimal" step="0.01" min="0" class="inp" value="'+esc(f.amount)+'" placeholder="180"></div></div>'
     +'<div><label class="lab" for="hh-recurrence">Repeats</label><select id="hh-recurrence" class="inp cap">'
-    + ["once","weekly","monthly","quarterly","yearly"].map(function(r){return '<option value="'+r+'"'+(f.recurrence===r?" selected":"")+'>'+r+'</option>';}).join("")
+    + [["once","once"],["weekly","weekly"],["monthly","monthly"],["bimonthly","every 2 months"],["quarterly","quarterly"],["yearly","yearly"]].map(function(r){return '<option value="'+r[0]+'"'+(f.recurrence===r[0]?" selected":"")+'>'+r[1]+'</option>';}).join("")
     +'</select></div>'
     +'<div><label class="lab" for="hh-details">Details Aura should know</label><textarea id="hh-details" class="inp" rows="3" placeholder="Autopay on/off, list items, guest count, budget notes, who owns it…">'+esc(f.details)+'</textarea></div>'
     +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.hhEditing?"Save changes":"Add to board")+'</button>'
@@ -4809,6 +5015,17 @@ function receiptsHTML(){
   }).join("");
   return h+'</section></div>';
 }
+function syncLifeGraphFromFamily(){
+  /* Family Calendar members belong in the Life Graph too. Non-destructive:
+     adds missing people only, never edits or removes existing entries. */
+  (state.familyMembers||[]).forEach(function(m){
+    if(!m||!m.name||m.role==="household") return;
+    var exists=(state.people||[]).some(function(p){
+      return p.familyMemberId===m.id||normName(p.name||"")===normName(m.name); });
+    if(!exists) state.people.push({id:nid(),name:m.name,role:"family",
+      relation:calRoleLabel(m.role),contact:"",notes:"From Family Calendar.",familyMemberId:m.id});
+  });
+}
 function peopleHTML(){
   var q=state.search.trim().toLowerCase();
   var rows=state.people.filter(function(p){
@@ -4910,50 +5127,743 @@ function vaultHTML(){
     +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.leakEditing?"Save changes":"Track this leak")+'</button>'
     +(ui.leakEditing?'<button type="button" class="btn-ghost" data-action="leak-cancel">Cancel edit</button>':'')+'</div></form>'
     +(ui.vaultMsg?'<p role="status" class="msg">'+esc(ui.vaultMsg)+'</p>':'')
-    +'</section></div>';
+    +'</section></div>'+pwVaultLinkHTML();
   return h;
 }
+
+/* ---------------- Password Vault (prototype) ----------------
+   Zero-knowledge, browser-local prototype. The master password is never
+   stored or transmitted: it derives an AES-256-GCM key via PBKDF2-HMAC-
+   SHA256 and only ciphertext + salt + IV + KDF parameters are kept, under
+   a dedicated localStorage key that household export/import never touches.
+   Owner mode only until real client accounts + encrypted sync exist;
+   demo/client mode and Advisor View never read or show the vault. */
+var PWVAULT_FORMAT="heartaura-password-vault";
+var PWVAULT_ITERATIONS=600000;
+var PWVAULT_AUTOLOCK_MS=5*60*1000;
+var PWVAULT_CATEGORIES=["Banking","Email","Shopping","Streaming","Utilities","Health","Government","Work","Social","Other"];
+var pwSession={key:null,entries:null,salt:null,iterations:PWVAULT_ITERATIONS,createdAt:null};
+var pwLockTimer=null,pwFailures=0,pwBlockedUntil=0,pwClipboardTimer=null,pwClipboardValue=null;
+ui.pwMsg=""; ui.pwErr=""; ui.pwSearch=""; ui.pwEditingId=null; ui.pwRevealed={};
+ui.pwForm={site:"",username:"",password:"",url:"",category:"Other",notes:""};
+ui.pwGen={length:20,upper:true,lower:true,digits:true,symbols:true,ambiguous:false};
+ui.pwGenerated=""; ui.pwBusy=false;
+function pwEnabled(){ return OWNER_MODE&&!CLIENT_MODE; }
+function pwStorageKey(){ return pwEnabled()?"heartaura:owner:password-vault:v1":null; }
+function pwHiddenKey(){ return pwEnabled()?"heartaura:owner:password-vault:hidden":null; }
+function pwTabHidden(){
+  if(!pwEnabled()) return false;
+  try{ return localStorage.getItem(pwHiddenKey())==="1"; }catch(_){ return false; }
+}
+function pwCryptoReady(){
+  return !!(window.crypto&&window.crypto.subtle&&window.crypto.getRandomValues&&window.TextEncoder&&window.TextDecoder);
+}
+function pwB64Encode(bytes){
+  var bin="",chunk=0x8000;
+  for(var i=0;i<bytes.length;i+=chunk)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  return btoa(bin);
+}
+function pwB64Decode(s){
+  if(typeof s!=="string"||!/^[A-Za-z0-9+/]+={0,2}$/.test(s)||s.length%4===1) throw new Error("bad base64");
+  var bin=atob(s),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  if(pwB64Encode(out).replace(/=+$/,"")!==s.replace(/=+$/,"")) throw new Error("bad base64");
+  return out;
+}
+function pwRandomBytes(n){ var b=new Uint8Array(n); window.crypto.getRandomValues(b); return b; }
+function pwNewId(){
+  if(window.crypto.randomUUID) return window.crypto.randomUUID();
+  return Array.prototype.map.call(pwRandomBytes(16),function(b){
+    return ("0"+b.toString(16)).slice(-2); }).join("");
+}
+function pwValidateRecord(obj){
+  /* Strict shape check: an encrypted backup is ciphertext + KDF metadata
+     only. Anything carrying plaintext entries/passwords is rejected. */
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)) throw new Error("not a vault backup");
+  var allowed={format:1,version:1,createdAt:1,updatedAt:1,kdf:1,cipher:1,ciphertext:1};
+  Object.keys(obj).forEach(function(k){ if(!allowed[k]) throw new Error("unexpected field"); });
+  if(obj.format!==PWVAULT_FORMAT||obj.version!==1) throw new Error("unknown vault format");
+  if(!obj.kdf||typeof obj.kdf!=="object"||!obj.cipher||typeof obj.cipher!=="object")
+    throw new Error("missing crypto parameters");
+  Object.keys(obj.kdf).forEach(function(k){
+    if(["name","hash","iterations","salt"].indexOf(k)<0) throw new Error("unexpected kdf field"); });
+  Object.keys(obj.cipher).forEach(function(k){
+    if(["name","iv"].indexOf(k)<0) throw new Error("unexpected cipher field"); });
+  if(obj.kdf.name!=="PBKDF2"||obj.kdf.hash!=="SHA-256") throw new Error("unsupported kdf");
+  if(obj.cipher.name!=="AES-GCM") throw new Error("unsupported cipher");
+  var iterations=obj.kdf.iterations;
+  if(!Number.isInteger(iterations)||iterations<PWVAULT_ITERATIONS||iterations>5000000)
+    throw new Error("unsupported iteration count");
+  var salt=pwB64Decode(obj.kdf.salt),iv=pwB64Decode(obj.cipher.iv),ct=pwB64Decode(obj.ciphertext);
+  if(salt.length<16||salt.length>64) throw new Error("bad salt");
+  if(iv.length<12||iv.length>16) throw new Error("bad iv");
+  if(ct.length<17||ct.length>10485760) throw new Error("bad ciphertext");
+  ["createdAt","updatedAt"].forEach(function(k){
+    if(obj[k]!=null&&(typeof obj[k]!=="string"||obj[k].length>64)) throw new Error("bad timestamp"); });
+  return {format:PWVAULT_FORMAT,version:1,
+    createdAt:obj.createdAt||null,updatedAt:obj.updatedAt||null,
+    kdf:{name:"PBKDF2",hash:"SHA-256",iterations:iterations,salt:obj.kdf.salt},
+    cipher:{name:"AES-GCM",iv:obj.cipher.iv},ciphertext:obj.ciphertext};
+}
+function pwReadStored(){
+  if(!pwEnabled()) return {exists:false,record:null,error:""};
+  var raw=null;
+  try{ raw=localStorage.getItem(pwStorageKey()); }catch(_){
+    return {exists:false,record:null,error:"Browser storage is blocked, so the vault cannot be read here."}; }
+  if(!raw) return {exists:false,record:null,error:""};
+  try{ return {exists:true,record:pwValidateRecord(JSON.parse(raw)),error:""}; }
+  catch(_){ return {exists:true,record:null,
+    error:"The saved vault data in this browser is damaged or in an unknown format. It has not been overwritten. Import an encrypted backup or delete the vault below to start again."}; }
+}
+function pwAad(meta){
+  return new TextEncoder().encode(JSON.stringify(
+    [PWVAULT_FORMAT,1,"PBKDF2","SHA-256",meta.iterations,meta.saltB64,"AES-GCM"]));
+}
+async function pwDeriveKey(password,salt,iterations){
+  var pwBytes=new TextEncoder().encode(password);
+  try{
+    var base=await window.crypto.subtle.importKey("raw",pwBytes,"PBKDF2",false,["deriveKey"]);
+    return await window.crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt:salt,iterations:iterations,hash:"SHA-256"},
+      base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  } finally { pwBytes.fill(0); }
+}
+async function pwEncryptRecord(entries,key,salt,iterations,createdAt){
+  var iv=pwRandomBytes(12),saltB64=pwB64Encode(salt),now=new Date().toISOString();
+  var plain=new TextEncoder().encode(JSON.stringify({version:1,entries:entries}));
+  var ct;
+  try{
+    ct=await window.crypto.subtle.encrypt(
+      {name:"AES-GCM",iv:iv,additionalData:pwAad({iterations:iterations,saltB64:saltB64})},
+      key,plain);
+  } finally { plain.fill(0); }
+  return {format:PWVAULT_FORMAT,version:1,createdAt:createdAt||now,updatedAt:now,
+    kdf:{name:"PBKDF2",hash:"SHA-256",iterations:iterations,salt:saltB64},
+    cipher:{name:"AES-GCM",iv:pwB64Encode(iv)},ciphertext:pwB64Encode(new Uint8Array(ct))};
+}
+function pwValidateEntries(payload){
+  if(!payload||payload.version!==1||!Array.isArray(payload.entries)||payload.entries.length>10000)
+    throw new Error("bad vault payload");
+  var seen={};
+  return payload.entries.map(function(e){
+    if(!e||typeof e!=="object") throw new Error("bad entry");
+    var out={id:String(e.id||""),site:String(e.site||""),username:String(e.username||""),
+      password:String(e.password||""),url:String(e.url||""),
+      category:PWVAULT_CATEGORIES.indexOf(e.category)>-1?e.category:"Other",
+      notes:String(e.notes||""),createdAt:String(e.createdAt||""),updatedAt:String(e.updatedAt||"")};
+    if(!out.id||seen[out.id]||out.site.length>300||out.username.length>300||
+       out.password.length>1000||out.url.length>1000||out.notes.length>5000)
+      throw new Error("bad entry");
+    seen[out.id]=true;
+    return out;
+  });
+}
+async function pwDecryptRecord(record,password){
+  var salt=pwB64Decode(record.kdf.salt),iv=pwB64Decode(record.cipher.iv);
+  var key=await pwDeriveKey(password,salt,record.kdf.iterations);
+  var plain=await window.crypto.subtle.decrypt(
+    {name:"AES-GCM",iv:iv,
+     additionalData:pwAad({iterations:record.kdf.iterations,saltB64:record.kdf.salt})},
+    key,pwB64Decode(record.ciphertext));
+  var bytes=new Uint8Array(plain),payload;
+  try{ payload=JSON.parse(new TextDecoder().decode(bytes)); }
+  finally { bytes.fill(0); }
+  return {key:key,salt:salt,iterations:record.kdf.iterations,
+    createdAt:record.createdAt,entries:pwValidateEntries(payload)};
+}
+function pwWriteRecord(record){
+  localStorage.setItem(pwStorageKey(),JSON.stringify(record));
+}
+function pwClearForm(){
+  ui.pwEditingId=null; ui.pwGenerated="";
+  ui.pwForm={site:"",username:"",password:"",url:"",category:"Other",notes:""};
+}
+function pwLock(reason,renderNow){
+  var wasUnlocked=!!pwSession.key;
+  pwSession={key:null,entries:null,salt:null,iterations:PWVAULT_ITERATIONS,createdAt:null};
+  if(pwLockTimer){ clearTimeout(pwLockTimer); pwLockTimer=null; }
+  ui.pwSearch=""; ui.pwRevealed={}; pwClearForm();
+  if(wasUnlocked&&(reason==="manual"||reason==="auto"||reason==="nav"||reason==="hide")){
+    logAudit("Password Vault locked.");
+    if(reason==="auto") ui.pwMsg="Vault auto-locked after 5 minutes idle.";
+    else if(reason==="manual") ui.pwMsg="Vault locked.";
+  }
+  if(renderNow) render(true);
+  else if(wasUnlocked) saveClient();
+}
+function pwTouch(){
+  if(!pwSession.key) return;
+  if(pwLockTimer) clearTimeout(pwLockTimer);
+  pwLockTimer=setTimeout(function(){
+    pwLock("auto",state.tab==="passwords");
+  },PWVAULT_AUTOLOCK_MS);
+}
+document.addEventListener("pointerdown",pwTouch);
+document.addEventListener("keydown",pwTouch);
+function pwStrength(pw){
+  pw=String(pw||"");
+  var score=0;
+  if(pw.length>=12) score++;
+  if(pw.length>=16) score++;
+  if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw)) score++;
+  if(/\d/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  if(/^(.)\1+$/.test(pw)) score=0;
+  if(/password|heartaura|123456|qwerty|letmein/i.test(pw)) score=Math.min(score,1);
+  var labels=["Too weak","Weak","Fair","Good","Strong","Excellent"];
+  return {score:score,label:labels[score],ok:pw.length>=12&&score>=3};
+}
+function pwStrengthHTML(id){
+  return '<div class="pw-strength" aria-live="polite"><div class="pw-strength-bar">'
+    +'<i id="'+id+'-bar" style="width:0%"></i></div>'
+    +'<span id="'+id+'-label" class="muted">Use at least 12 characters — a long passphrase you can remember.</span></div>';
+}
+function pwUpdateStrength(inputId,meterId){
+  var el=document.getElementById(inputId),bar=document.getElementById(meterId+"-bar"),
+      label=document.getElementById(meterId+"-label");
+  if(!el||!bar||!label) return;
+  var s=pwStrength(el.value);
+  bar.style.width=(s.score*20)+"%";
+  label.textContent=el.value?("Strength: "+s.label+(s.ok?"":" — keep going, 12+ characters with variety.")):
+    "Use at least 12 characters — a long passphrase you can remember.";
+}
+function pwGeneratePassword(opts){
+  opts=opts||{};
+  var length=Math.max(8,Math.min(64,Number(opts.length)||20));
+  var sets=[];
+  if(opts.upper) sets.push("ABCDEFGHJKLMNPQRSTUVWXYZ"+(opts.ambiguous?"IO":""));
+  if(opts.lower) sets.push("abcdefghijkmnpqrstuvwxyz"+(opts.ambiguous?"lo":""));
+  if(opts.digits) sets.push("23456789"+(opts.ambiguous?"01":""));
+  if(opts.symbols) sets.push("!@#$%^&*()-_=+[]{}<>?");
+  if(!sets.length) sets=["abcdefghijkmnpqrstuvwxyz","23456789"];
+  var pool=sets.join("");
+  function pick(str){
+    var limit=Math.floor(256/str.length)*str.length,b;
+    do{ b=pwRandomBytes(1)[0]; }while(b>=limit);
+    return str[b%str.length];
+  }
+  var chars=sets.map(pick);
+  while(chars.length<length) chars.push(pick(pool));
+  for(var i=chars.length-1;i>0;i--){
+    var limit=Math.floor(256/(i+1))*(i+1),rb;
+    do{ rb=pwRandomBytes(1)[0]; }while(rb>=limit);
+    var j=rb%(i+1),tmp=chars[i]; chars[i]=chars[j]; chars[j]=tmp;
+  }
+  return chars.join("");
+}
+function pwDownload(name,text,type){
+  var blob=new Blob([text],{type:type||"application/json"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url; a.download=name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+}
+function pwRecoveryKitText(){
+  return "HeartAura Password Vault — Recovery Kit\n"+
+    "Created: "+new Date().toLocaleString()+"\n\n"+
+    "Your master password is never stored by HeartAura and cannot be recovered or reset.\n"+
+    "Write it here by hand and keep this sheet somewhere safe (not with your computer):\n\n"+
+    "Master password: ________________________________________\n\n"+
+    "Encrypted backup file kept at: ____________________________\n"+
+    "Date of last backup: ______________________________________\n\n"+
+    "Prototype note: this vault is encrypted in this browser only. If this browser's\n"+
+    "site data is cleared, the vault is gone unless you saved an encrypted backup.\n"+
+    "The client version will add HeartAura accounts and encrypted sync.\n";
+}
+async function pwPersistEntries(nextEntries,auditMsg,successMsg){
+  var record=await pwEncryptRecord(nextEntries,pwSession.key,pwSession.salt,
+    pwSession.iterations,pwSession.createdAt);
+  pwWriteRecord(record);
+  pwSession.entries=nextEntries;
+  if(auditMsg) logAudit(auditMsg);
+  ui.pwMsg=successMsg||""; ui.pwErr="";
+  pwTouch();
+}
+function pwSafeUrl(u){
+  try{ var x=new URL(u); return (x.protocol==="https:"||x.protocol==="http:")?x.href:""; }
+  catch(_){ return ""; }
+}
+function capturePwForm(){
+  if(document.getElementById("pw-entry-site")){
+    ui.pwForm={site:val("pw-entry-site"),username:val("pw-entry-username"),
+      password:val("pw-entry-password"),url:val("pw-entry-url"),
+      category:val("pw-entry-category")||"Other",notes:val("pw-entry-notes")};
+  }
+  if(document.getElementById("pw-gen-length")){
+    ui.pwGen={length:Number(val("pw-gen-length"))||20,
+      upper:document.getElementById("pw-gen-upper").checked,
+      lower:document.getElementById("pw-gen-lower").checked,
+      digits:document.getElementById("pw-gen-digits").checked,
+      symbols:document.getElementById("pw-gen-symbols").checked,
+      ambiguous:document.getElementById("pw-gen-ambiguous").checked};
+  }
+}
+function pwVaultLinkHTML(){
+  if(!pwEnabled()) return "";
+  return '<section class="panel pw-link" aria-label="Password Vault">'
+    +'<h2 class="serif">Password Vault <span class="pw-badge">Prototype</span></h2>'
+    +'<p class="muted">Passwords encrypted in this browser behind one master password. '
+    +'Never shown in Advisor View, never included in household export.</p>'
+    +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="tab" data-tab="passwords">'
+    +(pwTabHidden()?"Show &amp; open Password Vault":"Open Password Vault")+'</button></div></section>';
+}
+function pwSecurityCopyHTML(){
+  return '<p class="muted"><strong style="color:var(--text)">Prototype, local-only:</strong> '
+    +'entries are encrypted with AES-256-GCM in this browser; your master password is never stored or sent anywhere, '
+    +'and Aura cannot recover it. If you forget it, the vault cannot be opened. Clearing this browser’s site data '
+    +'removes the vault unless you keep an encrypted backup. The client version will add HeartAura accounts and '
+    +'encrypted sync before clients store real passwords.</p>';
+}
+function pwBackupToolsHTML(hasVault){
+  return '<div class="btnrow2">'
+    +(hasVault?'<button type="button" class="btn-ghost" data-action="pw-export-backup">Export encrypted backup</button>':"")
+    +'<label class="btn-ghost" style="cursor:pointer;display:inline-flex;align-items:center">Import encrypted backup'
+    +'<input id="pw-import-file" type="file" accept="application/json,.json" hidden></label>'
+    +'<button type="button" class="btn-ghost" data-action="pw-recovery-kit">Download recovery kit</button>'
+    +'</div><p class="muted">Backups are ciphertext only — still store the file like a bank statement. '
+    +'Import accepts only HeartAura encrypted vault backups, never plaintext passwords.</p>';
+}
+function pwDeleteVaultHTML(){
+  return '<details class="pw-danger"><summary>Delete this vault</summary>'
+    +'<p class="muted">Permanently removes the encrypted vault from this browser. '
+    +'There is no undo and no recovery without an encrypted backup file. Type DELETE to confirm.</p>'
+    +'<div class="pw-inline"><label class="sr-only" for="pw-delete-confirm">Type DELETE to confirm</label>'
+    +'<input id="pw-delete-confirm" class="inp" autocomplete="off" placeholder="DELETE">'
+    +'<button type="button" class="btn-danger" data-action="pw-delete-vault">Delete vault</button></div></details>';
+}
+function pwEntryHTML(e){
+  var revealed=!!ui.pwRevealed[e.id],url=pwSafeUrl(e.url);
+  return '<article class="pw-entry"><div class="pw-entry-head"><div>'
+    +'<h3 class="serif">'+esc(e.site)+'</h3>'
+    +'<p class="muted">'+esc(e.category)
+    +(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>':"")
+    +'</p></div></div>'
+    +'<dl class="pw-fields">'
+    +'<div><dt>Username</dt><dd>'+esc(e.username||"—")+'</dd></div>'
+    +'<div><dt>Password</dt><dd class="pw-secret">'+(revealed?esc(e.password):"••••••••••••")+'</dd></div>'
+    +(e.notes?'<div><dt>Notes</dt><dd style="white-space:pre-wrap">'+esc(e.notes)+'</dd></div>':"")
+    +'</dl><div class="rowbtns" style="padding-bottom:0">'
+    +'<button type="button" class="btn-ghost" data-action="pw-toggle-reveal" data-pwid="'+esc(e.id)+'" aria-pressed="'+revealed+'">'
+    +(revealed?"Hide":"Show")+'</button>'
+    +(e.username?'<button type="button" class="btn-ghost" data-action="pw-copy" data-pwid="'+esc(e.id)+'" data-v="username">Copy username</button>':"")
+    +'<button type="button" class="btn-ghost" data-action="pw-copy" data-pwid="'+esc(e.id)+'" data-v="password">Copy password</button>'
+    +'<button type="button" class="btn-ghost" data-action="pw-edit" data-pwid="'+esc(e.id)+'">Edit</button>'
+    +'<button type="button" class="btn-ghost" data-action="pw-remove" data-pwid="'+esc(e.id)+'">Delete</button>'
+    +'</div></article>';
+}
+function passwordVaultHTML(){
+  var head='<div class="stack"><section class="pw-hero" aria-label="Password Vault">'
+    +'<p class="kicker">Password Vault · Prototype</p>'
+    +'<h2 class="serif">One master password. Everything else encrypted.</h2>'
+    +pwSecurityCopyHTML()
+    +(ui.pwErr?'<p role="alert" class="pw-error">'+esc(ui.pwErr)+'</p>':"")
+    +(ui.pwMsg?'<p role="status" class="msg">'+esc(ui.pwMsg)+'</p>':"");
+  if(!pwEnabled()){
+    return head+'<p><strong>Not available in '+(CLIENT_MODE?"client":"demo")+' mode yet.</strong> '
+      +'The prototype runs only in the owner’s HeartAura until real client accounts and encrypted sync exist, '
+      +'so no passwords are read or stored here.</p></section></div>';
+  }
+  if(!pwCryptoReady()){
+    return head+'<p><strong>Encryption is unavailable in this browser context.</strong> '
+      +'Open HeartAura over HTTPS in a current browser to use the vault. Nothing has been stored.</p></section></div>';
+  }
+  var stored=pwReadStored();
+  var hideBtn='<div class="btnrow2"><button type="button" class="btn-ghostw-sm" data-action="pw-toggle-hidden">'
+    +(pwTabHidden()?"Show Password Vault tab":"Hide Password Vault tab")+'</button></div>';
+  if(stored.error){
+    return head+'<p role="alert" class="pw-error">'+esc(stored.error)+'</p>'
+      +pwBackupToolsHTML(false)+pwDeleteVaultHTML()+hideBtn+'</section></div>';
+  }
+  if(!stored.exists){
+    return head
+      +'<form class="f" data-form="pw-setup" autocomplete="off">'
+      +'<div><label class="lab" for="pw-setup-master">Create master password</label>'
+      +'<div class="pw-inline"><input id="pw-setup-master" class="inp" type="password" autocomplete="new-password" required>'
+      +'<button type="button" class="btn-ghost" data-action="pw-toggle-field" data-target="pw-setup-master">Show</button></div>'
+      +pwStrengthHTML("pw-setup-strength")+'</div>'
+      +'<div><label class="lab" for="pw-setup-confirm">Confirm master password</label>'
+      +'<input id="pw-setup-confirm" class="inp" type="password" autocomplete="new-password" required></div>'
+      +'<label class="pw-check"><input id="pw-setup-recovery" type="checkbox"> '
+      +'I understand HeartAura cannot recover this password, and I will save the recovery kit somewhere safe.</label>'
+      +'<div class="btnrow2"><button type="submit" class="btn-gold-sm" '+(ui.pwBusy?"disabled":"")+'>'
+      +(ui.pwBusy?"Encrypting…":"Create encrypted vault")+'</button>'
+      +'<button type="button" class="btn-ghostw-sm" data-action="pw-recovery-kit">Download recovery kit first</button></div>'
+      +'</form>'+pwBackupToolsHTML(false)+hideBtn+'</section></div>';
+  }
+  if(!pwSession.key){
+    var waitSec=Math.max(0,Math.ceil((pwBlockedUntil-Date.now())/1000));
+    return head
+      +'<p class="muted">🔒 Vault locked. Entries stay hidden until you unlock.</p>'
+      +'<form class="f" data-form="pw-unlock" autocomplete="off">'
+      +'<div><label class="lab" for="pw-unlock-master">Master password</label>'
+      +'<div class="pw-inline"><input id="pw-unlock-master" class="inp" type="password" autocomplete="current-password" required>'
+      +'<button type="button" class="btn-ghost" data-action="pw-toggle-field" data-target="pw-unlock-master">Show</button></div></div>'
+      +(waitSec?'<p class="muted">Too many attempts — wait '+waitSec+' seconds and try again.</p>':"")
+      +'<div class="btnrow2"><button type="submit" class="btn-gold-sm" '+(ui.pwBusy?"disabled":"")+'>'
+      +(ui.pwBusy?"Unlocking…":"Unlock vault")+'</button></div></form>'
+      +pwBackupToolsHTML(true)+pwDeleteVaultHTML()+hideBtn+'</section></div>';
+  }
+  var q=ui.pwSearch.trim().toLowerCase();
+  var entries=pwSession.entries.filter(function(e){
+    return !q||(e.site+" "+e.username+" "+e.url+" "+e.category+" "+e.notes).toLowerCase().indexOf(q)>-1;
+  }).slice().sort(function(a,b){ return a.site.localeCompare(b.site); });
+  var f=ui.pwForm,g=ui.pwGen;
+  var h=head
+    +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="pw-lock">Lock now</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="pw-toggle-hidden">'
+    +(pwTabHidden()?"Show Password Vault tab":"Hide Password Vault tab")+'</button></div>'
+    +'<p class="muted">Unlocked · '+pwSession.entries.length+' entr'+(pwSession.entries.length===1?"y":"ies")
+    +' · auto-locks after 5 minutes idle, and when you leave this section.</p></section>'
+    +'<div class="split" style="margin-top:0"><section aria-label="Vault entries">'
+    +'<label class="lab" for="pw-search">Search vault</label>'
+    +'<input id="pw-search" class="inp" type="search" autocomplete="off" placeholder="Site, username, category…" value="'+esc(ui.pwSearch)+'">'
+    +(entries.length?entries.map(pwEntryHTML).join("")
+      :'<p class="muted" style="margin-top:1rem">'+(pwSession.entries.length?
+        "No entries match that search.":"No entries yet — add your first login on the right.")+'</p>')
+    +'</section><div class="stack" style="margin-top:0">'
+    +'<section class="panel" aria-label="Add or edit vault entry"><h2 class="serif">'
+    +(ui.pwEditingId?"Edit entry":"Add entry")+'</h2>'
+    +'<form class="f" data-form="pw-entry" autocomplete="off">'
+    +'<div><label class="lab" for="pw-entry-site">Site / service</label>'
+    +'<input id="pw-entry-site" class="inp" autocomplete="off" required value="'+esc(f.site)+'" placeholder="Bank, email, streaming…"></div>'
+    +'<div><label class="lab" for="pw-entry-username">Username</label>'
+    +'<input id="pw-entry-username" class="inp" autocomplete="username" value="'+esc(f.username)+'"></div>'
+    +'<div><label class="lab" for="pw-entry-password">Password</label>'
+    +'<div class="pw-inline"><input id="pw-entry-password" class="inp" type="password" autocomplete="new-password" required value="'+esc(f.password)+'">'
+    +'<button type="button" class="btn-ghost" data-action="pw-toggle-field" data-target="pw-entry-password">Show</button></div></div>'
+    +'<div class="f2"><div><label class="lab" for="pw-entry-url">URL</label>'
+    +'<input id="pw-entry-url" class="inp" type="url" autocomplete="off" value="'+esc(f.url)+'" placeholder="https://…"></div>'
+    +'<div><label class="lab" for="pw-entry-category">Category</label><select id="pw-entry-category" class="inp">'
+    +PWVAULT_CATEGORIES.map(function(c){
+      return '<option value="'+esc(c)+'"'+(f.category===c?" selected":"")+'>'+esc(c)+'</option>'; }).join("")
+    +'</select></div></div>'
+    +'<div><label class="lab" for="pw-entry-notes">Notes</label>'
+    +'<textarea id="pw-entry-notes" class="inp" rows="3" autocomplete="off">'+esc(f.notes)+'</textarea></div>'
+    +'<div class="btnrow2"><button type="submit" class="btn-navy" '+(ui.pwBusy?"disabled":"")+'>'
+    +(ui.pwEditingId?"Save encrypted changes":"Add encrypted entry")+'</button>'
+    +(ui.pwEditingId?'<button type="button" class="btn-ghost" data-action="pw-cancel-edit">Cancel edit</button>':"")
+    +'</div></form>'
+    +'<hr class="pw-rule"><h3 class="serif">Password generator</h3>'
+    +'<div class="f2"><div><label class="lab" for="pw-gen-length">Length</label>'
+    +'<input id="pw-gen-length" class="inp" type="number" min="8" max="64" value="'+esc(g.length)+'"></div>'
+    +'<div class="pw-gen-opts">'
+    +[["upper","A–Z"],["lower","a–z"],["digits","0–9"],["symbols","Symbols"],["ambiguous","Include look-alikes"]].map(function(o){
+      return '<label><input type="checkbox" id="pw-gen-'+o[0]+'"'+(g[o[0]]?" checked":"")+'> '+o[1]+'</label>'; }).join("")
+    +'</div></div>'
+    +'<div class="btnrow2"><button type="button" class="btn-ghost" data-action="pw-generate">Generate</button>'
+    +(ui.pwGenerated?'<button type="button" class="btn-ghost" data-action="pw-use-generated">Use in form</button>'
+      +'<button type="button" class="btn-ghost" data-action="pw-copy-generated">Copy generated</button>':"")
+    +'</div>'
+    +(ui.pwGenerated?'<label class="lab" for="pw-generated">Generated password</label>'
+      +'<input id="pw-generated" class="inp pw-secret" readonly autocomplete="off" value="'+esc(ui.pwGenerated)+'">':"")
+    +'</section>'
+    +'<section class="panel" aria-label="Vault settings"><h2 class="serif">Vault settings</h2>'
+    +'<form class="f" data-form="pw-change-master" autocomplete="off">'
+    +'<div><label class="lab" for="pw-change-current">Current master password</label>'
+    +'<input id="pw-change-current" class="inp" type="password" autocomplete="current-password" required></div>'
+    +'<div><label class="lab" for="pw-change-new">New master password</label>'
+    +'<input id="pw-change-new" class="inp" type="password" autocomplete="new-password" required>'
+    +pwStrengthHTML("pw-change-strength")+'</div>'
+    +'<div><label class="lab" for="pw-change-confirm">Confirm new master password</label>'
+    +'<input id="pw-change-confirm" class="inp" type="password" autocomplete="new-password" required></div>'
+    +'<button type="submit" class="btn-navy" '+(ui.pwBusy?"disabled":"")+'>Change master password</button></form>'
+    +pwBackupToolsHTML(true)+pwDeleteVaultHTML()
+    +'</section></div></div></div>';
+  return h;
+}
+async function pwCopyText(text,label){
+  if(!navigator.clipboard||!navigator.clipboard.writeText){
+    ui.pwErr="Clipboard is unavailable here — use Show and copy manually."; render(true); return;
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    pwClipboardValue=text;
+    if(pwClipboardTimer) clearTimeout(pwClipboardTimer);
+    pwClipboardTimer=setTimeout(async function(){
+      var copied=pwClipboardValue; pwClipboardValue=null;
+      try{
+        if(navigator.clipboard.readText){
+          var now=await navigator.clipboard.readText();
+          if(now!==copied) return;
+        }
+        await navigator.clipboard.writeText("");
+      }catch(_){
+        try{ await navigator.clipboard.writeText(""); }catch(__){}
+      }
+    },20000);
+    ui.pwMsg=label+" copied. Aura will try to clear the clipboard in 20 seconds.";
+    ui.pwErr="";
+  }catch(_){
+    ui.pwErr="Copy was blocked by the browser — use Show and copy manually.";
+  }
+  pwTouch(); render(true);
+}
+async function pwHandleAction(action,el){
+  if(action.indexOf("pw-")!==0) return false;
+  ui.pwErr="";
+  if(action==="pw-toggle-field"){
+    var field=document.getElementById(el.getAttribute("data-target"));
+    if(field){ field.type=field.type==="password"?"text":"password";
+      el.textContent=field.type==="password"?"Show":"Hide"; field.focus(); }
+    return true;
+  }
+  if(!pwEnabled()){ ui.pwErr="Password Vault is owner-only in this prototype."; render(true); return true; }
+  if(action==="pw-recovery-kit"){
+    pwDownload("heartaura-password-vault-recovery-kit.txt",pwRecoveryKitText(),"text/plain");
+    ui.pwMsg="Recovery kit downloaded. Write your master password on it by hand and store it safely.";
+    render(true); return true;
+  }
+  if(action==="pw-toggle-hidden"){
+    var hide=!pwTabHidden();
+    try{ if(hide) localStorage.setItem(pwHiddenKey(),"1");
+      else localStorage.removeItem(pwHiddenKey()); }catch(_){}
+    if(hide){ pwLock("hide",false); state.tab="vault"; ui.vaultMsg="Password Vault tab hidden. Show it again from Vault & Leaks."; }
+    else ui.pwMsg="Password Vault tab shown.";
+    render(true); return true;
+  }
+  if(action==="pw-lock"){ pwLock("manual",true); return true; }
+  if(action==="pw-export-backup"){
+    var stored=pwReadStored();
+    if(!stored.record){ ui.pwErr=stored.error||"No vault to export yet."; render(true); return true; }
+    if(!window.confirm("Export the encrypted vault backup? It contains ciphertext only, but anyone with the file can try to guess your master password offline. Store it like a bank statement.")) return true;
+    pwDownload("heartaura-password-vault-backup.json",JSON.stringify(stored.record,null,2));
+    logAudit("Password Vault encrypted backup exported.");
+    ui.pwMsg="Encrypted backup exported. You still need your master password to open it.";
+    render(true); return true;
+  }
+  if(action==="pw-delete-vault"){
+    if(val("pw-delete-confirm")!=="DELETE"){
+      ui.pwErr="Type DELETE exactly to delete the vault."; render(true); return true; }
+    try{ localStorage.removeItem(pwStorageKey()); }
+    catch(_){ ui.pwErr="Browser storage blocked the delete — vault was not removed."; render(true); return true; }
+    pwLock("delete",false);
+    logAudit("Password Vault deleted from this browser.");
+    ui.pwMsg="Password Vault deleted from this browser.";
+    render(true); return true;
+  }
+  if(!pwSession.key){ ui.pwErr="Unlock the vault first."; render(true); return true; }
+  pwTouch();
+  var id=el.getAttribute("data-pwid");
+  var entry=pwSession.entries.filter(function(e){return e.id===id;})[0];
+  if(action==="pw-toggle-reveal"&&entry){
+    ui.pwRevealed[id]=!ui.pwRevealed[id]; render(true);
+  } else if(action==="pw-copy"&&entry){
+    await pwCopyText(el.getAttribute("data-v")==="username"?entry.username:entry.password,
+      el.getAttribute("data-v")==="username"?"Username":"Password");
+  } else if(action==="pw-edit"&&entry){
+    ui.pwEditingId=entry.id;
+    ui.pwForm={site:entry.site,username:entry.username,password:entry.password,
+      url:entry.url,category:entry.category,notes:entry.notes};
+    render(true); focusForm("pw-entry-site");
+  } else if(action==="pw-cancel-edit"){
+    pwClearForm(); ui.pwMsg="Edit cancelled."; render(true);
+  } else if(action==="pw-remove"&&entry){
+    askDelete("pw-entry",entry.id,'Delete this vault entry?',
+      "This permanently removes the encrypted entry from this browser. This can't be undone.","Delete entry");
+  } else if(action==="pw-generate"){
+    capturePwForm();
+    ui.pwGenerated=pwGeneratePassword(ui.pwGen);
+    ui.pwMsg="Generated locally with your browser’s secure random generator.";
+    render(true);
+  } else if(action==="pw-use-generated"&&ui.pwGenerated){
+    capturePwForm(); ui.pwForm.password=ui.pwGenerated; ui.pwGenerated="";
+    ui.pwMsg="Generated password placed in the entry form."; render(true);
+  } else if(action==="pw-copy-generated"&&ui.pwGenerated){
+    await pwCopyText(ui.pwGenerated,"Generated password");
+  }
+  return true;
+}
+async function pwDeleteEntry(id){
+  if(!pwSession.key) return;
+  var next=pwSession.entries.filter(function(e){return e.id!==id;});
+  if(next.length===pwSession.entries.length) return;
+  /* Capture secrets before the busy re-render recreates blank fields.
+     They live only in this call frame and are never stored or logged. */
+  var formValues={
+    setupMaster:val("pw-setup-master"),setupConfirm:val("pw-setup-confirm"),
+    setupRecovery:!!(document.getElementById("pw-setup-recovery")||{}).checked,
+    unlockMaster:val("pw-unlock-master"),
+    changeCurrent:val("pw-change-current"),changeNew:val("pw-change-new"),
+    changeConfirm:val("pw-change-confirm")};
+  capturePwForm();
+  ui.pwBusy=true; render(true);
+  try{
+    await pwPersistEntries(next,
+      "Password Vault entry deleted ("+next.length+" remaining).","Entry deleted.");
+    delete ui.pwRevealed[id];
+    if(ui.pwEditingId===id) pwClearForm();
+  }catch(_){ ui.pwErr="Could not save the encrypted vault — entry was not deleted."; }
+  ui.pwBusy=false; render(true);
+}
+async function pwHandleSubmit(kind){
+  if(kind.indexOf("pw-")!==0) return false;
+  ui.pwErr=""; ui.pwMsg="";
+  if(!pwEnabled()||!pwCryptoReady()){
+    ui.pwErr="Password Vault is unavailable in this mode or browser context."; render(true); return true;
+  }
+  /* Capture secrets before the busy re-render recreates blank fields.
+     They live only in this call frame and are never stored or logged. */
+  var formValues={
+    setupMaster:val("pw-setup-master"),setupConfirm:val("pw-setup-confirm"),
+    setupRecovery:!!(document.getElementById("pw-setup-recovery")||{}).checked,
+    unlockMaster:val("pw-unlock-master"),
+    changeCurrent:val("pw-change-current"),changeNew:val("pw-change-new"),
+    changeConfirm:val("pw-change-confirm")};
+  capturePwForm();
+  ui.pwBusy=true; render(true);
+  try{
+    if(kind==="pw-setup"){
+      var master=formValues.setupMaster,confirm=formValues.setupConfirm;
+      if(pwReadStored().exists) throw new Error("A vault already exists in this browser.");
+      if(master!==confirm) throw new Error("Master passwords do not match.");
+      if(!pwStrength(master).ok)
+        throw new Error("Choose a stronger master password: at least 12 characters with variety.");
+      if(!formValues.setupRecovery)
+        throw new Error("Confirm you understand the master password cannot be recovered.");
+      var salt=pwRandomBytes(16);
+      var key=await pwDeriveKey(master,salt,PWVAULT_ITERATIONS);
+      var record=await pwEncryptRecord([],key,salt,PWVAULT_ITERATIONS,null);
+      pwWriteRecord(record);
+      pwSession={key:key,entries:[],salt:salt,iterations:PWVAULT_ITERATIONS,createdAt:record.createdAt};
+      pwFailures=0; pwBlockedUntil=0;
+      logAudit("Password Vault created.");
+      ui.pwMsg="Encrypted vault created and unlocked. Download a recovery kit and an encrypted backup next.";
+      pwTouch();
+    } else if(kind==="pw-unlock"){
+      var waitMs=pwBlockedUntil-Date.now();
+      if(waitMs>0) throw new Error("Too many attempts — wait "+Math.ceil(waitMs/1000)+" seconds and try again.");
+      var stored=pwReadStored();
+      if(!stored.record) throw new Error(stored.error||"No vault exists in this browser yet.");
+      try{
+        var opened=await pwDecryptRecord(stored.record,formValues.unlockMaster);
+      }catch(_){
+        pwFailures++;
+        var delay=Math.min(30000,1000*Math.pow(2,pwFailures-1));
+        pwBlockedUntil=Date.now()+delay;
+        throw new Error("That master password did not unlock the vault. Wait "+
+          Math.ceil(delay/1000)+" seconds before trying again.");
+      }
+      pwSession=opened; pwFailures=0; pwBlockedUntil=0;
+      logAudit("Password Vault unlocked ("+opened.entries.length+" entries).");
+      ui.pwMsg="Vault unlocked.";
+      pwTouch();
+    } else if(kind==="pw-entry"){
+      if(!pwSession.key) throw new Error("Unlock the vault first.");
+      var f=ui.pwForm,site=f.site.trim();
+      if(!site) throw new Error("Name the site or service first.");
+      if(!f.password) throw new Error("Add the password to encrypt.");
+      if(f.url.trim()&&!pwSafeUrl(f.url.trim()))
+        throw new Error("URL must start with https:// or http://.");
+      var now=new Date().toISOString(),next;
+      if(ui.pwEditingId){
+        next=pwSession.entries.map(function(e){
+          return e.id===ui.pwEditingId?Object.assign({},e,{site:site,
+            username:f.username.trim(),password:f.password,url:f.url.trim(),
+            category:f.category,notes:f.notes,updatedAt:now}):e;
+        });
+      } else {
+        next=pwSession.entries.concat([{id:pwNewId(),site:site,
+          username:f.username.trim(),password:f.password,url:f.url.trim(),
+          category:f.category,notes:f.notes,createdAt:now,updatedAt:now}]);
+      }
+      var wasEditing=!!ui.pwEditingId;
+      await pwPersistEntries(next,
+        "Password Vault entry "+(wasEditing?"updated":"added")+" ("+next.length+" total).",
+        wasEditing?"Entry updated and re-encrypted.":"Entry added and encrypted.");
+      pwClearForm();
+    } else if(kind==="pw-change-master"){
+      if(!pwSession.key) throw new Error("Unlock the vault first.");
+      var current=formValues.changeCurrent,nextMaster=formValues.changeNew,
+          confirmNew=formValues.changeConfirm;
+      if(nextMaster!==confirmNew) throw new Error("New master passwords do not match.");
+      if(!pwStrength(nextMaster).ok)
+        throw new Error("Choose a stronger master password: at least 12 characters with variety.");
+      var currentRecord=pwReadStored().record;
+      if(!currentRecord) throw new Error("Saved vault could not be read.");
+      try{ await pwDecryptRecord(currentRecord,current); }
+      catch(_){ throw new Error("Current master password did not verify."); }
+      var newSalt=pwRandomBytes(16);
+      var newKey=await pwDeriveKey(nextMaster,newSalt,PWVAULT_ITERATIONS);
+      var newRecord=await pwEncryptRecord(pwSession.entries,newKey,newSalt,
+        PWVAULT_ITERATIONS,pwSession.createdAt);
+      pwWriteRecord(newRecord);
+      pwSession.key=newKey; pwSession.salt=newSalt;
+      pwSession.iterations=PWVAULT_ITERATIONS;
+      logAudit("Password Vault master password changed.");
+      ui.pwMsg="Master password changed and vault re-encrypted. Update your recovery kit.";
+      pwTouch();
+    }
+  }catch(err){
+    ui.pwErr=err&&err.message?err.message:"Vault action failed. Nothing was changed.";
+  }
+  ui.pwBusy=false; render(true);
+  return true;
+}
+document.addEventListener("change",function(e){
+  if(!e.target||e.target.id!=="pw-import-file"||!e.target.files||!e.target.files[0]) return;
+  var file=e.target.files[0]; e.target.value="";
+  if(!pwEnabled()){ ui.pwErr="Password Vault import is owner-only in this prototype."; render(true); return; }
+  if(file.size>10485760){ ui.pwErr="That file is too large to be a vault backup."; render(true); return; }
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var record=pwValidateRecord(JSON.parse(String(reader.result||"")));
+      var existing=pwReadStored();
+      if(existing.exists&&!window.confirm(
+        "Replace the encrypted vault in this browser with this backup? The current vault will be overwritten. Export it first if you need a copy."))
+        { ui.pwMsg="Import cancelled — nothing changed."; render(true); return; }
+      pwWriteRecord(record);
+      pwLock("import",false);
+      logAudit("Password Vault encrypted backup imported.");
+      ui.pwMsg="Encrypted backup imported and locked. Unlock with its master password.";
+      ui.pwErr="";
+    }catch(_){
+      ui.pwErr="Import rejected — choose a HeartAura encrypted vault backup. Plaintext password files are never accepted.";
+    }
+    render(true);
+  };
+  reader.onerror=function(){ ui.pwErr="Could not read that backup file."; render(true); };
+  reader.readAsText(file);
+});
+
+
 function advisorHTML(){
-  var capital=sortedDates().filter(function(d){return d.status==="watching"&&["capital","tax","insurance"].indexOf(d.category)>-1;});
+  var perms=state.client.advisorPermissions||{};
+  var capital=perms.dates?sortedDates().filter(function(d){return d.status==="watching"&&["capital","tax","insurance"].indexOf(d.category)>-1;}):[];
   var advisors=state.people.filter(function(p){return ["advisor","cpa","attorney"].indexOf(p.role)>-1;});
-  var awaiting=state.paperwork.filter(function(p){return p.status==="prepared"||p.status==="inbox";});
-  var missing=state.documents.filter(function(d){return d.status!=="have";});
+  var awaiting=perms.paperwork?state.paperwork.filter(function(p){return p.status==="prepared"||p.status==="inbox";}):[];
+  var missing=perms.vault?state.documents.filter(function(d){return d.status!=="have";}):[];
   var total=capital.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
-  return '<div class="stack">'+(CLIENT_MODE?'<section class="panel"><h3 class="serif">Advisor permissions — '+esc(CLIENT_INITIALS)+'</h3>'+advisorPermsHTML()+'</section>':'')+'<section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
-    +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you.</p>'
+  var anyShared=perms.dates||perms.paperwork||perms.household||perms.receipts||perms.vault;
+  return '<div class="stack"><section class="panel"><h3 class="serif">Advisor permissions'+(CLIENT_INITIALS?' — '+esc(CLIENT_INITIALS):'')+'</h3>'+advisorPermsHTML()+'</section>'
+    +'<section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
+    +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you. This preview is read-only and shows only the sections switched on above. The Password Vault is never included.</p>'
     +(advisors.length?'<p class="coord">Coordinating with: '+esc(advisors.map(function(a){return a.name+" ("+ROLE_LABELS[a.role]+")";}).join(" · "))+'</p>':'')
-    + advisors.map(function(a){
-      return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem">'
-        +'<span style="font-weight:600">'+esc(a.name)+' <span style="color:rgba(255,255,255,.7);font-weight:400">('+esc(ROLE_LABELS[a.role])+')</span></span>'
-        +'<span style="display:flex;gap:.5rem">'
-        +'<button type="button" class="btn-ghostw-sm" aria-label="Edit '+esc(a.name)+'" data-action="person-edit" data-id="'+a.id+'">Edit</button>'
-        +'<button type="button" class="btn-ghostw-sm" aria-label="Remove '+esc(a.name)+'" data-action="person-remove" data-id="'+a.id+'">Remove</button>'
-        +'</span></div>';
-    }).join("")
-    +'</section><div class="vault-grid" style="margin-top:0">'
-    +'<section aria-label="Capital dates for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Timed money'+(total?' · '+fmtMoney(total)+' at stake':'')+'</h3>'
-    +(capital.length===0
-      ?'<p class="muted" style="margin-top:.5rem">Capital, tax, and insurance dates from your radar appear here for your advisor team.</p>'
-      :compactClockList(capital.map(dateClockItem),"advisor",true,false))
-    +'</section><section aria-label="Open items for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Open items</h3>'
+    +'</section>'
+    +(anyShared?'':'<section class="panel"><p class="muted" style="margin:0">Nothing is shared with advisors yet. Switch a section on above to preview exactly what they would see.</p></section>')
+    +'<div class="vault-grid" style="margin-top:0">'
+    +(perms.dates?'<section aria-label="Capital dates for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Timed money'+(total?' · '+fmtMoney(total)+' at stake':'')+'</h3>'
+      +(capital.length===0
+        ?'<p class="muted" style="margin-top:.5rem">Capital, tax, and insurance dates from your radar appear here for your advisor team.</p>'
+        :compactClockList(capital.map(function(d){var it=dateClockItem(d);
+            it.extraHTML=d.notes?'<p class="notes">'+esc(d.notes)+'</p>':""; return it;}),"advisor",true,false))
+      +'</section>':'')
+    +'<section aria-label="Open items for advisors" class="panel" style="height:auto"><h3 class="serif" style="font-size:1.25rem;margin:0">Open items</h3>'
     +'<ul class="openitems">'
-    +'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>'
-    +'<li><strong>'+missing.length+'</strong> vault '+(missing.length===1?"document":"documents")+' to complete'+(missing.length?': '+esc(missing.slice(0,3).map(function(d){return d.title;}).join("; ")):'')+'</li>'
+    +(perms.household?'<li><strong>'+state.household.filter(function(x){return x.status==="open";}).length+'</strong> household items open</li>':'')
+    +(perms.receipts?'<li><strong>'+state.receipts.length+'</strong> receipts tracked</li>':'')
+    +(perms.paperwork?'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>':'')
+    +(perms.vault?'<li><strong>'+missing.length+'</strong> vault '+(missing.length===1?"document":"documents")+' to complete'+(missing.length?': '+esc(missing.slice(0,3).map(function(d){return d.title;}).join("; ")):'')+'</li>':'')
     +'<li><strong>'+state.people.length+'</strong> people and entities in the life graph</li></ul>'
     +(awaiting.length?'<p class="muted" style="margin-top:1rem;font-weight:700">Paperwork in motion</p><ul class="doclist">'
       + awaiting.map(function(p){
         return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(p.title)+'</div>'
-          +'<div class="muted cap">'+esc(p.status)+(p.dueDate?' · due '+fmtDate(p.dueDate):'')+'</div></div>'
-          +'<div class="seg"><button type="button" class="btn-ghost" aria-label="Edit '+esc(p.title)+'" data-action="paper-edit" data-id="'+p.id+'">Edit</button>'
-          +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(p.title)+'" data-action="paper-remove" data-id="'+p.id+'">Remove</button></div></li>';
+          +'<div class="muted cap">'+esc(p.status)+(p.dueDate?' · due '+fmtDate(p.dueDate):'')+'</div></div></li>';
       }).join("")+'</ul>':'')
     +(missing.length?'<p class="muted" style="margin-top:1rem;font-weight:700">Vault documents to complete</p><ul class="doclist">'
       + missing.map(function(d){
         return '<li><div><div style="font-weight:600;line-height:1.35">'+esc(d.title)+'</div>'
-          +'<div class="muted cap">'+esc(d.category)+' · '+esc(d.status)+'</div></div>'
-          +'<div class="seg"><button type="button" class="btn-ghost" aria-label="Mark '+esc(d.title)+' have" data-action="doc-status" data-id="'+d.id+'" data-v="have">Mark have</button>'
-          +'<button type="button" class="btn-ghost" aria-label="Edit '+esc(d.title)+'" data-action="doc-edit" data-id="'+d.id+'">Edit</button>'
-          +'<button type="button" class="btn-ghost" aria-label="Remove '+esc(d.title)+'" data-action="doc-remove" data-id="'+d.id+'">Remove</button></div></li>';
+          +'<div class="muted cap">'+esc(d.category)+' · '+esc(d.status)+'</div></div></li>';
       }).join("")+'</ul>':'')
     +'<p class="muted" style="margin-top:1rem">Advisor plan ($199/mo) gives each client household its own radar and paperwork queue under the advisor\'s brand — deadline alerts land before clients miss.</p>'
     +'</section></div></div>';
@@ -5069,26 +5979,21 @@ function applyReceiptUpdates(r){
   return updates;
 }
 function rollForward(item){
-  var next=new Date(item.dueDate+"T00:00:00Z");
-  var today=new Date(); today.setUTCHours(0,0,0,0);
-  function advanceMonths(months){
-    var day=next.getUTCDate();
-    next.setUTCDate(1);
-    next.setUTCMonth(next.getUTCMonth()+months);
-    var lastDay=new Date(Date.UTC(next.getUTCFullYear(),next.getUTCMonth()+1,0)).getUTCDate();
-    next.setUTCDate(Math.min(day,lastDay));
+  var today=todayIso(), step=recurrenceMonths(item.recurrence);
+  if(item.recurrence==="weekly"){
+    var d=item.dueDate;
+    while(d<=today) d=addDays(d,7);
+    return d;
   }
-  do{
-    if(item.recurrence==="weekly") next.setUTCDate(next.getUTCDate()+7);
-    else if(item.recurrence==="monthly") advanceMonths(1);
-    else if(item.recurrence==="quarterly") advanceMonths(3);
-    else advanceMonths(12);
-  }while(next<=today);
-  return next.toISOString().slice(0,10);
+  if(!step) step=12;
+  var k=1, cand=addMonthsClamped(item.dueDate,step);
+  while(cand<=today&&k<12000){ k++; cand=addMonthsClamped(item.dueDate,step*k); }
+  return cand;
 }
 
 /* ---------------- Render + events ---------------- */
 function render(keepScroll){
+  if(pwSession.key&&state.tab!=="passwords") pwLock("nav",false);
   var y=window.scrollY;
   /* Q15 H1: preserve keyboard/SR focus across the innerHTML swap, keyed by
      data-action+data-id+data-tab (or id). Text fields keep the existing
@@ -5115,7 +6020,7 @@ function render(keepScroll){
       +'<button type="button" class="btn-ghost" id="confirm-cancel" data-action="confirm-cancel">Cancel</button></div>'
       +'</div></div>';
   }
-  document.getElementById("app").innerHTML=header+(state.view==="landing"?landingHTML():dashboardHTML())+connModalHTML()+confirmHtml;
+  document.getElementById("app").innerHTML=header+storageBannerHTML()+(state.view==="landing"?landingHTML():dashboardHTML())+connModalHTML()+confirmHtml;
   var _ef=ui.errFocus; ui.errFocus=null;
   if(_ef&&document.getElementById(_ef)){ document.getElementById(_ef).focus(); }
   else if(ui.confirmDelete){ var cb=document.getElementById("confirm-cancel"); if(cb) cb.focus(); }
@@ -5156,6 +6061,7 @@ function captureForms(){
   if(document.getElementById("auracall-topic")) ui.auraCallForm={topic:val("auracall-topic"),details:val("auracall-details"),phone:val("auracall-phone"),when:val("auracall-when"),pickTime:val("auracall-pick"),name:val("auracall-name"),consent:document.getElementById("auracall-consent").checked};
   if(document.getElementById("legal-title")) ui.legalForm={person:val("legal-person"),type:val("legal-type"),title:val("legal-title"),date:val("legal-date"),time:val("legal-time"),location:val("legal-location"),caseLabel:val("legal-case"),reminder:val("legal-reminder"),notes:val("legal-notes")};
   if(document.getElementById("fin-name")) ui.financeForm={kind:val("fin-kind"),name:val("fin-name"),amount:val("fin-amount"),frequency:val("fin-frequency")};
+  capturePwForm();
   captureMealPrefs();
   if(document.getElementById("custom-holiday-name")) ui.customForm={name:val("custom-holiday-name"),date:val("custom-holiday-date")};
 }
@@ -5313,6 +6219,8 @@ function executeDelete(c){
     state.calendarConnections=(state.calendarConnections||[]).filter(function(x){return x.id!==id;});
     if(ui.calSourceFilter===String(id)) ui.calSourceFilter="all";
     logAudit("Calendar disconnected: "+(dcc?dcc.calendarName:"calendar")+"."); ui.calMsg="Calendar disconnected. Dates already on the Family Calendar stay until you remove them.";
+  } else if(c.kind==="pw-entry"){
+    pwDeleteEntry(id);
   } else if(c.kind==="leak"){
     state.leaks=state.leaks.filter(function(x){return x.id!==id;});
     if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
@@ -5338,7 +6246,12 @@ document.addEventListener("click",function(e){
   var action=el.getAttribute("data-action");
   var id=Number(el.getAttribute("data-id"));
   captureForms(); captureDraft();
-  if(action==="confirm-cancel"){ ui.confirmDelete=null; render(true); }
+  if(action.indexOf("pw-")===0){ pwHandleAction(action,el); return; }
+  if((action==="tab"&&el.getAttribute("data-tab")!=="passwords")||(action==="open-dash"&&el.getAttribute("data-tab")!=="passwords")||action==="view")
+    pwLock("nav",false);
+  if(action==="storage-start-fresh"){ _storageBlocked=false; _storageWarning="";
+    logAudit("Started fresh after unreadable saved data; raw backup kept in this browser."); render(true); }
+  else if(action==="confirm-cancel"){ ui.confirmDelete=null; render(true); }
   else if(action==="confirm-delete"){
     if(ui.confirmDelete) executeDelete(ui.confirmDelete);
     ui.confirmDelete=null; render(true);
@@ -5347,6 +6260,10 @@ document.addEventListener("click",function(e){
     var link=clientInviteLink();
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){ui.clientMsg="Invite link copied.";render(true);},function(){window.prompt("Copy your invite link:",link);}); }
     else window.prompt("Copy your invite link:",link);
+  }
+  else if(action==="copy-muse-code"){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(MUSE_REFERRAL_CODE).then(function(){el.textContent="Code copied: "+MUSE_REFERRAL_CODE;},function(){window.prompt("Copy your Muse referral code:",MUSE_REFERRAL_CODE);}); }
+    else window.prompt("Copy your Muse referral code:",MUSE_REFERRAL_CODE);
   }
   else if(action==="client-setup"){ state.client.setupDone=false; state.client.setupStep=1; render(true); }
   else if(action==="wiz-next"){ captureWizard(); state.client.setupStep=Math.min(5,(state.client.setupStep||1)+1); render(true); }
@@ -5385,10 +6302,16 @@ document.addEventListener("click",function(e){
     if(cak==="date"||cak==="member"){ if(!ui.calAddOpen) ui.calAddOpen={date:true,member:true};
       ui.calAddOpen[cak]=!calAddIsOpen(cak); saveCalAddOpen(); }
     render(true); }
-  else if(action==="cal-full-toggle"){ ui.calFull=!ui.calFull; render(true); }
-  else if(action==="cal-month-prev"){ calShiftMonth(-1); render(true); }
-  else if(action==="cal-month-next"){ calShiftMonth(1); render(true); }
-  else if(action==="cal-month-today"){ ui.calMonth=todayIso().slice(0,7); ui.calFull=false; ui.calExpanded=null; render(true); }
+  else if(action==="cal-day"){ var cdv=el.getAttribute("data-v");
+    ui.calDay=ui.calDay===cdv?null:cdv; render(true); }
+  else if(action==="cal-day-add"){ var cdadd=el.getAttribute("data-v");
+    ui.calEditing=null;
+    ui.calForm={title:"",personId:(ui.calFilter&&ui.calFilter!=="all")?ui.calFilter:"",kind:"school",date:cdadd,recurrence:"once",birthYear:"",notes:""};
+    if(!ui.calAddOpen) ui.calAddOpen={date:true,member:true}; ui.calAddOpen.date=true; saveCalAddOpen();
+    state.view="dashboard"; state.tab="calendar"; render(true); focusForm("cal-title"); }
+  else if(action==="cal-month-prev"){ calShiftMonth(-1); ui.calDay=null; render(true); }
+  else if(action==="cal-month-next"){ calShiftMonth(1); ui.calDay=null; render(true); }
+  else if(action==="cal-month-today"){ ui.calMonth=todayIso().slice(0,7); ui.calDay=todayIso(); ui.calExpanded=null; render(true); }
   else if(action==="cal-toggle"){ ui.openCal=ui.openCal===id?null:id; render(true); }
   else if(action==="cal-edit"){ var cev=(state.calendarEvents||[]).filter(function(x){return x.id===id;})[0];
     if(cev){ ui.calEditing=cev; ui.calForm={title:cev.title,personId:cev.personId||"",kind:cev.kind,date:cev.date,recurrence:cev.recurrence,birthYear:cev.birthYear||"",notes:cev.notes||""};
@@ -5461,8 +6384,8 @@ document.addEventListener("click",function(e){
   else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
   else if(action==="plan"){ ui.plan=el.getAttribute("data-plan"); render(true); }
   else if(action==="export"){
-    if(!window.confirm("This file contains your household’s exact numbers and phone numbers. Store it like a bank statement — never email it unencrypted. Receipt photos are not included. Export now?")) return;
-    var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
+    if(!window.confirm("This file contains your household’s exact numbers and phone numbers. Store it like a bank statement — never email it unencrypted. Receipt photos and the Password Vault are NOT included — export the vault’s encrypted backup separately from Password Vault. Export now?")) return;
+    var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),passwordVaultIncluded:false,client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
       auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,business:state.business},null,2)],{type:"application/json"});
@@ -5472,12 +6395,17 @@ document.addEventListener("click",function(e){
   else if(action==="add-pack"){
     var pack=TEMPLATE_PACKS[Number(el.getAttribute("data-i"))];
     var anchor=ui.packAnchor||todayIso();
+    var added=0, skipped=0;
     pack.items.forEach(function(item){
+      var exists=state.dates.some(function(d){return normName(d.title)===normName(item.title)&&d.category===item.category;});
+      if(exists){ skipped++; return; }
+      added++;
       state.dates.push({id:nid(),title:item.title,category:item.category,dueDate:addDays(anchor,item.offsetDays),
         valueAtStake:null,owner:"",notes:pack.name+" template — adjust the date to yours.",status:"watching"});
     });
-    logAudit(pack.name+" template pack added to the Date Radar.");
-    ui.packMsg=pack.name+" pack added to your Date Radar. Edit any date to make it yours.";
+    logAudit(pack.name+" template pack added to the Date Radar ("+added+" new, "+skipped+" already there).");
+    ui.packMsg=added?pack.name+" pack added to your Date Radar ("+added+" new"+(skipped?", "+skipped+" already there":"")+"). Edit any date to make it yours."
+      :pack.name+" pack is already on your Date Radar — nothing duplicated.";
     render(true);
   }
   else if(action==="date-filter"){ ui.dateFilter=el.getAttribute("data-v"); render(true); }
@@ -5803,6 +6731,7 @@ document.addEventListener("submit",function(e){
   e.preventDefault();
   var kind=form.getAttribute("data-form");
   captureForms(); captureDraft();
+  if(kind.indexOf("pw-")===0){ pwHandleSubmit(kind); return; }
   if(kind==="aura-chat"){
     var msg=val("aura-chat-input").trim(); if(!msg) return;
     ui.auraChat.push({from:"you",text:msg});
@@ -5877,7 +6806,12 @@ document.addEventListener("submit",function(e){
   }
   else if(kind==="household"){
     var hf=ui.hhForm;
-    if(!hf.title.trim()){ ui.hhMsg="Name it first — a bill, a list, a plan, a task."; render(true); return; }
+    if(!hf.title.trim()){ ui.hhMsg="Name it first — a bill, a list, a plan, a task."; render(true); focusForm("hh-title"); return; }
+    if((hf.area==="bills"||hf.kind==="bill"||hf.kind==="subscription")&&!hf.dueDate){
+      ui.hhMsg="Give this bill a due date so Aura can count it down — nothing was added yet, and your notes are kept above.";
+      render(true); focusForm("hh-due"); return; }
+    if(hf.amount&&!(Number(hf.amount)>=0)){ ui.hhMsg="That amount does not look like a number — check it and try again. Nothing was added yet.";
+      render(true); focusForm("hh-amount"); return; }
     var hp={title:hf.title.trim(),area:hf.area,kind:hf.kind,dueDate:hf.dueDate||null,
       amount:hf.amount?Math.round(Number(hf.amount)*100)/100:null,
       amountCents:hf.amount?Math.round(Number(hf.amount)*100):null,
@@ -6046,6 +6980,7 @@ document.addEventListener("submit",function(e){
     else { state.familyMembers.push({id:nid(),name:mname,role:ui.memberForm.role,
         color:CAL_COLORS[state.familyMembers.length%CAL_COLORS.length]});
       ui.calMsg=mname+" added — their color lane is ready. Add their birthdays and dates in the card at the top, or connect their calendar right here in the Family Calendar."; }
+    syncLifeGraphFromFamily();
     logAudit("Family member saved: "+mname+".");
     ui.memberEditing=null; ui.memberForm={name:"",role:"kid"}; render(true);
   }
@@ -6146,6 +7081,17 @@ document.addEventListener("submit",function(e){
 });
 
 document.addEventListener("input",function(e){
+  if(e.target.id==="pw-setup-master") pwUpdateStrength("pw-setup-master","pw-setup-strength");
+  if(e.target.id==="pw-change-new") pwUpdateStrength("pw-change-new","pw-change-strength");
+  if(e.target.id==="pw-search"){
+    capturePwForm();
+    ui.pwSearch=e.target.value;
+    var pwPos=e.target.selectionStart;
+    render(true);
+    var pwEl=document.getElementById("pw-search");
+    if(pwEl){ pwEl.focus(); try{ pwEl.setSelectionRange(pwPos,pwPos); }catch(_){} }
+    return;
+  }
   if(e.target.id==="dash-search"){
     captureForms(); captureDraft();
     state.search=e.target.value;
@@ -6157,7 +7103,7 @@ document.addEventListener("input",function(e){
 });
 document.addEventListener("change",function(e){
   if(e.target.id==="receipt-month"){ ui.monthFilter=e.target.value; render(true); }
-  if(e.target.id==="cal-month-picker"){ ui.calMonth=e.target.value; render(true); }
+  if(e.target.id==="cal-month-picker"){ ui.calMonth=e.target.value; ui.calDay=null; render(true); }
   if(e.target.id==="hh-area"){
     captureForms();
     var def=HOUSEHOLD_AREAS.filter(function(a){return a.id===ui.hhForm.area;})[0];
@@ -6215,7 +7161,7 @@ document.addEventListener("change",function(e){
   }
   if(e.target&&e.target.getAttribute&&e.target.getAttribute("data-perm")){
     state.client.advisorPermissions[e.target.getAttribute("data-perm")]=e.target.checked;
-    ui.clientMsg="Advisor permissions saved."; saveClient(); return;
+    ui.clientMsg="Advisor permissions saved."; render(true); return;
   }
   if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
     if(e.target.files[0].size>5*1024*1024){ ui.clientMsg="That file is too large to be a HeartAura export."; render(true); return; }
@@ -6231,7 +7177,11 @@ document.addEventListener("change",function(e){
       if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
       if(d.client) state.client=Object.assign(state.client,d.client);
       if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
-      ui.clientMsg="Import complete."; logAudit("Client data imported."); render(true);
+      repairIds();
+      (state.calendarEvents||[]).forEach(syncCalendarToRadar);
+      (state.legalItems||[]).forEach(syncLegalToRadar);
+      syncLifeGraphFromFamily();
+      ui.clientMsg="Import complete."+((d.passwordVault||d.passwordVaultIncluded)?" Password Vault data in that file was ignored — use the vault’s encrypted backup import instead.":""); logAudit("Client data imported."); render(true);
     }catch(_){ ui.clientMsg="Import failed — choose a Heartaura export file."; render(true); } };
     reader.readAsText(e.target.files[0]);
   }
@@ -6280,7 +7230,7 @@ function applyDeepLink(){
     if(params.get("view")==="dashboard"||hashParts[0]==="dashboard"){
       state.view="dashboard";
       var tab=params.get("tab")||hashParts[1];
-      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","meals","business","people","vault","hold","calldesk","advisor","alerts","finance","legal"].indexOf(tab)>-1)
+      if(["overview","aura","connections","calendar","holidays","receipts","dates","paperwork","household","meals","business","people","vault","passwords","hold","calldesk","advisor","alerts","finance","legal"].indexOf(tab)>-1)
         state.tab=tab;
       return true;
     }
@@ -6563,7 +7513,15 @@ function seedDemo(){
   ui.htForm={title:"",dueDate:"",details:"",category:"other"};
   ui.customForm={name:"",date:""}; ui.holdEditing=null; ui.holdMsg=""; ui.auraCallOpen=false; ui.auraCallEditing=null; ui.auraCallMsg=""; ui.auraCallForm={topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false};
 }
-if(DEMO_MODE) seedDemo(); else { loadClient(); loadCalAddOpen(); }
+if(DEMO_MODE) seedDemo();
+else { var _loaded=loadClient(); loadCalAddOpen();
+  if(_loaded){
+    /* Refresh recurring radar dates and Life Graph on every load, not
+       only when something is edited. */
+    (state.calendarEvents||[]).forEach(syncCalendarToRadar);
+    (state.legalItems||[]).forEach(syncLegalToRadar);
+    syncLifeGraphFromFamily();
+  } }
 
 applyDeepLink();
 render();
