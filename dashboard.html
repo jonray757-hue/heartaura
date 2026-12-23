@@ -998,6 +998,16 @@ function haMergeDocs(local,remote){
       out.mealPlan[k]=haMergeCollection((local.mealPlan&&local.mealPlan[k])||[],(remote.mealPlan&&remote.mealPlan[k])||[],
         tomb["mealPlan."+k]||{},function(r){return r.id;});
     });
+    /* Removed-item tombstones union from both sides and win over a stale
+       copy: a staple deleted in one browser must not resurrect from the
+       other browser's older pantry/shopping list. A deliberate re-add
+       (newer updatedAt than the removal) survives. */
+    if(typeof haRemovedUnion==="function"){
+      out.mealPlan.removedItems=haRemovedUnion(local.mealPlan&&local.mealPlan.removedItems,
+        remote.mealPlan&&remote.mealPlan.removedItems);
+      out.mealPlan.pantry=haPruneRemoved(out.mealPlan.pantry,out.mealPlan.removedItems,function(x){return x.name;});
+      out.mealPlan.shopping=haPruneRemoved(out.mealPlan.shopping,out.mealPlan.removedItems,function(x){return x.item;});
+    }
   }
   return out;
 }
@@ -1089,7 +1099,7 @@ function haMigrationGuard(doc,backupDoc){
 }
 /* HA-SYNC-PURE-END */
 var _syncDeleted={}, _syncPrev=null, _syncLastCommitted=null, _syncTimer=null,
-    _syncSaving=false, _syncRemoteExists=false, _syncReady=false, _syncNoTokenToasted=false;
+    _syncSaving=false, _syncPending=false, _syncRemoteExists=false, _syncReady=false, _syncNoTokenToasted=false;
 function householdPayload(){
   return {v:1,ts:Date.now(),client:state.client,dates:state.dates,paperwork:state.paperwork,
     household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,
@@ -1222,6 +1232,7 @@ function syncSnapshotPreMigration(){
 }
 function syncScheduleSave(){
   if(ui.syncMigration) return; /* explicit first save only */
+  if(_syncSaving){ _syncPending=true; return; } /* never drop an edit made mid-save */
   clearTimeout(_syncTimer);
   _syncTimer=setTimeout(function(){ syncSaveRemote(false); },1000);
 }
@@ -1282,7 +1293,14 @@ function syncSaveRemote(manual){
   return attempt(0).then(function(result){
     _syncSaving=false; _syncRemoteExists=true; ui.syncMigration=false;
     syncSnapshotPreMigration();
-    applyHouseholdDoc(result.merged); repairIds();
+    /* Green banner below fires only after the shared PUT succeeded (or the
+       shared file already matched). Edits made while saving are merged in,
+       never overwritten, and queued for the next shared write. */
+    var _cur=householdPayload();
+    var _final=(haCanonical(haStripVolatile(_cur))!==canon)?haMergeDocs(_cur,result.merged):result.merged;
+    applyHouseholdDoc(_final); repairIds();
+    if(_final!==result.merged||_syncPending){ _syncPending=false;
+      setTimeout(function(){ syncScheduleSave(); },50); }
     _syncPrev=JSON.parse(JSON.stringify(householdPayload()));
     _syncLastCommitted=haCanonical(haStripVolatile(result.merged));
     try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(householdPayload())); }catch(_){}
@@ -5362,17 +5380,24 @@ var MEAL_RECIPES=[
  {name:"Greek chicken pitas",mins:25,tags:["kid","quick"],cost:21,avoid:["chicken","gluten","dairy"],prep:"Marinate chicken on prep day",items:[["Chicken breast","1.5 lb","Meat"],["Pita bread","1 pack","Bakery"],["Cucumber & tomatoes","1 set","Produce"],["Tzatziki","1 tub","Deli"]]},
  {name:"Herb-crusted cod & couscous",mins:30,tags:["splurge"],cost:28,avoid:["fish","cod","seafood","gluten"],prep:"Weekend-night recipe, still 30 minutes",items:[["Cod fillets","1.5 lb","Meat"],["Couscous","1 box","Pantry"],["Green beans","1 lb","Produce"],["Lemon & herbs","1 set","Produce"]]},
  {name:"Steak, baked potatoes & salad",mins:35,tags:["splurge"],cost:34,avoid:["beef","steak","dairy"],prep:"Salt steaks an hour ahead",items:[["Steaks","4","Meat"],["Russet potatoes","4","Produce"],["Salad kit","1 bag","Produce"],["Sour cream","1 tub","Dairy"]]}];
-function blankMealPlan(){ return {prefs:{people:"",budget:"",allergies:"",likes:"",dislikes:"",cookNights:"5",prepDay:"Sunday"},week:[],shopping:[],chores:[],pantry:[],rewards:[],ledger:[],shopPrefs:{},generatedAt:""}; }
+function blankMealPlan(){ return {prefs:{people:"",budget:"",allergies:"",likes:"",dislikes:"",cookNights:"5",prepDay:"Sunday"},week:[],shopping:[],chores:[],pantry:[],rewards:[],ledger:[],removedItems:[],shopPrefs:{},generatedAt:""}; }
 function mealPlan(){ if(!state.mealPlan||typeof state.mealPlan!=="object") state.mealPlan=blankMealPlan();
   var m=state.mealPlan; m.prefs=Object.assign(blankMealPlan().prefs,m.prefs||{});
   if(!Array.isArray(m.week))m.week=[]; if(!Array.isArray(m.shopping))m.shopping=[]; if(!Array.isArray(m.chores))m.chores=[];
   if(!Array.isArray(m.pantry))m.pantry=[]; if(!Array.isArray(m.rewards))m.rewards=[];
   if(!Array.isArray(m.ledger))m.ledger=[];
+  if(!Array.isArray(m.removedItems))m.removedItems=[];
   if(!m.shopPrefs||typeof m.shopPrefs!=="object")m.shopPrefs={};
+  /* Removed staples stay removed: prune both lists by the removed-item
+     tombstones before migration, so a shopping-list copy can never
+     resurrect a pantry item the owner deleted (the Berries bug). */
+  m.pantry=haPruneRemoved(m.pantry,m.removedItems,function(x){return x.name;});
+  m.shopping=haPruneRemoved(m.shopping,m.removedItems,function(x){return x.item;});
   /* Shopping-list staples migrate into the pantry checklist (deduped by
      name, same record id so two browsers migrating agree); the shopping
-     list itself keeps working exactly as before. */
-  m.pantry=haPantryRepair(haPantryMigrateShopping(m.pantry,m.shopping));
+     list itself keeps working exactly as before. Migration respects
+     removed-item tombstones. */
+  m.pantry=haPantryRepair(haPantryMigrateShopping(m.pantry,m.shopping,m.removedItems));
   return m; }
 function mealWords(s){ return String(s||"").toLowerCase().split(/[,;\/]+/).map(function(w){return w.trim();}).filter(Boolean); }
 /* Allergy/dislike synonyms: "dairy" must also block cheese and cream,
@@ -5459,8 +5484,8 @@ function rebuildMealShopping(){
       agg[k].qty=mergeMealQty(agg[k].qty,manual.qty); agg[k].manual=true;
       agg[k].done=!!(agg[k].done&&manual.done); agg[k].source="Meal plan + you"; }
     else agg[k]=manual; });
-  m.shopping=haFreqSort(Object.keys(agg).map(function(k){return agg[k];}),
-    m.ledger,m.pantry);
+  m.shopping=haFreqSort(haPruneRemoved(Object.keys(agg).map(function(k){return agg[k];}),
+    m.removedItems,function(x){return x.item;}),m.ledger,m.pantry);
 }
 function mealShoppingText(){ var m=mealPlan();
   return "HeartAura shopping list"+(m.prefs.budget?" (weekly budget $"+m.prefs.budget+")":"")+"\n"
@@ -5521,13 +5546,62 @@ function haAnimalProduct(name){
   if(/nut cheese|vegan|plant-based|plant based|dairy-free|dairy free|oat milk|almond milk|soy milk|coconut yogurt|vegenaise|treeline|daiya|nut butter|peanut butter|almond butter|cashew butter|cocoa butter/.test(n)) return false;
   return PANTRY_ANIMAL.some(function(a){ return n.indexOf(a)>-1; });
 }
-function haPantryMigrateShopping(pantry,shopping){
+function haRemovedKey(name){
+  return (typeof haFreqKey==="function")?haFreqKey(name):String(name||"").toLowerCase().trim();
+}
+function haRemovedUnion(a,b){
+  var byKey={};
+  [a||[],b||[]].forEach(function(list){ list.forEach(function(r){
+    if(!r||typeof r!=="object") return;
+    var k=r.key||haRemovedKey(r.name); if(!k) return;
+    var prev=byKey[k];
+    if(!prev||Number(r.removedAt||0)>=Number(prev.removedAt||0))
+      byKey[k]={key:k,name:r.name||k,removedAt:Number(r.removedAt||0)};
+  }); });
+  return Object.keys(byKey).map(function(k){return byKey[k];});
+}
+function haPruneRemoved(list,removed,nameOf){
+  var dead={};
+  (removed||[]).forEach(function(r){ if(r) dead[r.key||haRemovedKey(r.name)]=Number(r.removedAt||0); });
+  if(!Object.keys(dead).length) return (list||[]).slice();
+  return (list||[]).filter(function(x){
+    var k=haRemovedKey(nameOf(x));
+    if(!(k in dead)) return true;
+    /* Deliberate re-add after the removal wins; stale copies do not. */
+    var ts=(typeof haRecTs==="function")?haRecTs(x):0;
+    return ts>dead[k]&&dead[k]>0;
+  });
+}
+function haMarkRemoved(m,name){
+  if(!Array.isArray(m.removedItems)) m.removedItems=[];
+  var k=haRemovedKey(name); if(!k) return;
+  m.removedItems=m.removedItems.filter(function(r){return (r.key||haRemovedKey(r.name))!==k;});
+  m.removedItems.push({key:k,name:String(name||"").trim(),removedAt:Date.now()});
+}
+function haClearRemoved(m,name){
+  if(!Array.isArray(m.removedItems)) return;
+  var k=haRemovedKey(name);
+  m.removedItems=m.removedItems.filter(function(r){return (r.key||haRemovedKey(r.name))!==k;});
+}
+function haRemoveStapleEverywhere(m,name,id){
+  /* One Remove tap deletes the staple from pantry AND shopping list and
+     tombstones the normalized name, so migration/merge cannot bring it
+     back on refresh. Returns counts removed. */
+  var k=haRemovedKey(name), beforeP=(m.pantry||[]).length, beforeS=(m.shopping||[]).length;
+  m.pantry=(m.pantry||[]).filter(function(x){return x.id!==id&&haRemovedKey(x.name)!==k;});
+  m.shopping=(m.shopping||[]).filter(function(x){return x.id!==id&&haRemovedKey(x.item)!==k;});
+  haMarkRemoved(m,name);
+  return {pantry:beforeP-m.pantry.length,shopping:beforeS-m.shopping.length};
+}
+function haPantryMigrateShopping(pantry,shopping,removed){
   /* Existing shopping-list items become pantry staples (need, or have when
-     checked off), deduped by name. The shopping list itself is untouched. */
-  var out=(pantry||[]).slice(), seen={};
+     checked off), deduped by name. Removed-item tombstones are respected:
+     a deleted staple never migrates back in. */
+  var out=haPruneRemoved(pantry||[],removed,function(x){return x.name;}), seen={};
   out.forEach(function(x){ seen[String(x.name||"").toLowerCase()]=true; });
   (shopping||[]).forEach(function(x){
     var name=String(x.item||"").trim(); if(!name||seen[name.toLowerCase()]) return;
+    if(haPruneRemoved([x],removed,function(y){return y.item;}).length===0) return;
     seen[name.toLowerCase()]=true;
     var cat=haPantryCatGuess(name,x.cat);
     out.push({id:x.id,name:name,category:cat,status:x.done?"have":"need",qty:x.qty||"1",
@@ -8365,7 +8439,10 @@ document.addEventListener("click",function(e){
       if(nr) ui.mealMsg=cur.day+" swapped to "+nr.name+". List updated.";
       else ui.mealMsg="No other recipe fits your allergies and dislikes yet — loosen a dislike or add a favorite."; }
     render(true); }
-  else if(action==="meal-shop-remove"){ var msr=mealPlan(); msr.shopping=msr.shopping.filter(function(x){return x.id!==id;}); render(true); }
+  else if(action==="meal-shop-remove"){ var msr=mealPlan(), srow=msr.shopping.filter(function(x){return x.id===id;})[0];
+    if(srow){ haRemoveStapleEverywhere(msr,srow.item,id);
+      ui.mealMsg=srow.item+" removed from the shopping list and pantry — it will not come back on refresh."; }
+    render(true); }
   else if(action==="meal-chore-remove"){ var mcr=mealPlan(); mcr.chores=mcr.chores.filter(function(x){return x.id!==id;}); render(true); }
   else if(action==="meal-chore-starters"){ var mcs=mealPlan();
     ["Dishes / dishwasher","Trash & recycling","Laundry","Bathrooms"].forEach(function(t){ if(!mcs.chores.some(function(c){return normName(c.title)===normName(t);})) mcs.chores.push({id:nid(),title:t,who:"",days:"",done:false}); });
@@ -8373,6 +8450,7 @@ document.addEventListener("click",function(e){
   else if(action==="pantry-seed"){ var mps=mealPlan(), added=0;
     haStarterPantry().forEach(function(x){
       if(!mps.pantry.some(function(y){return y.name.toLowerCase()===x.name.toLowerCase();})){
+        haClearRemoved(mps,x.name);
         mps.pantry.push(Object.assign({id:nid()},x)); added++; } });
     ui.mealMsg=added?added+" starter staples added — review stores, quantities and timing, then check off what you have.":"Starter staples are already on your checklist.";
     logAudit("Starter pantry seeded ("+added+" staples)."); render(true); }
@@ -8403,9 +8481,9 @@ document.addEventListener("click",function(e){
   else if(action==="pantry-edit"){ var mpe=mealPlan(), row=mpe.pantry.filter(function(x){return x.id===id;})[0];
     if(row){ ui.pantryEditing=id; ui.pantryForm=Object.assign({},row); ui.mealMsg="Editing "+row.name+" — save below the checklist."; } render(true); }
   else if(action==="pantry-remove"){ var mpr=mealPlan(), prow=mpr.pantry.filter(function(x){return x.id===id;})[0];
-    mpr.pantry=mpr.pantry.filter(function(x){return x.id!==id;});
+    if(prow) haRemoveStapleEverywhere(mpr,prow.name,id);
     if(ui.pantryEditing===id){ ui.pantryEditing=null; ui.pantryForm={}; }
-    ui.mealMsg=(prow?prow.name:"Staple")+" removed from the pantry checklist."; render(true); }
+    ui.mealMsg=(prow?prow.name:"Staple")+" removed from the pantry and shopping list — it will not come back on refresh. Add it again anytime if you want it back."; render(true); }
   else if(action==="pantry-reward-remove"){ var mrr=mealPlan();
     mrr.rewards=mrr.rewards.filter(function(x){return x.id!==id;}); render(true); }
   else if(action==="pantry-to-shopping"){ var mpt=mealPlan(), grp=haShoppingGroups(mpt.pantry,todayIso()), addedN=0;
@@ -8593,6 +8671,7 @@ document.addEventListener("submit",function(e){
   else if(kind==="meal-prefs"){ ui.mealPrepOpen=true; captureMealPrefs(); logAudit("Meal prefs saved."); ui.mealMsg="Prefs saved. Tap Build my week and Aura plans around them."; render(true); }
   else if(kind==="meal-shop-add"){ var msa=mealPlan(), item=val("meal-shop-item").trim();
     if(!item){ ui.mealMsg="Name the item first — coffee, paper towels, milk."; render(true); return; }
+    haClearRemoved(msa,item);
     msa.shopping.push({id:nid(),item:item,qty:val("meal-shop-qty").trim()||"1",cat:"Added by you",done:false,manual:true,source:"You"});
     ui.mealMsg=item+" added — Aura keeps it when the plan changes."; render(true); }
   else if(kind==="ledger-search"){ var mls=mealPlan();
@@ -8635,7 +8714,7 @@ document.addEventListener("submit",function(e){
       ui.mealMsg=pname+" updated on the pantry checklist."; }
     else if(mpa.pantry.some(function(x){return x.name.toLowerCase()===pname.toLowerCase();})){
       ui.mealMsg=pname+" is already on the checklist — edit that row instead of doubling it."; render(true); return; }
-    else { mpa.pantry.push(Object.assign({id:nid()},prec));
+    else { haClearRemoved(mpa,pname); mpa.pantry.push(Object.assign({id:nid()},prec));
       ui.mealMsg=pname+" on the pantry checklist."; }
     ui.pantryEditing=null; ui.pantryForm={}; render(true); }
   else if(kind==="pantry-shop-prefs"){ var msp=mealPlan();
@@ -8997,6 +9076,13 @@ document.addEventListener("change",function(e){
       var _counts=["dates","paperwork","household","people","receipts","financeItems"].map(function(k){return k+": "+(Array.isArray(d[k])?d[k].length:0);}).join(", ");
       if(!window.confirm("Replace current dashboard data with this file ("+_counts+")? Export first if you need a copy of what is here now.")){ ui.clientMsg="Import cancelled — nothing changed."; render(true); return; }
       if(Array.isArray(d.audit)) d.audit=d.audit.map(function(a){return Object.assign({},a,{message:"[imported] "+(a.message||"")});});
+      /* Imports respect removed-item tombstones: an older export cannot
+         resurrect a staple deleted since (deliberate newer re-adds win). */
+      if(d.mealPlan&&state.mealPlan&&Array.isArray(state.mealPlan.removedItems)){
+        d.mealPlan.removedItems=haRemovedUnion(state.mealPlan.removedItems,d.mealPlan.removedItems);
+        d.mealPlan.pantry=haPruneRemoved(d.mealPlan.pantry||[],d.mealPlan.removedItems,function(x){return x.name;});
+        d.mealPlan.shopping=haPruneRemoved(d.mealPlan.shopping||[],d.mealPlan.removedItems,function(x){return x.item;});
+      }
       applyHouseholdDoc(d);
       repairIds();
       (state.calendarEvents||[]).forEach(syncCalendarToRadar);
