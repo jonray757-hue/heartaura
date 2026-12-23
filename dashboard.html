@@ -1632,13 +1632,108 @@ function tickClocks(){
 }
 setInterval(tickClocks,1000);
 /* ---------------- Landing ---------------- */
+/* Overview quick-view summary: real household data tiles.
+   Owner/client Overview leads with this; marketing moves under About.
+   Demo shows the same tiles from labeled example data. */
+function haSummaryData(){
+  var al=haAlerts();
+  var bills=(state.household||[]).filter(function(x){return x.status==="open"&&x.area==="bills";});
+  var billsTotal=bills.reduce(function(s,x){return s+(x.amount||0);},0);
+  var billsNext=bills.filter(function(x){return x.dueDate;}).slice()
+    .sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate));})[0]||null;
+  var approvals=(state.approvals||[]).filter(function(a){return a.status==="pending";});
+  var m=mealPlan();
+  var pantry=m.pantry||[];
+  var need=pantry.filter(function(x){return x.status==="need";}).length;
+  var low=pantry.filter(function(x){return x.status==="low";}).length;
+  var groups=haShoppingGroups(pantry,todayIso());
+  var rewards=m.rewards||[];
+  var recs=haSavingsRecs(pantry,m.prefs,m.shopPrefs,rewards,todayIso());
+  var family=state.familyMembers||[];
+  var dates=sortedDates().filter(function(d){return d.status==="watching";}).slice(0,3);
+  var conn=Object.keys(state.connections||{}).filter(function(k){
+    return state.connections[k]&&state.connections[k].status==="connected";}).length;
+  return {alerts:al.summary,topAlert:al.active[0]||null,bills:bills,billsTotal:billsTotal,
+    billsNext:billsNext,approvals:approvals,pantryNeed:need,pantryLow:low,
+    shoppingCount:groups.count,shoppingStores:groups.stores.length,
+    rewards:rewards,topRec:recs[0]||null,family:family,dates:dates,
+    connections:conn,audit:(state.audit||[]).slice(0,3)};
+}
+function haSummaryTile(title,big,detail,tab){
+  return '<button type="button" class="area" data-action="open-dash" data-tab="'+tab+'" '
+    +'aria-label="'+esc(title)+': '+esc(big)+'">'
+    +'<p class="steps" style="color:var(--gold)">'+esc(title)+'</p>'
+    +'<h3 class="serif" style="font-size:1.35rem">'+esc(big)+'</h3>'
+    +'<p>'+esc(detail)+'</p></button>';
+}
+function summaryHTML(){
+  var d=haSummaryData(), a=d.alerts;
+  var rewardLine=d.rewards.length?d.rewards.map(function(r){
+      var bits=[r.store];
+      if(r.points) bits.push(r.points+" pts");
+      if(r.pointsToReward) bits.push(r.pointsToReward+" to reward");
+      if(r.unclaimedValue) bits.push("$"+r.unclaimedValue+" unclaimed"+(r.claimBy?" by "+r.claimBy:""));
+      if(r.couponsValue) bits.push("$"+r.couponsValue+" coupons"+(r.couponsExpiry?" exp "+r.couponsExpiry:""));
+      return bits.join(" · ");
+    }).join("; "):"No rewards tracked yet — add store points in Meal Prep.";
+  var tiles=[
+    haSummaryTile("Needs you",String(a.overdue+a.today),
+      a.overdue+" overdue · "+a.today+" due today · "+a.due7+" within 7 days"
+      +(d.topAlert?". First: "+d.topAlert.title:""),"alerts"),
+    haSummaryTile("Bills & subscriptions",d.bills.length+" open · $"+d.billsTotal.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),
+      d.billsNext?"Next: "+d.billsNext.title+" "+fmtDate(d.billsNext.dueDate)
+        +(d.billsNext.amount?" · $"+Number(d.billsNext.amount).toFixed(2):"")
+        :"No bills tracked yet — add your first bill.","household"),
+    haSummaryTile("Approvals",String(d.approvals.length)+" pending",
+      d.approvals.length?"Pushed to your approvers — batch decide in one tap."
+        :"Nothing waiting. Aura prepares; you approve.","approvals"),
+    haSummaryTile("Pantry & shopping",d.pantryNeed+" need · "+d.pantryLow+" low",
+      d.shoppingCount+" on the shopping list across "+d.shoppingStores+" store"
+      +(d.shoppingStores===1?"":"s")+".","meals"),
+    haSummaryTile("Family & dates",String(d.family.length)+" family",
+      d.dates.length?"Next: "+d.dates.map(function(x){return x.title+" "+fmtDate(x.dueDate);}).join("; ")
+        :"No dates tracked yet — add the date you fear missing.","calendar"),
+    haSummaryTile("Rewards",d.rewards.length?String(d.rewards.length)+" tracked":"None yet",
+      rewardLine,"meals"),
+    haSummaryTile("Top savings move",d.topRec?d.topRec.title:"—",
+      d.topRec?d.topRec.body:"Add pantry staples and Aura finds the savings.","meals"),
+    haSummaryTile("Connections",String(d.connections)+" marked",
+      d.connections?"Marked in setup — live sync opens with HeartAura accounts."
+        :"Nothing connected yet — start with email, then calendar.","connections")
+  ];
+  var brief=a.active?('<strong>'+a.active+'</strong> active alert'+(a.active===1?"":"s")
+      +(a.overdue?', <strong>'+a.overdue+' overdue</strong>':"")
+      +(a.today?', '+a.today+' due today':"")+', '+a.due30+' due within 30 days.')
+    :"All quiet on alerts.";
+  if(d.approvals.length) brief+=' <strong>'+d.approvals.length+'</strong> approval'
+    +(d.approvals.length===1?"":"s")+' pending.';
+  if(d.billsNext) brief+=' Next bill: <strong>'+esc(d.billsNext.title)+'</strong> '
+    +fmtDate(d.billsNext.dueDate)+'.';
+  var audit=d.audit.length?d.audit.map(function(x){
+      return new Date(x.createdAt).toLocaleDateString()+" — "+x.message;}).join("; ")
+    :"Every Aura action and approval will be recorded here.";
+  return '<section aria-label="Overview summary" class="wrap block">'
+    +'<p class="kicker">Overview</p>'
+    +'<h2 class="serif sec">Your household at a glance</h2>'
+    +(DEMO_MODE?'<p class="sub"><strong>Demo household — example data.</strong> '
+      +'Your own Overview shows your real bills, dates, pantry, rewards, and approvals here.</p>'
+      :'<p class="sub">Your real data, one quick view. Tap any tile to open that section.</p>')
+    +'<div class="areas">'+tiles.join("")+'</div>'
+    +'<section class="brief" aria-label="Weekly brief summary" style="margin-top:1rem">'
+    +'<h3 class="serif">Aura’s Weekly Brief</h3><p>'+brief+'</p>'
+    +'<p class="muted"><strong>Recent activity:</strong> '+esc(audit)+'</p></section>'
+    +'</section>';
+}
 function landingHTML(){
   var answered=ui.auditAnswers.filter(function(a){return a!==null;}).length;
   var score=answered===AUDIT_QS.length ? Math.round(ui.auditAnswers.filter(function(a){return a===true;}).length/AUDIT_QS.length*100) : null;
   var gaps=AUDIT_QS.filter(function(_,i){return ui.auditAnswers[i]===false;});
   var plan=PLANS.filter(function(p){return p.id===ui.plan;})[0];
   var h='';
-  h+='<main id="main" tabindex="-1"><section class="hero"><div class="wrap"><div>'
+  if(OWNER_MODE){ h+='<main id="main" tabindex="-1">'+summaryHTML()
+    +'<details class="wrap block"><summary class="serif" style="font-size:1.25rem;cursor:pointer">About HeartAura — what it does, plans, and the Life Audit</summary>'; }
+  else h+='<main id="main" tabindex="-1">';
+  h+='<section class="hero"><div class="wrap"><div>'
     +'<div class="brandrow"><span class="brandmark">'+mark(64)+'</span><span><span class="serif brandname">Heartaura</span><span class="brandtag">A warm aura around your family.</span></span></div>'
     +'<p class="kicker">For busy families · Aura, your built-in assistant</p>'
     +'<h1 class="serif hero-h">Meet Aura. She knows your household — and keeps it running.</h1>'
@@ -1741,6 +1836,7 @@ function landingHTML(){
       .map(function(qa){return '<details><summary>'+esc(qa[0])+'</summary><p>'+esc(qa[1])+'</p></details>';}).join("")
     +'</section>';
 
+  if(OWNER_MODE) h+='</details>'; else h+=summaryHTML();
   h+='<footer class="foot"><div class="wrap"><span>'+lockup(36,"1.125rem")+'</span>'
     +'<p>A warm aura around your family — your life, capital, and household, watched over.</p></div></footer></main>';
   return h;
@@ -1848,7 +1944,7 @@ function overviewHTML(){
   var homeOpen=hhOpen.filter(function(x){return x.area==="home";});
   var stats=[["Dates being watched",String(watching.length)],["Due within 30 days",String(_alerts.summary.due30)],
              ["Value at stake",valueAtStake?fmtMoney(valueAtStake):"—"],["Awaiting your approval",String(toApprove.length+apPending.length)]];
-  var h='<div class="stack"><div class="stats">'
+  var h='<div class="stack">'+summaryHTML()+'<div class="stats">'
     + stats.map(function(s){return '<div class="stat"><b class="serif">'+esc(s[1])+'</b><p>'+esc(s[0])+'</p></div>';}).join("")
     +'</div>';
 
