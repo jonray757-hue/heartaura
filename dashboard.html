@@ -863,7 +863,7 @@ var SYNC_ACTIVE = !!(OWNER_MODE&&!CLIENT_MODE&&!CC_DEMO&&CC_HOST);
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[], alerts:[], approvals:[], approvalRules:[], approvalPrefs:{},
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[], debts:[], budgetItems:[], budgetPrefs:{income:"",payoffOrder:"utilization",allocation:"",snapshotNote:""}, alerts:[], approvals:[], approvalRules:[], approvalPrefs:{},
   alertPrefs:{channels:{email:false,sms:false,push:false,call:false},
     categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
     leadTimes:{"180d":true,"90d":true,"30d":true,"7d":true,"1d":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"},
@@ -886,7 +886,7 @@ var ui = {
   openClocks:{}, /* scope -> open clock key; absent = first row open, "none" = all shut */
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
-  legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
+  legalEditing:null, legalMsg:"", alertMsg:"", debtEditing:null, debtMsg:"", debtForm:{}, budgetEditing:null, budgetForm:{}, statementPreview:null, legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
   clientMsg:"", mealMsg:"", mealPrepOpen:false, pantryEditing:null, pantryForm:{}, ledgerQuery:"", ledgerAnswer:"", ledgerPreview:null, ledgerImportText:"", approvalMsg:"", approvalSelected:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
@@ -898,7 +898,7 @@ function repairIds(){
      and nid() must never reuse a loaded ID. Older saves can contain
      duplicate IDs from before this fix: keep the first record's ID and
      reassign later duplicates, keeping every record. */
-  var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders","approvals","approvalRules"];
+  var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","debts","budgetItems","shoppingOrders","approvals","approvalRules"];
   var lists=colls.map(function(k){return Array.isArray(state[k])?state[k]:[];});
   if(state.business&&Array.isArray(state.business.items)) lists.push(state.business.items);
   if(state.mealPlan){ ["shopping","chores","pantry","rewards","ledger"].forEach(function(k){ if(Array.isArray(state.mealPlan[k])) lists.push(state.mealPlan[k]); }); }
@@ -949,7 +949,7 @@ function storageBannerHTML(){
    only. Public demo and client mode never activate any of this. The Password
    Vault is never part of this payload. */
 /* HA-SYNC-PURE-START */
-var HA_COLLECTIONS=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders","approvals","approvalRules"];
+var HA_COLLECTIONS=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","debts","budgetItems","shoppingOrders","approvals","approvalRules"];
 function haCanonical(v){
   if(Array.isArray(v)) return "["+v.map(haCanonical).join(",")+"]";
   if(v&&typeof v==="object") return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+haCanonical(v[k]);}).join(",")+"}";
@@ -1041,7 +1041,7 @@ function validateHouseholdImport(d){
     if(clean[k]!=null&&!Array.isArray(clean[k])) throw new Error(k+" must be a list");
     (clean[k]||[]).forEach(function(r){ if(!r||typeof r!=="object"||Array.isArray(r)) throw new Error(k+" contains an invalid record"); });
   });
-  ["client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs"].forEach(function(k){
+  ["client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs","budgetPrefs"].forEach(function(k){
     if(clean[k]!=null&&(typeof clean[k]!=="object"||Array.isArray(clean[k]))) throw new Error(k+" is invalid");
   });
   if(clean.business&&clean.business.items!=null&&!Array.isArray(clean.business.items)) throw new Error("business items must be a list");
@@ -1063,7 +1063,15 @@ function validateHouseholdImport(d){
       if(!e) throw new Error("purchase ledger contains an entry without a valid item and date");
       e.id=r.id; if(r.updatedAt!=null) e.updatedAt=r.updatedAt; return e; });
   }
-  var known=HA_COLLECTIONS.concat(["customHolidays","client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs","ts","v","exportedAt","passwordVault","passwordVaultIncluded","auditLog"]);
+  if(clean.debts!=null){ if(!Array.isArray(clean.debts)) throw new Error("debts must be a list");
+    clean.debts=clean.debts.map(function(r){ var e=(typeof haDebtClean==="function")?haDebtClean(r):null;
+      if(!e) throw new Error("debts contains an entry without a name and a balance, limit, or payment");
+      e.id=r.id; if(r.updatedAt!=null) e.updatedAt=r.updatedAt; return e; }); }
+  if(clean.budgetItems!=null){ if(!Array.isArray(clean.budgetItems)) throw new Error("budget items must be a list");
+    clean.budgetItems=clean.budgetItems.map(function(r){ var e=(typeof haBudgetClean==="function")?haBudgetClean(r):null;
+      if(!e) throw new Error("budget items contains an entry without a name and amount");
+      e.id=r.id; if(r.updatedAt!=null) e.updatedAt=r.updatedAt; return e; }); }
+  var known=HA_COLLECTIONS.concat(["customHolidays","client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs","budgetPrefs","ts","v","exportedAt","passwordVault","passwordVaultIncluded","auditLog"]);
   if(!known.some(function(k){return clean[k]!=null;})) throw new Error("choose a HeartAura export file");
   if(Array.isArray(clean.auditLog)&&!Array.isArray(clean.audit)) clean.audit=clean.auditLog;
   delete clean.passwordVault; /* vault moves only via its encrypted backup */
@@ -1106,7 +1114,7 @@ function householdPayload(){
     holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,
     business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,
     familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,
-    legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,
+    legalItems:state.legalItems,financeItems:state.financeItems,debts:state.debts,budgetItems:state.budgetItems,budgetPrefs:state.budgetPrefs,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,
     priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,approvals:state.approvals,approvalRules:state.approvalRules,approvalPrefs:state.approvalPrefs,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit.slice(0,500),
@@ -1119,6 +1127,7 @@ function applyHouseholdDoc(d){
   if(d.priceSemanticsBySource&&typeof d.priceSemanticsBySource==="object") state.priceSemanticsBySource=d.priceSemanticsBySource;
   if(d.alertPrefs&&typeof d.alertPrefs==="object") state.alertPrefs=Object.assign(state.alertPrefs,d.alertPrefs);
   if(d.approvalPrefs&&typeof d.approvalPrefs==="object") state.approvalPrefs=d.approvalPrefs;
+  if(d.budgetPrefs&&typeof d.budgetPrefs==="object") state.budgetPrefs=Object.assign({income:"",payoffOrder:"utilization",allocation:"",snapshotNote:""},d.budgetPrefs);
   if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
   if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
   if(d.client&&typeof d.client==="object") state.client=Object.assign(state.client,d.client);
@@ -2451,6 +2460,8 @@ var CONNECTIONS=[
  {id:"apple-calendar",group:"calendar",name:"Apple Calendar",gets:"Birthdays, appointments, and family events",updates:"Date Radar · Holidays · Weekly Brief",method:"Share or export an .ics calendar file and import it below — that works today.",url:"https://www.icloud.com/calendar/"},
  {id:"parentsquare",group:"school",name:"ParentSquare",gets:"School and class posts, forms, permission slips, sign-ups, and calendar events",updates:"Date Radar · Family Calendar · Paperwork · Weekly Brief",method:"ParentSquare does not publish a parent-facing API, so there is no official live connection to turn on. School watch runs through your signed-in ParentSquare session — you sign in there, Aura checks read-only for posts, forms, and events, and nothing is replied to, signed, or RSVP’d without your approval. Today: forward or upload a school notice in the Import Center. Aura never asks for your ParentSquare password.",url:"https://www.parentsquare.com/"},
  {id:"plaid",group:"money",name:"Bank & cards via Plaid",gets:"Balances, transactions, recurring charges, and subscription price changes",updates:"Bills & Subscriptions · Money Leaks · Date Radar · Weekly Brief",method:"Plaid secure link: you sign in at your bank, read-only, and HeartAura never sees your bank password. Live Plaid linking opens with HeartAura accounts. Today: download a statement CSV from your bank and import it below.",url:"https://plaid.com/"},
+ {id:"credit-cards",group:"money",name:"Credit cards",gets:"Card balances, limits, minimum payments, due dates, and utilization for the debt tracker",updates:"Finance · Debt tracking · Alerts · Weekly Brief",method:"Direct card linking runs through Plaid secure link when HeartAura accounts open — read-only, you sign in at your bank, HeartAura never sees your password. Today: download a statement from your card app and upload it in Finance or the Import Center — that works now, and no card is marked connected from an upload.",url:"https://plaid.com/"},
+ {id:"statements",group:"money",name:"Download / upload statements",gets:"Statement balance, limit, minimum payment, and due date parsed in your browser",updates:"Finance · Debt tracking · Bills & Subscriptions",method:"Download a statement CSV or PDF from your bank or card, then upload it below or in Finance. Aura shows a preview and saves only what you confirm.",url:""},
  {id:"rocket-money",group:"money",name:"Rocket Money",gets:"Subscriptions, recurring bills, and spending Aura can watch for price changes",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"Rocket Money offers CSV export rather than a public connection for other apps, so the working path is export → Import Center below. Aura reads the file here in your browser.",url:"https://www.rocketmoney.com/"},
  {id:"monarch",group:"money",name:"Monarch Money",gets:"Accounts, transactions, budgets, and recurring charges",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"Monarch offers an official assistant connection (OAuth, beta). HeartAura account linking comes with the backend; today, export a CSV and import it below.",url:"https://www.monarchmoney.com/"},
  {id:"copilot",group:"money",name:"Copilot Money",gets:"Accounts, transactions, categories, and recurring payments",updates:"Bills & Subscriptions · Money Leaks · Weekly Brief",method:"Copilot offers an official read-only assistant connection (OAuth, beta). HeartAura account linking comes with the backend; today, export a CSV and import it below.",url:"https://copilot.money/"},
@@ -2554,6 +2565,14 @@ function connectionsHTML(){
     h+='<section aria-label="'+esc(g.label)+' connections"><h2 class="serif dsec">'+esc(g.label)+'</h2>'
      +'<p class="muted" style="margin-top:.25rem">'+esc(g.blurb)+'</p><div class="conn-grid">'
      +CONNECTIONS.filter(function(c){return c.group===g.id;}).map(connCardHTML).join("")+'</div>';
+    if(g.id==="money"){
+      h+='<div class="panel" style="margin-top:1rem"><p class="steps">Credit cards &amp; statements</p>'
+       +'<h3 class="serif" style="margin-top:0">Connect cards, or download a statement</h3>'
+       +'<p class="muted">Direct credit-card linking runs through Plaid when HeartAura accounts open (read-only, sign-in at your bank). '
+       +'Downloading a statement from your card and uploading it works today — preview first, confirm before anything saves, and an upload never marks a card connected.</p>'
+       +statementUploadHTML()
+       +'<div class="btnrow2" style="margin-top:.5rem"><button type="button" class="btn-ghost" data-action="tab" data-tab="finance">Open debt &amp; budget box</button></div></div>';
+    }
     if(g.id==="shopping"){
       h+='<div class="panel" style="margin-top:1rem"><p class="steps">Monthly Shopping Audit</p>'
        +'<h3 class="serif" style="margin-top:0">What Aura does with Instacart &amp; DoorDash data</h3>'
@@ -5033,6 +5052,8 @@ function haComputeAlerts(st,today){
     var cat=x.category==="legal"?"legal":x.category==="documents"?"documents"
       :x.category==="family"?"calendar":"capital";
     push("dates",x.id,x.title,cat,x.dueDate,x.recurrence,"current",x.valueAtStake,"dates"); } });
+  (st.debts||[]).forEach(function(x){ if(x.status!=="paid"&&x.status!=="closed"&&x.dueDate)
+    push("debt",x.id,(x.name||"Debt")+" payment","bills",x.dueDate,"monthly","current",x.payment,"finance"); });
   (st.leaks||[]).forEach(function(x){ if(x.status==="active"&&x.renewal)
     push("leaks",x.id,(x.name||"Subscription")+" renewal","documents",x.renewal,x.recurrence,"current",null,"vault"); });
   (st.calendarEvents||[]).forEach(function(x){ if(x.status!=="done"&&x.date)
@@ -5287,6 +5308,7 @@ function financeHTML(){
    +finListHTML("income","Income")
    +finListHTML("expense","Expenses")
    +finDocHTML()
+   +debtBudgetHTML()
    +'</section><section aria-label="Add income or expense" class="panel"><h2 class="serif">'
    +(ui.financeEditing?"Edit entry":"Add simple numbers")+'</h2>'
    +'<p class="muted">Name, amount, how often. Aura turns it into a monthly number for you.</p>'
@@ -5337,6 +5359,273 @@ function finHandleDoc(file){
     else done([],"Aura couldn't find a clear income number in "+name+" — scanned or locked PDFs often hide the text. Type the number from the document into the simple form and you're done.");
   };
   reader.onerror=function(){ done([],"Aura couldn't read that file. Type the income number into the simple form instead."); };
+  reader.readAsText(file);
+}
+
+
+
+/* ---------------- Debt tracking & monthly budgeting add-on box ----------------
+   Small box inside Finance: debts (balance/limit/payment/due/utilization),
+   payoff order + allocation plan, fixed monthly budget by category vs bills
+   board, conflicts flagged. Tracking/education only — Aura never pays,
+   never gives investment/tax advice. Statement upload parses in-browser,
+   preview + confirm before save. Direct card linking runs through Plaid
+   when HeartAura accounts open; statement upload works today. */
+/* HA-DEBT-PURE-START */
+function haDebtNum(v){ if(v==null||v==="") return null; var n=Number(String(v).replace(/[$,]/g,"")); return isFinite(n)&&n>=0?Math.round(n*100)/100:null; }
+function haDebtClean(r){
+  if(!r||typeof r!=="object") return null;
+  var name=String(r.name||"").trim(); if(!name) return null;
+  var bal=haDebtNum(r.balance), lim=haDebtNum(r.limit), pay=haDebtNum(r.payment);
+  if(bal==null&&lim==null&&pay==null) return null;
+  var due=String(r.dueDate||"").trim();
+  return {name:name,kind:["card","loan","other"].indexOf(r.kind)>-1?r.kind:"card",
+    balance:bal,limit:lim,payment:pay,
+    dueDate:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:"",
+    status:["open","paid","closed"].indexOf(r.status)>-1?r.status:"open",
+    source:String(r.source||"").slice(0,80),note:String(r.note||"").slice(0,300)};
+}
+function haBudgetClean(r){
+  if(!r||typeof r!=="object") return null;
+  var name=String(r.name||"").trim(), amt=haDebtNum(r.amount);
+  if(!name||amt==null) return null;
+  var cats=["housing","insurance","subscriptions","utilities","debt","other"];
+  return {name:name,amount:amt,category:cats.indexOf(r.category)>-1?r.category:"other",
+    dueDate:/^\d{4}-\d{2}-\d{2}$/.test(String(r.dueDate||""))?r.dueDate:"",
+    source:String(r.source||"").slice(0,80),note:String(r.note||"").slice(0,300)};
+}
+function haDebtUtil(d){ return (d&&d.limit>0&&d.balance!=null)?d.balance/d.limit*100:null; }
+function haDebtTotals(debts){
+  var open=(debts||[]).filter(function(d){return d.status!=="paid"&&d.status!=="closed";});
+  var bal=0,pay=0,lim=0,cardBal=0;
+  open.forEach(function(d){ bal+=d.balance||0; pay+=d.payment||0;
+    if(d.limit){ lim+=d.limit; cardBal+=d.balance||0; } });
+  return {count:open.length,balance:Math.round(bal*100)/100,payments:Math.round(pay*100)/100,
+    limit:lim,utilization:lim>0?cardBal/lim*100:null};
+}
+function haDebtOrder(debts,mode){
+  var open=(debts||[]).filter(function(d){return d.status!=="paid"&&d.status!=="closed"&&(d.balance||0)>0;}).slice();
+  if(mode==="smallest") open.sort(function(a,b){return (a.balance||0)-(b.balance||0);});
+  else open.sort(function(a,b){
+    var ua=haDebtUtil(a),ub=haDebtUtil(b);
+    if(ua==null&&ub==null) return (b.balance||0)-(a.balance||0);
+    if(ua==null) return 1; if(ub==null) return -1; return ub-ua; });
+  return open;
+}
+function haDebtAllocation(debts,amount,mode){
+  var left=haDebtNum(amount)||0, plan=[];
+  haDebtOrder(debts,mode).forEach(function(d){
+    if(left<=0) return;
+    var pay=Math.min(left,d.balance||0); if(pay<=0) return;
+    left=Math.round((left-pay)*100)/100;
+    var nb=Math.round(((d.balance||0)-pay)*100)/100;
+    plan.push({name:d.name,pay:pay,newBalance:nb,
+      newUtilization:d.limit>0?nb/d.limit*100:null,paidOff:nb===0});
+  });
+  return {plan:plan,used:Math.round(((haDebtNum(amount)||0)-left)*100)/100,left:left};
+}
+var HA_BUDGET_CATS=[["housing","Housing"],["insurance","Insurance"],["subscriptions","Subscriptions"],["utilities","Utilities"],["debt","Debt payments"],["other","Other fixed"]];
+function haBudgetTotals(items,bills,income,debtPayments){
+  var groups={},fixed=0;
+  HA_BUDGET_CATS.forEach(function(c){groups[c[0]]=0;});
+  (items||[]).forEach(function(x){ var a=x.amount||0; fixed+=a;
+    groups[groups[x.category]!=null?x.category:"other"]+=a; });
+  var billsTotal=0;
+  (bills||[]).forEach(function(b){ if(b.status==="open"&&b.area==="bills") billsTotal+=b.amount||0; });
+  var inc=haDebtNum(income);
+  return {groups:groups,fixed:Math.round(fixed*100)/100,
+    billsDue:Math.round(billsTotal*100)/100,debtPayments:debtPayments||0,
+    income:inc,remaining:inc==null?null:Math.round((inc-fixed)*100)/100};
+}
+function haNormName(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function haBudgetConflicts(items,bills){
+  var out=[];
+  (items||[]).forEach(function(x){
+    (bills||[]).forEach(function(b){
+      if(b.status!=="open"||b.amount==null) return;
+      var a=haNormName(x.name),c=haNormName(b.title);
+      if(a&&c&&(a===c||a.indexOf(c)>-1||c.indexOf(a)>-1)){
+        if(Math.abs((x.amount||0)-b.amount)>0.01)
+          out.push({name:x.name,budget:x.amount,bill:b.title,billAmount:b.amount});
+      }
+    });
+  });
+  return out;
+}
+/* Statement text/CSV parse: balance, limit, minimum payment, due date.
+   Preview only — owner confirms before anything saves. PDF/photo text is
+   read in-browser; scanned PDFs may hide text, then manual entry. */
+function haStatementParse(text,fileName){
+  var t=String(text||"").replace(/\u0000/g," ");
+  function grab(re){ var m=t.match(re); return m?haDebtNum(m[1]):null; }
+  var balance=grab(/(?:new balance|statement balance|current balance|total balance|balance due)[^$\d]{0,30}\$?\s*([\d,]+\.\d{2})/i);
+  var limit=grab(/(?:credit limit|total credit line|credit line)[^$\d]{0,30}\$?\s*([\d,]+\.\d{2})/i);
+  var payment=grab(/(?:minimum payment due|minimum payment|payment due|amount due)[^$\d]{0,30}\$?\s*([\d,]+\.\d{2})/i);
+  var dueDate="", dm=t.match(/(?:payment due date|due date)[^0-9]{0,20}(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/i)
+    ||t.match(/(?:payment due date|due date)[^0-9]{0,20}(\d{4})-(\d{2})-(\d{2})/i);
+  if(dm){ if(dm[1].length===4) dueDate=dm[1]+"-"+dm[2]+"-"+dm[3];
+    else { var y=dm[3].length===2?"20"+dm[3]:dm[3];
+      dueDate=y+"-"+String(dm[1]).padStart(2,"0")+"-"+String(dm[2]).padStart(2,"0"); } }
+  var txns=(t.match(/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/g)||[]).length;
+  var name=String(fileName||"Statement").replace(/\.[a-z0-9]+$/i,"").replace(/[-_]+/g," ").trim()||"Statement";
+  return {name:name,balance:balance,limit:limit,payment:payment,dueDate:dueDate,
+    transactionsSeen:txns,found:balance!=null||limit!=null||payment!=null||!!dueDate};
+}
+/* HA-DEBT-PURE-END */
+function debtList(){ if(!Array.isArray(state.debts)) state.debts=[]; return state.debts; }
+function budgetList(){ if(!Array.isArray(state.budgetItems)) state.budgetItems=[]; return state.budgetItems; }
+function budgetPrefs(){ if(!state.budgetPrefs||typeof state.budgetPrefs!=="object")
+  state.budgetPrefs={income:"",payoffOrder:"utilization",allocation:"",snapshotNote:""};
+  return state.budgetPrefs; }
+function debtMoney(n){ return n==null?"—":"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function debtBudgetHTML(){
+  var debts=debtList(), items=budgetList(), bp=budgetPrefs();
+  var dt=haDebtTotals(debts), bt=haBudgetTotals(items,state.household,bp.income,dt.payments);
+  var conflicts=haBudgetConflicts(items,state.household);
+  var order=haDebtOrder(debts,bp.payoffOrder);
+  var alloc=bp.allocation?haDebtAllocation(debts,bp.allocation,bp.payoffOrder):null;
+  var demo=typeof CC_DEMO!=="undefined"&&CC_DEMO;
+  var h='<section class="panel" aria-label="Debt tracking and monthly budgeting" style="margin-top:1rem">'
+   +'<p class="steps" style="color:var(--gold-bright)">Finance add-on · Debt &amp; monthly budget</p>'
+   +'<h2 class="serif" style="margin:.25rem 0">Debt tracking &amp; monthly budgeting</h2>'
+   +'<p class="muted">Balances, limits, payments, due dates and utilization in one small box, beside your fixed monthly budget. '
+   +(demo?'Example debts and budget below are labeled example data. ':'')
+   +'Tracking only — Aura never pays a card or loan for you, and this is not investment or tax advice. '
+   +'Connect credit cards through Plaid when HeartAura accounts open (read-only, you sign in at your bank); '
+   +'downloading a statement from your card and uploading it here or in Connections works today.</p>'
+   +(bp.snapshotNote?'<p role="status" class="msg">'+esc(bp.snapshotNote)+'</p>':'')
+   +(ui.debtMsg?'<p role="status" class="msg">'+esc(ui.debtMsg)+'</p>':'')
+   +'<div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.75rem">'
+   +'<div class="panel" style="flex:1;min-width:140px;text-align:center"><div class="muted">Total debt</div><div class="serif" style="font-size:1.5rem;font-weight:700">'+debtMoney(dt.balance)+'</div><div class="muted">'+dt.count+' open</div></div>'
+   +'<div class="panel" style="flex:1;min-width:140px;text-align:center"><div class="muted">Monthly debt payments</div><div class="serif" style="font-size:1.5rem;font-weight:700">'+debtMoney(dt.payments)+'</div><div class="muted">minimums / scheduled</div></div>'
+   +'<div class="panel" style="flex:1;min-width:140px;text-align:center"><div class="muted">Card utilization</div><div class="serif" style="font-size:1.5rem;font-weight:700">'+(dt.utilization==null?"—":dt.utilization.toFixed(1)+"%")+'</div><div class="muted">of '+debtMoney(dt.limit)+' limits</div></div>'
+   +'<div class="panel" style="flex:1;min-width:140px;text-align:center"><div class="muted">Fixed monthly budget</div><div class="serif" style="font-size:1.5rem;font-weight:700">'+debtMoney(bt.fixed)+'</div><div class="muted">bills board due '+debtMoney(bt.billsDue)+'</div></div>'
+   +'</div>';
+  /* Payoff order + allocation plan */
+  h+='<h3 class="serif" style="margin:1.1rem 0 .25rem">Payoff order</h3>'
+   +'<div class="btnrow2"><button type="button" class="'+(bp.payoffOrder!=="smallest"?"btn-gold-sm":"btn-ghost")+'" data-action="payoff-order" data-id="utilization">Highest utilization first</button>'
+   +'<button type="button" class="'+(bp.payoffOrder==="smallest"?"btn-gold-sm":"btn-ghost")+'" data-action="payoff-order" data-id="smallest">Smallest balance first</button></div>'
+   +(order.length?'<ol style="margin:.5rem 0;padding-left:1.2rem">'+order.map(function(d){
+      var u=haDebtUtil(d);
+      return '<li><strong>'+esc(d.name)+'</strong> — '+debtMoney(d.balance)
+       +(u!=null?' · '+u.toFixed(1)+'% of '+debtMoney(d.limit):'')
+       +(d.payment!=null?' · pays '+debtMoney(d.payment)+'/mo':'')
+       +(d.dueDate?' · due '+fmtDate(d.dueDate):'')+'</li>'; }).join("")+'</ol>'
+     :'<p class="muted">No debts tracked yet — add a card or loan below, or upload a statement.</p>')
+   +'<form class="f" data-form="budget-prefs"><div class="f2">'
+   +'<div><label class="lab" for="bp-allocation">Payoff allocation to plan ($)</label>'
+   +'<input id="bp-allocation" class="inp" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(bp.allocation||"")+'" placeholder="e.g. 5000"></div>'
+   +'<div><label class="lab" for="bp-income">Monthly income (editable, optional)</label>'
+   +'<input id="bp-income" class="inp" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(bp.income||"")+'" placeholder="take-home / month"></div></div>'
+   +'<div><label class="lab" for="bp-note">Snapshot note (e.g. sheet tab + date, verify before relying)</label>'
+   +'<input id="bp-note" class="inp" value="'+esc(bp.snapshotNote||"")+'" placeholder="Snapshot — date unknown, verify"></div>'
+   +'<button type="submit" class="btn-navy">Save plan numbers</button></form>'
+   +(alloc&&alloc.plan.length?'<p class="muted" style="margin-top:.5rem"><strong style="color:var(--text)">Allocation plan:</strong> '
+     +alloc.plan.map(function(p){return esc(p.name)+' pay '+debtMoney(p.pay)+' → '+debtMoney(p.newBalance)
+       +(p.newUtilization!=null?' ('+p.newUtilization.toFixed(1)+'%)':'')+(p.paidOff?' paid off':'');}).join("; ")
+     +'. Uses '+debtMoney(alloc.used)+(alloc.left?' · '+debtMoney(alloc.left)+' left over':'')+'. Plan only — nothing is paid from here.</p>':'');
+  /* Debts list */
+  h+='<h3 class="serif" style="margin:1.1rem 0 .25rem">Cards &amp; loans</h3>';
+  if(!debts.length) h+='<p class="muted">None yet.</p>';
+  else h+='<ul class="listbox">'+debts.map(function(d){
+    var u=haDebtUtil(d), pct=u==null?0:Math.min(100,u);
+    return '<li style="padding:.6rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap">'
+     +'<div><strong>'+esc(d.name)+'</strong> <span class="muted">'+esc(d.kind)+' · '+esc(d.status||"open")
+     +(d.dueDate?' · due '+fmtDate(d.dueDate):'')+(d.source?' · '+esc(d.source):'')+'</span>'
+     +(d.note?'<div class="muted">'+esc(d.note)+'</div>':'')+'</div>'
+     +'<div style="text-align:right"><strong>'+debtMoney(d.balance)+'</strong>'
+     +(d.limit!=null?'<span class="muted"> / '+debtMoney(d.limit)+'</span>':'')
+     +(d.payment!=null?'<div class="muted">'+debtMoney(d.payment)+'/mo</div>':'')+'</div></div>'
+     +(u!=null?'<div aria-label="Utilization '+u.toFixed(1)+' percent" style="height:8px;border-radius:4px;background:var(--border);margin:.4rem 0"><div style="height:8px;border-radius:4px;width:'+pct+'%;background:'+(u>=90?"#c0392b":u>=50?"#d48806":"var(--gold)")+'"></div></div><div class="muted">'+u.toFixed(1)+'% utilized</div>':'')
+     +'<div class="rowbtns"><button type="button" class="btn-ghost" data-action="debt-edit" data-id="'+d.id+'">Edit</button>'
+     +'<button type="button" class="btn-ghost" data-action="debt-remove" data-id="'+d.id+'">Remove</button></div></li>';
+  }).join("")+'</ul>';
+  var df=ui.debtForm||{};
+  h+='<form class="f" data-form="debt" style="margin-top:.75rem"><h3 class="serif" style="margin:0">'
+   +(ui.debtEditing?"Edit debt":"Add a card or loan")+'</h3><div class="f2">'
+   +'<div><label class="lab" for="debt-name">Name</label><input id="debt-name" class="inp" value="'+esc(df.name||"")+'" placeholder="Card or loan name"></div>'
+   +'<div><label class="lab" for="debt-kind">Type</label><select id="debt-kind" class="inp">'
+   +[["card","Credit card"],["loan","Personal loan"],["other","Other"]].map(function(k){
+      return '<option value="'+k[0]+'"'+(df.kind===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="debt-balance">Balance ($)</label><input id="debt-balance" class="inp" type="number" step="0.01" min="0" value="'+esc(df.balance||"")+'"></div>'
+   +'<div><label class="lab" for="debt-limit">Limit ($, cards)</label><input id="debt-limit" class="inp" type="number" step="0.01" min="0" value="'+esc(df.limit||"")+'"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="debt-payment">Monthly payment ($)</label><input id="debt-payment" class="inp" type="number" step="0.01" min="0" value="'+esc(df.payment||"")+'"></div>'
+   +'<div><label class="lab" for="debt-due">Next due date</label><input id="debt-due" class="inp" type="date" value="'+esc(df.dueDate||"")+'"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="debt-status">Status</label><select id="debt-status" class="inp">'
+   +[["open","Open"],["paid","Paid off"],["closed","Closed"]].map(function(k){
+      return '<option value="'+k[0]+'"'+(df.status===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select></div>'
+   +'<div><label class="lab" for="debt-source">Source</label><input id="debt-source" class="inp" value="'+esc(df.source||"")+'" placeholder="Statement / sheet snapshot"></div></div>'
+   +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.debtEditing?"Save debt":"Add debt")+'</button>'
+   +(ui.debtEditing?'<button type="button" class="btn-ghost" data-action="debt-cancel">Cancel</button>':'')+'</div></form>'
+   +statementUploadHTML();
+  /* Monthly budget */
+  h+='<h3 class="serif" style="margin:1.1rem 0 .25rem">Monthly budget — fixed items</h3>'
+   +'<p class="muted">Fixed monthly total <strong style="color:var(--text)">'+debtMoney(bt.fixed)+'</strong>'
+   +' · bills board due <strong style="color:var(--text)">'+debtMoney(bt.billsDue)+'</strong>'
+   +' · debt payments <strong style="color:var(--text)">'+debtMoney(bt.debtPayments)+'</strong>'
+   +(bt.income!=null?' · income '+debtMoney(bt.income)+' · remaining after fixed <strong style="color:var(--text)">'+debtMoney(bt.remaining)+'</strong>'
+     :' · add monthly income above to see what remains')+'</p>'
+   +HA_BUDGET_CATS.map(function(c){
+      var rows=items.filter(function(x){return (x.category||"other")===c[0];});
+      if(!rows.length) return "";
+      return '<p style="margin:.6rem 0 .2rem"><strong>'+c[1]+'</strong> <span class="muted">'+debtMoney(bt.groups[c[0]])+'/mo</span></p>'
+       +'<ul class="listbox">'+rows.map(function(x){
+          return '<li style="padding:.4rem 0;display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap">'
+           +'<span>'+esc(x.name)+(x.source?' <span class="muted">· '+esc(x.source)+'</span>':'')+'</span>'
+           +'<span><strong>'+debtMoney(x.amount)+'</strong> '
+           +'<button type="button" class="btn-ghost" data-action="budget-edit" data-id="'+x.id+'">Edit</button>'
+           +'<button type="button" class="btn-ghost" data-action="budget-remove" data-id="'+x.id+'">Remove</button></span></li>';
+        }).join("")+'</ul>';
+    }).join("")
+   +(items.length?"":'<p class="muted">No fixed monthly items yet — rent, insurance, subscriptions and utilities belong here.</p>')
+   +(conflicts.length?'<p role="status" class="msg">Check these conflicts with your bills board: '
+     +conflicts.map(function(c){return esc(c.name)+' budget '+debtMoney(c.budget)+' vs bill “'+esc(c.bill)+'” '+debtMoney(c.billAmount);}).join("; ")
+     +'. Neither number was overwritten.</p>':'');
+  var bf2=ui.budgetForm||{};
+  h+='<form class="f" data-form="budget-item" style="margin-top:.75rem"><h3 class="serif" style="margin:0">'
+   +(ui.budgetEditing?"Edit budget item":"Add fixed monthly item")+'</h3><div class="f2">'
+   +'<div><label class="lab" for="bud-name">Name</label><input id="bud-name" class="inp" value="'+esc(bf2.name||"")+'" placeholder="Rent · Car insurance · Streaming"></div>'
+   +'<div><label class="lab" for="bud-amount">Monthly amount ($)</label><input id="bud-amount" class="inp" type="number" step="0.01" min="0" value="'+esc(bf2.amount||"")+'"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="bud-cat">Category</label><select id="bud-cat" class="inp">'
+   +HA_BUDGET_CATS.map(function(c){return '<option value="'+c[0]+'"'+(bf2.category===c[0]?" selected":"")+'>'+c[1]+'</option>';}).join("")
+   +'</select></div><div><label class="lab" for="bud-source">Source</label><input id="bud-source" class="inp" value="'+esc(bf2.source||"")+'" placeholder="Sheet snapshot / statement"></div></div>'
+   +'<div style="display:flex;gap:.5rem"><button type="submit" class="btn-navy">'+(ui.budgetEditing?"Save item":"Add item")+'</button>'
+   +(ui.budgetEditing?'<button type="button" class="btn-ghost" data-action="budget-cancel">Cancel</button>':'')+'</div></form>';
+  return h+'</section>';
+}
+function statementUploadHTML(){
+  var h='<div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:.75rem">'
+   +'<h3 class="serif" style="margin:0">Download a statement, upload it here</h3>'
+   +'<p class="muted">In your card or bank app, download the statement (CSV or PDF), then upload it. Aura reads it in this browser, '
+   +'shows a preview of balance, limit, minimum payment and due date, and saves only what you confirm. '
+   +'Direct card linking through Plaid opens with HeartAura accounts — no card is marked connected from an upload.</p>'
+   +'<label class="btn-navy" style="cursor:pointer;display:inline-flex;align-items:center">Upload card / loan statement'
+   +'<input id="stmt-file" type="file" accept=".csv,.txt,.pdf,text/csv" hidden></label>';
+  var pv=ui.statementPreview;
+  if(pv){
+    h+='<p role="status" class="msg" style="margin-top:.75rem">Preview — '+esc(pv.fileName)+': '
+     +(pv.found?'balance '+debtMoney(pv.balance)+' · limit '+debtMoney(pv.limit)
+       +' · payment '+debtMoney(pv.payment)+(pv.dueDate?' · due '+fmtDate(pv.dueDate):'')
+       +(pv.transactionsSeen?' · '+pv.transactionsSeen+' dated lines seen':'')
+       :'no clear balance/limit/payment found — scanned PDFs often hide text; add the debt by hand above.')
+     +'</p>';
+    if(pv.found) h+='<div class="f2"><div><label class="lab" for="stmt-name">Save as debt named</label>'
+     +'<input id="stmt-name" class="inp" value="'+esc(pv.name)+'"></div></div>'
+     +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="stmt-confirm">Confirm — save to debt tracker</button>'
+     +'<button type="button" class="btn-ghost" data-action="stmt-cancel">Cancel</button></div>';
+    else h+='<div class="btnrow2"><button type="button" class="btn-ghost" data-action="stmt-cancel">Clear preview</button></div>';
+  }
+  return h+'</div>';
+}
+function stmtHandleFile(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var pv=haStatementParse(String(reader.result||""),file.name);
+    pv.fileName=file.name; ui.statementPreview=pv;
+    ui.debtMsg="Statement preview ready — confirm before anything saves.";
+    render(true);
+  };
+  reader.onerror=function(){ ui.debtMsg="Aura couldn't read that file — add the debt by hand instead."; render(true); };
   reader.readAsText(file);
 }
 
@@ -7516,7 +7805,7 @@ function advisorHTML(){
   var anyShared=perms.dates||perms.paperwork||perms.household||perms.receipts||perms.vault||perms.approvals;
   return '<div class="stack"><section class="panel"><h3 class="serif">Advisor permissions'+(CLIENT_INITIALS?' — '+esc(CLIENT_INITIALS):'')+'</h3>'+advisorPermsHTML()+'</section>'
     +'<section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
-    +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you. This preview is read-only and shows only the sections switched on above. The Password Vault is never included.</p>'
+    +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you. This preview is read-only and shows only the sections switched on above. The Password Vault is never included, and debt/budget details stay out unless you share them separately.</p>'
     +(advisors.length?'<p class="coord">Coordinating with: '+esc(advisors.map(function(a){return a.name+" ("+ROLE_LABELS[a.role]+")";}).join(" · "))+'</p>':'')
     +'</section>'
     +(anyShared?'':'<section class="panel"><p class="muted" style="margin:0">Nothing is shared with advisors yet. Switch a section on above to preview exactly what they would see.</p></section>')
@@ -7752,6 +8041,8 @@ function captureForms(){
   if(document.getElementById("provider-name")) ui.providerForm={name:val("provider-name"),kind:val("provider-kind")||"utility"};
   if(document.getElementById("auracall-topic")) ui.auraCallForm={topic:val("auracall-topic"),details:val("auracall-details"),phone:val("auracall-phone"),when:val("auracall-when"),pickTime:val("auracall-pick"),name:val("auracall-name"),consent:document.getElementById("auracall-consent").checked};
   if(document.getElementById("legal-title")) ui.legalForm={person:val("legal-person"),type:val("legal-type"),title:val("legal-title"),date:val("legal-date"),time:val("legal-time"),location:val("legal-location"),caseLabel:val("legal-case"),reminder:val("legal-reminder"),notes:val("legal-notes")};
+  if(document.getElementById("debt-name")) ui.debtForm={name:val("debt-name"),kind:val("debt-kind"),balance:val("debt-balance"),limit:val("debt-limit"),payment:val("debt-payment"),dueDate:val("debt-due"),status:val("debt-status"),source:val("debt-source")};
+  if(document.getElementById("bud-name")) ui.budgetForm={name:val("bud-name"),amount:val("bud-amount"),category:val("bud-cat"),source:val("bud-source")};
   if(document.getElementById("fin-name")) ui.financeForm={kind:val("fin-kind"),name:val("fin-name"),amount:val("fin-amount"),frequency:val("fin-frequency")};
   capturePwForm();
   var _mpd=document.getElementById("meal-prep-details"); if(_mpd) ui.mealPrepOpen=!!_mpd.open;
@@ -7798,7 +8089,7 @@ function executeDelete(c){
   var id=c.id;
   if(c.kind==="reset-client"){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
-    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];state.legalItems=[];state.financeItems=[];state.mealPlan=null;state.shoppingOrders=[];state.priceSemanticsBySource={};ui.mealMsg="";ui.financeEditing=null;ui.financeMsg="";ui.finDoc=null;ui.legalEditing=null;ui.legalMsg="";ui.legalShieldOpen=false;ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
+    state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];state.legalItems=[];state.financeItems=[];state.debts=[];state.budgetItems=[];state.budgetPrefs={income:"",payoffOrder:"utilization",allocation:"",snapshotNote:""};ui.debtEditing=null;ui.budgetEditing=null;ui.statementPreview=null;state.mealPlan=null;state.shoppingOrders=[];state.priceSemanticsBySource={};ui.mealMsg="";ui.financeEditing=null;ui.financeMsg="";ui.finDoc=null;ui.legalEditing=null;ui.legalMsg="";ui.legalShieldOpen=false;ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
       advisorPermissions:{dates:false,paperwork:false,household:false,receipts:false,vault:false,approvals:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
@@ -8121,7 +8412,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),passwordVaultIncluded:false,client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,approvals:state.approvals,approvalRules:state.approvalRules,approvalPrefs:state.approvalPrefs,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,debts:state.debts,budgetItems:state.budgetItems,budgetPrefs:state.budgetPrefs,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,approvals:state.approvals,approvalRules:state.approvalRules,approvalPrefs:state.approvalPrefs,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -8209,6 +8500,31 @@ document.addEventListener("click",function(e){
     if(cand){ ui.financeEditing=null; ui.financeForm={kind:"income",name:cand.name,amount:String(cand.amount),frequency:cand.frequency};
       ui.financeMsg="Loaded from your document — check the number, then tap Add income to save it. Nothing is saved until you do."; render(true); focusForm("fin-amount"); } }
   else if(action==="fin-doc-clear"){ ui.finDoc=null; render(true); }
+  else if(action==="payoff-order"){ budgetPrefs().payoffOrder=el.getAttribute("data-id")==="smallest"?"smallest":"utilization"; render(true); }
+  else if(action==="debt-edit"){ var de=debtList().filter(function(x){return x.id===id;})[0];
+    if(de){ ui.debtEditing=de; ui.debtForm={name:de.name,kind:de.kind,balance:de.balance!=null?String(de.balance):"",limit:de.limit!=null?String(de.limit):"",payment:de.payment!=null?String(de.payment):"",dueDate:de.dueDate||"",status:de.status||"open",source:de.source||""};
+      state.view="dashboard"; state.tab="finance"; render(true); focusForm("debt-name"); } }
+  else if(action==="debt-cancel"){ ui.debtEditing=null; ui.debtForm={}; render(true); }
+  else if(action==="debt-remove"){ var drm=debtList().filter(function(x){return x.id===id;})[0];
+    if(drm&&window.confirm("Remove "+drm.name+" from debt tracking?")){ state.debts=debtList().filter(function(x){return x.id!==id;});
+      logAudit("Debt removed: "+drm.name); ui.debtMsg=drm.name+" removed."; render(true); } }
+  else if(action==="budget-edit"){ var bue=budgetList().filter(function(x){return x.id===id;})[0];
+    if(bue){ ui.budgetEditing=bue; ui.budgetForm={name:bue.name,amount:String(bue.amount),category:bue.category,source:bue.source||""};
+      state.view="dashboard"; state.tab="finance"; render(true); focusForm("bud-name"); } }
+  else if(action==="budget-cancel"){ ui.budgetEditing=null; ui.budgetForm={}; render(true); }
+  else if(action==="budget-remove"){ var brm2=budgetList().filter(function(x){return x.id===id;})[0];
+    if(brm2&&window.confirm("Remove "+brm2.name+" from the monthly budget?")){ state.budgetItems=budgetList().filter(function(x){return x.id!==id;});
+      logAudit("Budget item removed: "+brm2.name); ui.debtMsg=brm2.name+" removed from budget."; render(true); } }
+  else if(action==="stmt-cancel"){ ui.statementPreview=null; render(true); }
+  else if(action==="stmt-confirm"){ var spv=ui.statementPreview;
+    if(spv&&spv.found){ var sname=(val("stmt-name")||spv.name).trim()||spv.name;
+      var exist=debtList().filter(function(x){return haNormName(x.name)===haNormName(sname);})[0];
+      var sp={name:sname,kind:"card",balance:spv.balance,limit:spv.limit,payment:spv.payment,
+        dueDate:spv.dueDate||"",status:"open",source:"Statement upload "+spv.fileName,note:""};
+      if(exist) Object.assign(exist,sp); else state.debts.push(Object.assign({id:nid()},sp));
+      logAudit("Statement confirmed into debt tracker: "+sname);
+      ui.statementPreview=null; ui.debtMsg=sname+" saved to debt tracking from your statement. No card was marked connected.";
+      state.view="dashboard"; state.tab="finance"; render(true); } }
   else if(action==="hh-filter"){ ui.hhFilter=el.getAttribute("data-v"); render(true); }
   else if(action==="hh-area-card"){
     var area=el.getAttribute("data-v");
@@ -8649,6 +8965,24 @@ document.addEventListener("submit",function(e){
     ui.financeEditing=null; ui.financeForm={kind:fp.kind,name:"",amount:"",frequency:"monthly"};
     render(true);
   }
+  else if(kind==="debt"){
+    var dcl=haDebtClean({name:val("debt-name"),kind:val("debt-kind"),balance:val("debt-balance"),
+      limit:val("debt-limit"),payment:val("debt-payment"),dueDate:val("debt-due"),
+      status:val("debt-status"),source:val("debt-source")});
+    if(!dcl){ ui.debtMsg="Name the card or loan and put in a balance, limit, or payment."; render(true); return; }
+    if(ui.debtEditing){ Object.assign(ui.debtEditing,dcl); logAudit("Debt updated: "+dcl.name); ui.debtMsg=dcl.name+" updated."; }
+    else { debtList().push(Object.assign({id:nid()},dcl)); logAudit("Debt added: "+dcl.name); ui.debtMsg=dcl.name+" added to debt tracking."; }
+    ui.debtEditing=null; ui.debtForm={}; render(true); }
+  else if(kind==="budget-item"){
+    var bcl=haBudgetClean({name:val("bud-name"),amount:val("bud-amount"),category:val("bud-cat"),source:val("bud-source")});
+    if(!bcl){ ui.debtMsg="Name the fixed monthly item and put its monthly amount in."; render(true); return; }
+    if(ui.budgetEditing){ Object.assign(ui.budgetEditing,bcl); logAudit("Budget updated: "+bcl.name); ui.debtMsg=bcl.name+" updated."; }
+    else { budgetList().push(Object.assign({id:nid()},bcl)); logAudit("Budget item added: "+bcl.name); ui.debtMsg=bcl.name+" added to the monthly budget."; }
+    ui.budgetEditing=null; ui.budgetForm={}; render(true); }
+  else if(kind==="budget-prefs"){
+    var bpp=budgetPrefs(); bpp.allocation=val("bp-allocation"); bpp.income=val("bp-income");
+    bpp.snapshotNote=val("bp-note"); logAudit("Debt/budget plan numbers saved.");
+    ui.debtMsg="Plan numbers saved. Allocation is a plan only — nothing is paid from here."; render(true); }
   else if(kind==="household"){
     var hf=ui.hhForm;
     if(!hf.title.trim()){ ui.hhMsg="Name it first — a bill, a list, a plan, a task."; render(true); focusForm("hh-title"); return; }
@@ -9122,6 +9456,11 @@ document.addEventListener("change",function(e){
   }
 });
 document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="stmt-file"&&e.target.files&&e.target.files[0]){
+    var sfile=e.target.files[0]; e.target.value=""; captureForms(); stmtHandleFile(sfile);
+  }
+});
+document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="fin-doc-file"&&e.target.files&&e.target.files[0]){
     var ffile=e.target.files[0]; e.target.value=""; captureForms(); finHandleDoc(ffile);
   }
@@ -9310,6 +9649,18 @@ function seedDemo(){
     {id:nid(),kind:"expense",name:"Example — Utilities & phones",amount:340,frequency:"monthly"},
     {id:nid(),kind:"expense",name:"Example — Car insurance",amount:720,frequency:"quarterly"}
   ];
+  state.debts=[
+    {id:nid(),name:"Example — Rewards card",kind:"card",balance:2400,limit:5000,payment:72,dueDate:addDays(t,9),status:"open",source:"Example statement",note:"Example — utilization watched monthly."},
+    {id:nid(),name:"Example — Store card",kind:"card",balance:380,limit:1000,payment:25,dueDate:addDays(t,16),status:"open",source:"Example statement",note:"Example — smallest balance, payoff candidate."},
+    {id:nid(),name:"Example — Personal loan",kind:"loan",balance:6200,limit:null,payment:185,dueDate:addDays(t,21),status:"open",source:"Example",note:"Example — fixed payment."}
+  ];
+  state.budgetItems=[
+    {id:nid(),name:"Example — Rent / mortgage",amount:1850,category:"housing",source:"Example",note:""},
+    {id:nid(),name:"Example — Car insurance",amount:240,category:"insurance",source:"Example",note:""},
+    {id:nid(),name:"Example — Streaming + apps",amount:48,category:"subscriptions",source:"Example",note:""},
+    {id:nid(),name:"Example — Utilities & phones",amount:340,category:"utilities",source:"Example",note:""}
+  ];
+  state.budgetPrefs={income:"5600",payoffOrder:"utilization",allocation:"1000",snapshotNote:"Example snapshot — demo data only."};
   state.legalItems=[
     {id:nid(),person:"Alex Rivera",type:"court",title:"Example — family court date",date:addDays(t,18),time:"09:00",location:"Example County Courthouse",caseLabel:"Example case label",reminder:"7",notes:"Example — bring ID and court papers, arrive early.",status:"open"},
     {id:nid(),person:"Jordan Rivera",type:"filing",title:"Example — document filing deadline",date:addDays(t,9),time:"",location:"",caseLabel:"Example filing",reminder:"3",notes:"Example — signed copy to the Vault before filing.",status:"open"}
