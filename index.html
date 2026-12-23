@@ -385,6 +385,12 @@ legend{font-size:.875rem;font-weight:600;padding:0}
 .demo-banner{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-top:1rem;border:1px solid rgba(201,162,39,.55);background:var(--surface);border-radius:1rem;padding:1rem}
 .demo-banner p{margin:0;font-size:.875rem;color:var(--dim);max-width:44rem}
 .demo-banner strong{color:var(--gold)}
+.crm-toast{position:fixed;right:18px;bottom:18px;z-index:10000;padding:12px 16px;border-radius:8px;font-size:.88rem;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:380px}
+.crm-toast-ok{background:#1f6f43;color:#fff}.crm-toast-bad{background:#9b2c2c;color:#fff}
+.sync-pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid rgba(201,162,39,.55)}
+.sync-pill.ok{background:#1f6f43;color:#fff}.sync-pill.local{background:#9b2c2c;color:#fff}.sync-pill.busy{background:var(--surface);color:var(--gold)}
+.sync-lock{max-width:26rem;margin:4rem auto;padding:2rem;border:1px solid rgba(201,162,39,.55);border-radius:1rem;background:var(--surface);text-align:center}
+.sync-lock input{width:100%;margin:1rem 0;padding:.7rem;border-radius:.5rem}
 .client-banner{border-color:rgba(201,162,39,.8)}
 .client-badge{display:inline-flex;align-items:center;justify-content:center;min-width:2.2rem;height:2.2rem;padding:0 .45rem;border-radius:999px;background:var(--gold);color:#0b1730;font-weight:800;letter-spacing:.06em}
 .wizard{margin-top:1rem;border:1px solid rgba(201,162,39,.55);background:var(--surface);border-radius:1rem;padding:1.1rem}
@@ -844,8 +850,16 @@ var OWNER_MODE = (function(){
     return /(?:^|[?&#/])owner=1(?:&|$)/.test(window.location.hash||"");
   }catch(_){ return CLIENT_MODE; }
 })();
-var DEMO_MODE = !OWNER_MODE;
-var STORAGE_KEY = CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase()+":v1" : (OWNER_MODE ? "heartaura:owner:v1" : null);
+var CC_HOST = (function(){ var h=(window.location.hostname||"").toLowerCase();
+  return h.indexOf("comcenter.")===0||h==="localhost"||h==="127.0.0.1"; })();
+/* Command Center Demo Mode: show the labeled example household only, write
+   nothing, never touch the real household or the encrypted shared file. */
+var CC_DEMO = !!(OWNER_MODE&&!CLIENT_MODE&&CC_HOST&&(function(){ try{return localStorage.getItem("hag_demo_mode_v1")==="1";}catch(_){return false;} })());
+var DEMO_MODE = !OWNER_MODE||CC_DEMO;
+var STORAGE_KEY = CC_DEMO ? null : (CLIENT_MODE ? "heartaura:client:"+CLIENT_INITIALS.toLowerCase()+":v1" : (OWNER_MODE ? "heartaura:owner:v1" : null));
+/* Encrypted shared save (Command Center pattern) is owner-only on the
+   Command Center host. Public site and client mode can never activate it. */
+var SYNC_ACTIVE = !!(OWNER_MODE&&!CLIENT_MODE&&!CC_DEMO&&CC_HOST);
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
@@ -873,7 +887,7 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
@@ -901,18 +915,177 @@ function storageBannerHTML(){
   if(_storageWarning) h+='<div class="demo-banner" role="alert"><p><strong>Saved data could not be read.</strong> '
     +esc(_storageWarning)+'</p><div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="storage-start-fresh">Keep the backup and start fresh</button></div></div>';
   if(_saveError) h+='<div class="demo-banner" role="alert"><p><strong>Not saved.</strong> '+esc(_saveError)+'</p></div>';
+  if(SYNC_ACTIVE&&!ui.syncLocked){
+    var pill=ui.syncStatus==="synced"?'<span class="sync-pill ok">Synced — encrypted</span>'
+      :ui.syncStatus==="saving"?'<span class="sync-pill busy">Saving…</span>'
+      :ui.syncStatus==="local"?'<span class="sync-pill local">Local only — this browser</span>'
+      :'<span class="sync-pill busy">Checking shared save…</span>';
+    h+='<div class="demo-banner" role="note"><p>'+pill+(ui.syncMsg?' <strong>'+esc(ui.syncMsg)+'</strong>':'')+'</p>';
+    if(ui.syncMigration) h+='<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="sync-first-save">Save my household to the shared file</button></div>';
+    else if(ui.syncStatus==="local") h+='<div class="btnrow2"><button type="button" class="btn-ghostw-sm" data-action="sync-retry">Try shared save again</button></div>';
+    h+='</div>';
+  }
   return h;
+}
+/* ---------------- Household payload, import validation, encrypted shared save ----------------
+   Owner mode on the Command Center host saves like the rest of the Command
+   Center (Grok's pattern): the household lives in the encrypted shared file
+   data/secure/heartaura.enc.json, unlocked by the host sign-in password;
+   edits re-encrypt and commit through the GitHub Contents API with the save
+   key saved in this browser; green banner = truly saved, red = this browser
+   only. Public demo and client mode never activate any of this. The Password
+   Vault is never part of this payload. */
+/* HA-SYNC-PURE-START */
+var HA_COLLECTIONS=["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
+function haCanonical(v){
+  if(Array.isArray(v)) return "["+v.map(haCanonical).join(",")+"]";
+  if(v&&typeof v==="object") return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+haCanonical(v[k]);}).join(",")+"}";
+  return JSON.stringify(v==null?null:v);
+}
+function haStripVolatile(doc){
+  var c=JSON.parse(JSON.stringify(doc||{})); delete c.ts; delete c.exportedAt;
+  HA_COLLECTIONS.concat(["customHolidays"]).forEach(function(k){ (c[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); });
+  if(c.business&&Array.isArray(c.business.items)) c.business.items.forEach(function(r){delete r.updatedAt;});
+  if(c.mealPlan){ ["shopping","chores"].forEach(function(k){ (c.mealPlan[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); }); }
+  return c;
+}
+function haRecTs(r){ var t=r&&(r.updatedAt||r.ts); var n=typeof t==="number"?t:Date.parse(t||""); return isNaN(n)?0:n; }
+function haMergeCollection(local,remote,dead,keyOf){
+  var byKey={}, order=[];
+  function put(r,force){
+    if(!r||typeof r!=="object") return; var k=keyOf(r); if(k==null||dead[k]) { if(k!=null) delete byKey[k]; return; }
+    var prev=byKey[k];
+    if(!prev){ byKey[k]=r; order.push(k); }
+    else if(force||haRecTs(r)>=haRecTs(prev)) byKey[k]=r;
+  }
+  (remote||[]).forEach(function(r){put(r,false);});
+  (local||[]).forEach(function(r){put(r,false);});
+  Object.keys(dead||{}).forEach(function(k){ delete byKey[k]; });
+  return order.filter(function(k){return byKey[k];}).map(function(k){return byKey[k];});
+}
+function haMergeDocs(local,remote){
+  if(!remote||typeof remote!=="object") return local;
+  var out=Object.assign({},remote,local), tomb={};
+  [remote.__deleted,local.__deleted].forEach(function(src){
+    Object.keys(src||{}).forEach(function(coll){ tomb[coll]=tomb[coll]||{};
+      Object.keys(src[coll]||{}).forEach(function(id){ tomb[coll][id]=Math.max(tomb[coll][id]||0,src[coll][id]||0); }); });
+  });
+  if(Object.keys(tomb).length) out.__deleted=tomb;
+  HA_COLLECTIONS.forEach(function(k){
+    if(Array.isArray(local[k])||Array.isArray(remote[k]))
+      out[k]=haMergeCollection(local[k]||[],remote[k]||[],tomb[k]||{},function(r){return r.id;});
+  });
+  out.customHolidays=haMergeCollection(local.customHolidays||[],remote.customHolidays||[],tomb.customHolidays||{},function(r){return r.key;});
+  var lb=(local.business&&local.business.items)||[], rb=(remote.business&&remote.business.items)||[];
+  out.business={name:(local.business&&local.business.name)||(remote.business&&remote.business.name)||"",
+    items:haMergeCollection(lb,rb,tomb.businessItems||{},function(r){return r.id;})};
+  if(local.mealPlan||remote.mealPlan){
+    out.mealPlan=Object.assign({},remote.mealPlan||{},local.mealPlan||{});
+    ["shopping","chores"].forEach(function(k){
+      out.mealPlan[k]=haMergeCollection((local.mealPlan&&local.mealPlan[k])||[],(remote.mealPlan&&remote.mealPlan[k])||[],
+        tomb["mealPlan."+k]||{},function(r){return r.id;});
+    });
+  }
+  return out;
+}
+function haValidateValue(v,depth){
+  if(depth>12) throw new Error("file is nested too deeply");
+  if(v===null||typeof v==="boolean") return v;
+  if(typeof v==="number"){ if(!isFinite(v)) throw new Error("file contains an invalid number"); return v; }
+  if(typeof v==="string"){
+    if(v.length>20000) throw new Error("file contains an oversized text field");
+    if(/<\s*\/?\s*[a-z][^>]*>/i.test(v)||/javascript\s*:/i.test(v)||/data\s*:\s*text\/html/i.test(v))
+      throw new Error("file contains markup, which HeartAura never accepts in household data");
+    return v;
+  }
+  if(Array.isArray(v)){ if(v.length>5000) throw new Error("file contains an oversized list");
+    return v.map(function(x){return haValidateValue(x,depth+1);}); }
+  if(v&&typeof v==="object"){
+    var out={}, keys=Object.keys(v);
+    if(keys.length>200) throw new Error("file contains an oversized record");
+    keys.forEach(function(k){
+      if(k==="__proto__"||k==="constructor"||k==="prototype") throw new Error("file contains a forbidden field");
+      out[k]=haValidateValue(v[k],depth+1);
+    });
+    return out;
+  }
+  throw new Error("file contains an unsupported value");
+}
+function validateHouseholdImport(d){
+  if(!d||typeof d!=="object"||Array.isArray(d)) throw new Error("choose a HeartAura export file");
+  var clean=haValidateValue(d,0);
+  HA_COLLECTIONS.concat(["customHolidays"]).forEach(function(k){
+    if(clean[k]!=null&&!Array.isArray(clean[k])) throw new Error(k+" must be a list");
+    (clean[k]||[]).forEach(function(r){ if(!r||typeof r!=="object"||Array.isArray(r)) throw new Error(k+" contains an invalid record"); });
+  });
+  ["client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted"].forEach(function(k){
+    if(clean[k]!=null&&(typeof clean[k]!=="object"||Array.isArray(clean[k]))) throw new Error(k+" is invalid");
+  });
+  if(clean.business&&clean.business.items!=null&&!Array.isArray(clean.business.items)) throw new Error("business items must be a list");
+  var known=HA_COLLECTIONS.concat(["customHolidays","client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","ts","v","exportedAt","passwordVault","passwordVaultIncluded","auditLog"]);
+  if(!known.some(function(k){return clean[k]!=null;})) throw new Error("choose a HeartAura export file");
+  if(Array.isArray(clean.auditLog)&&!Array.isArray(clean.audit)) clean.audit=clean.auditLog;
+  delete clean.passwordVault; /* vault moves only via its encrypted backup */
+  return clean;
+}
+/* HA-SYNC-PURE-END */
+var _syncDeleted={}, _syncPrev=null, _syncLastCommitted=null, _syncTimer=null,
+    _syncSaving=false, _syncRemoteExists=false, _syncReady=false, _syncNoTokenToasted=false;
+function householdPayload(){
+  return {v:1,ts:Date.now(),client:state.client,dates:state.dates,paperwork:state.paperwork,
+    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,
+    holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,
+    business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,
+    familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,
+    legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,
+    priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,
+    receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
+    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit.slice(0,500),
+    __deleted:_syncDeleted};
+}
+function applyHouseholdDoc(d){
+  HA_COLLECTIONS.forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
+  if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
+  if(d.mealPlan&&typeof d.mealPlan==="object") state.mealPlan=d.mealPlan;
+  if(d.priceSemanticsBySource&&typeof d.priceSemanticsBySource==="object") state.priceSemanticsBySource=d.priceSemanticsBySource;
+  if(d.alertPrefs&&typeof d.alertPrefs==="object") state.alertPrefs=Object.assign(state.alertPrefs,d.alertPrefs);
+  if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
+  if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
+  if(d.client&&typeof d.client==="object") state.client=Object.assign(state.client,d.client);
+  if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
+  if(d.__deleted&&typeof d.__deleted==="object") _syncDeleted=d.__deleted;
+}
+function syncStampChanges(payload){
+  if(!_syncPrev){ _syncPrev=JSON.parse(JSON.stringify(payload)); return; }
+  var now=Date.now();
+  function diff(coll,cur,prev,keyOf){
+    var prevBy={}; (prev||[]).forEach(function(r){ if(r&&typeof r==="object") prevBy[keyOf(r)]=r; });
+    var curKeys={};
+    (cur||[]).forEach(function(r){ if(!r||typeof r!=="object") return; var k=keyOf(r); curKeys[k]=true;
+      var p=prevBy[k];
+      if(!p||haCanonical(haStripVolatile({x:[r]}))!==haCanonical(haStripVolatile({x:[p]}))) r.updatedAt=now;
+      if(_syncDeleted[coll]) delete _syncDeleted[coll][k];
+    });
+    Object.keys(prevBy).forEach(function(k){ if(!curKeys[k]){
+      _syncDeleted[coll]=_syncDeleted[coll]||{}; _syncDeleted[coll][k]=now; } });
+  }
+  HA_COLLECTIONS.forEach(function(k){ diff(k,payload[k],_syncPrev[k],function(r){return r.id;}); });
+  diff("customHolidays",payload.customHolidays,_syncPrev.customHolidays,function(r){return r.key;});
+  diff("businessItems",payload.business&&payload.business.items,_syncPrev.business&&_syncPrev.business.items,function(r){return r.id;});
+  ["shopping","chores"].forEach(function(k){
+    diff("mealPlan."+k,payload.mealPlan&&payload.mealPlan[k],_syncPrev.mealPlan&&_syncPrev.mealPlan[k],function(r){return r.id;});
+  });
+  payload.__deleted=_syncDeleted;
+  _syncPrev=JSON.parse(JSON.stringify(payload));
 }
 function saveClient(){
   if(!STORAGE_KEY||_storageBlocked) return;
-  var payload=JSON.stringify({v:1,client:state.client,dates:state.dates,paperwork:state.paperwork,
-    household:state.household,people:state.people,documents:state.documents,leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,
-    receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
-    holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit.slice(0,500)});
+  var payloadObj=householdPayload();
+  if(SYNC_ACTIVE) syncStampChanges(payloadObj);
+  var payload=JSON.stringify(payloadObj);
   try{ localStorage.setItem(STORAGE_KEY,payload);
     if(_saveError){ _saveError=""; setTimeout(function(){render(true);},0); }
   }catch(_){
-    /* Likely quota: trim the audit log and retry once before giving up. */
     try{ state.audit=state.audit.slice(0,100);
       var p2=JSON.parse(payload); p2.audit=state.audit;
       localStorage.setItem(STORAGE_KEY,JSON.stringify(p2));
@@ -923,25 +1096,18 @@ function saveClient(){
         setTimeout(function(){render(true);},0); }
     }
   }
+  if(SYNC_ACTIVE&&_syncReady) syncScheduleSave();
 }
 function loadClient(){
   if(!STORAGE_KEY) return false;
   var raw=null;
-  try{ raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false; var d=JSON.parse(raw);
-    ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
-    if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
-    if(d.mealPlan&&typeof d.mealPlan==="object") state.mealPlan=d.mealPlan;
-    if(d.priceSemanticsBySource&&typeof d.priceSemanticsBySource==="object") state.priceSemanticsBySource=d.priceSemanticsBySource;
-    if(d.alertPrefs&&typeof d.alertPrefs==="object") state.alertPrefs=Object.assign(state.alertPrefs,d.alertPrefs);
-    if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
-    if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
-    if(d.client) state.client=Object.assign(state.client,d.client);
-    if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
+  try{ raw=localStorage.getItem(STORAGE_KEY); if(!raw) return false;
+    var d=validateHouseholdImport(JSON.parse(raw));
+    applyHouseholdDoc(d);
     repairIds();
+    _syncPrev=JSON.parse(JSON.stringify(householdPayload()));
     return true;
   }catch(_){
-    /* Never overwrite unreadable saved data: back the raw value up and
-       block saving until the user chooses to start fresh. */
     if(raw){ try{ if(!localStorage.getItem(STORAGE_KEY+":corrupt-backup"))
       localStorage.setItem(STORAGE_KEY+":corrupt-backup",raw); }catch(__){} }
     _storageBlocked=true;
@@ -949,6 +1115,188 @@ function loadClient(){
     return false;
   }
 }
+function syncToast(msg,ok){
+  var el=document.getElementById("haSyncToast");
+  if(!el){ el=document.createElement("div"); el.id="haSyncToast"; document.body.appendChild(el); }
+  el.className="crm-toast "+(ok?"crm-toast-ok":"crm-toast-bad");
+  el.textContent=msg; el.style.display="block";
+  clearTimeout(el._t); el._t=setTimeout(function(){el.style.display="none";},ok?3500:8000);
+}
+function syncToken(){ try{return localStorage.getItem("hag_crm_gh_token_v1")||"";}catch(_){return "";} }
+function syncCounts(doc){
+  var bills=(doc.household||[]).filter(function(x){return x.status==="open";});
+  var total=bills.reduce(function(a,x){return a+(Number(x.amount)||0);},0);
+  return (doc.familyMembers||[]).length+" family member(s), "+bills.length+" open bill(s) totaling $"+total.toFixed(2)+", "+(doc.dates||[]).length+" tracked date(s)";
+}
+function syncLocalNonEmpty(doc){
+  return HA_COLLECTIONS.some(function(k){return (doc[k]||[]).length>0;})||(doc.customHolidays||[]).length>0;
+}
+function syncScheduleSave(){
+  if(ui.syncMigration) return; /* explicit first save only */
+  clearTimeout(_syncTimer);
+  _syncTimer=setTimeout(function(){ syncSaveRemote(false); },1000);
+}
+function syncGh(path,opts){
+  opts=opts||{};
+  return fetch("https://api.github.com"+path,Object.assign({},opts,{cache:"no-store",headers:Object.assign({
+    Accept:"application/vnd.github+json",Authorization:"Bearer "+syncToken(),"X-GitHub-Api-Version":"2022-11-28"},
+    opts.body?{"Content-Type":"application/json"}:{})})).then(function(res){
+    if(!res.ok){ var e=new Error("GitHub "+res.status); e.status=res.status; throw e; }
+    return res.json();
+  });
+}
+function syncB64ToUtf8(b64){ return new TextDecoder().decode(hagB64ToBytes(String(b64).replace(/\s/g,""))); }
+function syncUtf8ToB64(str){ return hagBytesToB64(new TextEncoder().encode(str)); }
+function syncFetchRemote(){
+  /* Returns {doc,sha} or {doc:null,sha:null} when the file does not exist yet. */
+  return syncGh("/repos/jonray757-hue/hag-comcenter/contents/data/secure/heartaura.enc.json?ref=main")
+    .then(function(jf){ return hagDecryptJSON(JSON.parse(syncB64ToUtf8(jf.content)))
+      .then(function(doc){ return {doc:validateHouseholdImport(doc),sha:jf.sha}; }); })
+    .catch(function(e){ if(e.status===404) return {doc:null,sha:null}; throw e; });
+}
+function syncSaveRemote(manual){
+  if(!SYNC_ACTIVE||_syncSaving) return Promise.resolve(false);
+  var local=householdPayload();
+  var canon=haCanonical(haStripVolatile(local));
+  if(!manual&&_syncLastCommitted&&canon===_syncLastCommitted){
+    if(ui.syncStatus!=="synced"){ ui.syncStatus="synced"; ui.syncMsg=""; render(true); }
+    return Promise.resolve(true);
+  }
+  if(!syncToken()){
+    ui.syncStatus="local";
+    ui.syncMsg="Kept in this browser only — paste your save key once in Command Center Clients ▸ Set up saving so this browser can save for real.";
+    if(manual||!_syncNoTokenToasted){ _syncNoTokenToasted=true;
+      syncToast("HeartAura kept in this browser only — set up saving in Command Center Clients to sync.",false); }
+    render(true); return Promise.resolve(false);
+  }
+  _syncSaving=true; ui.syncStatus="saving"; render(true);
+  var attempt=function(n){
+    return syncFetchRemote().then(function(remote){
+      var merged=remote.doc?haMergeDocs(local,remote.doc):local;
+      merged.ts=Date.now();
+      if(remote.doc&&haCanonical(haStripVolatile(merged))===haCanonical(haStripVolatile(remote.doc))){
+        return {merged:remote.doc,created:false,unchanged:true};
+      }
+      return hagEncryptJSON(merged).then(function(blob){
+        var body={message:"Command Center: HeartAura household",
+          content:syncUtf8ToB64(JSON.stringify(blob)+"\n"),branch:"main"};
+        if(remote.sha) body.sha=remote.sha;
+        return syncGh("/repos/jonray757-hue/hag-comcenter/contents/data/secure/heartaura.enc.json",
+          {method:"PUT",body:JSON.stringify(body)})
+          .then(function(){ return {merged:merged,created:!remote.doc,unchanged:false}; });
+      });
+    }).catch(function(e){
+      if(e.status===409&&n===0) return attempt(1); /* re-fetch, re-merge, retry once */
+      throw e;
+    });
+  };
+  return attempt(0).then(function(result){
+    _syncSaving=false; _syncRemoteExists=true; ui.syncMigration=false;
+    applyHouseholdDoc(result.merged); repairIds();
+    _syncPrev=JSON.parse(JSON.stringify(householdPayload()));
+    _syncLastCommitted=haCanonical(haStripVolatile(result.merged));
+    try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(householdPayload())); }catch(_){}
+    if(window.HAG_SECURE) window.HAG_SECURE.heartaura=result.merged;
+    ui.syncStatus="synced"; ui.syncMsg="Shared file: "+syncCounts(result.merged)+".";
+    syncToast("HeartAura saved (encrypted). Chrome and Safari will see it.",true);
+    render(true);
+    return true;
+  }).catch(function(e){
+    _syncSaving=false; ui.syncStatus="local";
+    ui.syncMsg="Shared save failed ("+(e.message||"network")+"). Your change is kept in this browser — nothing was overwritten.";
+    syncToast("HeartAura kept in this browser; shared save failed ("+(e.message||"network")+").",false);
+    render(true);
+    return false;
+  });
+}
+function syncFirstSave(){
+  ui.syncMsg="Saving your household to the shared file — currently "+syncCounts(householdPayload())+".";
+  render(true);
+  syncSaveRemote(true).then(function(ok){
+    if(!ok) return;
+    /* Verify by re-fetching and decrypting the shared file. */
+    return syncFetchRemote().then(function(remote){
+      if(remote.doc){ ui.syncMsg="Verified in the shared file: "+syncCounts(remote.doc)+". Safari will see this household at sign-in.";
+        syncToast("Household saved to the shared file and verified.",true); render(true); }
+    }).catch(function(){ /* save already confirmed; verification is best-effort */ });
+  });
+}
+function syncAfterUnlock(){
+  return fetch("../data/secure/heartaura.enc.json?t="+Date.now(),{cache:"no-store"})
+    .then(function(res){
+      if(res.status===404) return null;
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      return res.json().then(function(blob){ return hagDecryptJSON(blob); })
+        .then(function(doc){ return validateHouseholdImport(doc); });
+    })
+    .then(function(remote){
+      ui.syncLocked=false; ui.syncChecking=false; _syncReady=true;
+      var local=householdPayload();
+      if(remote){
+        _syncRemoteExists=true;
+        var merged=syncLocalNonEmpty(local)?haMergeDocs(local,remote):remote;
+        applyHouseholdDoc(merged); repairIds();
+        (state.calendarEvents||[]).forEach(syncCalendarToRadar);
+        (state.legalItems||[]).forEach(syncLegalToRadar);
+        syncLifeGraphFromFamily();
+        _syncPrev=JSON.parse(JSON.stringify(householdPayload()));
+        _syncLastCommitted=haCanonical(haStripVolatile(remote));
+        ui.syncStatus="synced"; ui.syncMsg="Shared file loaded: "+syncCounts(remote)+".";
+        render(true);
+        /* Push any unsaved local edits from this browser. */
+        if(haCanonical(haStripVolatile(householdPayload()))!==_syncLastCommitted) syncScheduleSave();
+      }else if(syncLocalNonEmpty(local)){
+        ui.syncMigration=true; ui.syncStatus="local";
+        ui.syncMsg="Your HeartAura household ("+syncCounts(local)+") is only in this browser. Save it to your Command Center file so Safari and your other devices see it.";
+        render(true);
+      }else{
+        ui.syncStatus="local";
+        ui.syncMsg="No shared HeartAura file yet — your first change creates it (green banner confirms).";
+        render(true);
+      }
+    })
+    .catch(function(e){
+      /* Corrupt/unreadable shared file: keep local copy, never overwrite blind. */
+      ui.syncLocked=false; ui.syncChecking=false; _syncReady=true; ui.syncStatus="local";
+      ui.syncMsg="The shared HeartAura file could not be read ("+(e.message||"error")+"). Showing this browser's copy; nothing was overwritten.";
+      syncToast("Shared HeartAura file could not be read — showing this browser's copy.",false);
+      render(true);
+    });
+}
+function syncUnlockFromForm(){
+  var input=document.getElementById("ha-sync-pw");
+  var pw=input?input.value:""; if(!pw||typeof hagUnlockWithPassword!=="function") return;
+  ui.syncChecking=true; ui.syncLockErr=""; render(true);
+  hagUnlockWithPassword(pw).then(function(key){
+    if(!key){ ui.syncChecking=false; ui.syncLockErr="Incorrect password."; render(true); return; }
+    return hagLoadSecureData(key).then(syncAfterUnlock);
+  }).catch(function(){ ui.syncChecking=false; ui.syncLockErr="Could not unlock — try again."; render(true); });
+}
+function initSync(){
+  ui.syncLocked=true; ui.syncChecking=true; ui.syncStatus="";
+  var script=document.createElement("script");
+  script.src="../host-auth.js";
+  script.onload=function(){
+    hagSessionKey().then(function(key){
+      if(key) return hagLoadSecureData(key).then(syncAfterUnlock);
+      ui.syncChecking=false; render(true); /* password form */
+    }).catch(function(){ ui.syncChecking=false; render(true); });
+  };
+  script.onerror=function(){
+    ui.syncLocked=false; ui.syncChecking=false; _syncReady=false; ui.syncStatus="local";
+    ui.syncMsg="Shared-save sign-in could not load — showing this browser's copy only.";
+    render(true);
+  };
+  document.head.appendChild(script);
+  /* If Command Center Demo Mode toggles while this tab is open, reload into
+     the correct mode so real data never shows during a demo. */
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState!=="visible") return;
+    var demo=false; try{demo=localStorage.getItem("hag_demo_mode_v1")==="1";}catch(_){}
+    if(demo!==CC_DEMO) window.location.reload();
+  });
+}
+
 var CAL_ADD_KEY = STORAGE_KEY ? STORAGE_KEY+":cal-add-open" : null;
 function loadCalAddOpen(){
   if(!OWNER_MODE || !CAL_ADD_KEY) return;
@@ -1484,7 +1832,9 @@ function overviewHTML(){
     +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="dates">Add a date</button>'
     +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="paperwork">Paperwork inbox</button>'
     +'<button type="button" class="btn-ghostw-sm" data-action="tab" data-tab="household">Household board</button>'
-    +'<button type="button" class="btn-ghostw-sm" data-action="export">Export my data</button></div></section>';
+    +'<button type="button" class="btn-ghostw-sm" data-action="export">Export my data</button>'
+    +(DEMO_MODE?'':'<label class="btn-ghostw-sm" style="cursor:pointer">Import my data<input id="owner-import" type="file" accept="application/json,.json" hidden></label>')
+    +'</div></section>';
 
   var next=watching.slice(0,3);
   h+='<section aria-label="Next on the radar"><div class="sec-head"><h2 class="serif dsec">Next on the radar</h2>'
@@ -1790,7 +2140,7 @@ function museOnboardingHTML(){
    inbox. Messages land in HighLevel Conversations and route to Aura
    for an approved reply only. */
 var AURA_LIVE_WIDGET_ID="6b2a14c8d600373a2e89dc3b";
-var AURA_LIVE_ENABLED=(OWNER_MODE&&!CLIENT_MODE);
+var AURA_LIVE_ENABLED=(OWNER_MODE&&!CLIENT_MODE&&!CC_DEMO);
 function auraLiveHTML(){
   if(!AURA_LIVE_ENABLED) return "";
   return '<div class="hold-banner" style="margin:1rem 0"><div><p class="hb-kicker">Message Aura live (beta)</p>'
@@ -5148,7 +5498,7 @@ ui.pwMsg=""; ui.pwErr=""; ui.pwSearch=""; ui.pwEditingId=null; ui.pwRevealed={};
 ui.pwForm={site:"",username:"",password:"",url:"",category:"Other",notes:""};
 ui.pwGen={length:20,upper:true,lower:true,digits:true,symbols:true,ambiguous:false};
 ui.pwGenerated=""; ui.pwBusy=false;
-function pwEnabled(){ return OWNER_MODE&&!CLIENT_MODE; }
+function pwEnabled(){ return OWNER_MODE&&!CLIENT_MODE&&!CC_DEMO; }
 function pwStorageKey(){ return pwEnabled()?"heartaura:owner:password-vault:v1":null; }
 function pwHiddenKey(){ return pwEnabled()?"heartaura:owner:password-vault:hidden":null; }
 function pwTabHidden(){
@@ -5993,6 +6343,17 @@ function rollForward(item){
 
 /* ---------------- Render + events ---------------- */
 function render(keepScroll){
+  if(ui.syncLocked){
+    document.getElementById("app").innerHTML='<main class="wrap"><section class="sync-lock" aria-label="HeartAura sign in">'
+      +'<div style="font-size:2rem;margin-bottom:12px">🔒</div><h1 class="serif">HeartAura</h1>'
+      +'<p class="muted">'+(ui.syncChecking?'Unlocking your household…':'Enter your Command Center password to open your household.')+'</p>'
+      +(ui.syncChecking?'':'<label class="sr-only" for="ha-sync-pw">Password</label><input type="password" id="ha-sync-pw" placeholder="Password" autocomplete="current-password">'
+        +'<button type="button" class="btn-gold" data-action="sync-unlock">Enter</button>')
+      +(ui.syncLockErr?'<p role="alert" style="color:#e08a8a">'+esc(ui.syncLockErr)+'</p>':'')
+      +'</section></main>';
+    var _pw=document.getElementById("ha-sync-pw"); if(_pw) _pw.focus();
+    return;
+  }
   if(pwSession.key&&state.tab!=="passwords") pwLock("nav",false);
   var y=window.scrollY;
   /* Q15 H1: preserve keyboard/SR focus across the innerHTML swap, keyed by
@@ -6228,6 +6589,7 @@ function executeDelete(c){
   }
 }
 document.addEventListener("keydown",function(e){
+  if(e.target&&e.target.id==="ha-sync-pw"&&e.key==="Enter"){ e.preventDefault(); syncUnlockFromForm(); return; }
   if(e.key==="Escape"&&ui.confirmDelete){ ui.confirmDelete=null; render(true); }
   else if(e.key==="Escape"&&ui.connModal){ ui.connModal=null; render(true);
     var _tile=document.querySelector('[data-action="conn-open"]'); if(_tile) _tile.focus(); }
@@ -6383,6 +6745,9 @@ document.addEventListener("click",function(e){
     if(q){ ui.auraChat.push({from:"you",text:q[1]}); ui.auraChat.push({from:"aura",text:q[2],tab:q[3],cta:q[4]}); } render(true); }
   else if(action==="audit"){ ui.auditAnswers[Number(el.getAttribute("data-i"))]=el.getAttribute("data-v")==="yes"; render(true); }
   else if(action==="plan"){ ui.plan=el.getAttribute("data-plan"); render(true); }
+  else if(action==="sync-unlock"){ syncUnlockFromForm(); }
+  else if(action==="sync-first-save"){ syncFirstSave(); }
+  else if(action==="sync-retry"){ syncSaveRemote(true); }
   else if(action==="export"){
     if(!window.confirm("This file contains your household’s exact numbers and phone numbers. Store it like a bank statement — never email it unencrypted. Receipt photos and the Password Vault are NOT included — export the vault’s encrypted backup separately from Password Vault. Export now?")) return;
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),passwordVaultIncluded:false,client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
@@ -7163,27 +7528,23 @@ document.addEventListener("change",function(e){
     state.client.advisorPermissions[e.target.getAttribute("data-perm")]=e.target.checked;
     ui.clientMsg="Advisor permissions saved."; render(true); return;
   }
-  if(e.target&&e.target.id==="client-import"&&e.target.files&&e.target.files[0]){
-    if(e.target.files[0].size>5*1024*1024){ ui.clientMsg="That file is too large to be a HeartAura export."; render(true); return; }
+  if(e.target&&(e.target.id==="client-import"||e.target.id==="owner-import")&&e.target.files&&e.target.files[0]){
+    var _impFile=e.target.files[0]; e.target.value="";
+    if(_impFile.size>5*1024*1024){ ui.clientMsg="That file is too large to be a HeartAura export."; render(true); return; }
     var reader=new FileReader();
-    reader.onload=function(){ try{ var d=JSON.parse(reader.result);
+    reader.onload=function(){ try{
+      var d=validateHouseholdImport(JSON.parse(reader.result));
       var _counts=["dates","paperwork","household","people","receipts","financeItems"].map(function(k){return k+": "+(Array.isArray(d[k])?d[k].length:0);}).join(", ");
       if(!window.confirm("Replace current dashboard data with this file ("+_counts+")? Export first if you need a copy of what is here now.")){ ui.clientMsg="Import cancelled — nothing changed."; render(true); return; }
-      if(Array.isArray(d.audit)) d.audit=d.audit.map(function(a){return Object.assign({},a,{message:"[imported] "+(a&&a.message||"")});});
-      ["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"].forEach(function(k){ if(Array.isArray(d[k])) state[k]=d[k]; });
-      if(d.connections&&typeof d.connections==="object") state.connections=d.connections;
-    if(d.mealPlan&&typeof d.mealPlan==="object") state.mealPlan=d.mealPlan;
-    if(d.priceSemanticsBySource&&typeof d.priceSemanticsBySource==="object") state.priceSemanticsBySource=d.priceSemanticsBySource;
-      if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
-      if(d.client) state.client=Object.assign(state.client,d.client);
-      if(CLIENT_INITIALS) state.client.initials=CLIENT_INITIALS;
+      if(Array.isArray(d.audit)) d.audit=d.audit.map(function(a){return Object.assign({},a,{message:"[imported] "+(a.message||"")});});
+      applyHouseholdDoc(d);
       repairIds();
       (state.calendarEvents||[]).forEach(syncCalendarToRadar);
       (state.legalItems||[]).forEach(syncLegalToRadar);
       syncLifeGraphFromFamily();
-      ui.clientMsg="Import complete."+((d.passwordVault||d.passwordVaultIncluded)?" Password Vault data in that file was ignored — use the vault’s encrypted backup import instead.":""); logAudit("Client data imported."); render(true);
-    }catch(_){ ui.clientMsg="Import failed — choose a Heartaura export file."; render(true); } };
-    reader.readAsText(e.target.files[0]);
+      ui.clientMsg="Import complete."+((d.passwordVault||d.passwordVaultIncluded)?" Password Vault data in that file was ignored — use the vault’s encrypted backup import instead.":""); logAudit("Household data imported."); render(true);
+    }catch(err){ ui.clientMsg="Import rejected — "+(err&&err.message?err.message:"choose a HeartAura export file."); render(true); } };
+    reader.readAsText(_impFile);
   }
 });
 document.addEventListener("change",function(e){
@@ -7524,6 +7885,7 @@ else { var _loaded=loadClient(); loadCalAddOpen();
   } }
 
 applyDeepLink();
+if(SYNC_ACTIVE) initSync();
 render();
 </script>
 </body>
