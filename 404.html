@@ -719,7 +719,7 @@ var FEATURES=[
  {id:"meal-prep",name:"Meal Prep & Plans",tab:"meals",blurb:"Weekly dinner plan around people, budget, allergies, and favorites — shopping list written for you, tied to the Instacart/DoorDash audit, plus a simple optional chore chart.",cta:"Plan my week"},
  {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
  {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
- {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, renewals, and callback-ready — email, SMS, push, or a call from Aura, on your lead times.",cta:"Set my alerts"},
+ {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, and renewals — in-app alerts on your lead times, plus browser notifications while HeartAura is open if you allow them. Email, SMS, and Call from Aura are not connected yet.",cta:"Set my alerts"},
  {id:"finance",name:"Finance — In, Out, What's Left",tab:"finance",blurb:"Simple monthly money: income in, expenses out, what's left — type the numbers or upload a paystub, tax return, or bank statement.",cta:"Open Finance"},
  {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
  {id:"password-vault",name:"Password Vault",tab:"passwords",blurb:"Prototype: passwords encrypted in this browser behind one master password — never in Advisor View or household export. Client accounts + encrypted sync come before client use.",cta:"Open Password Vault"},
@@ -864,7 +864,7 @@ var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
   receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[], alerts:[],
-  alertPrefs:{channels:{email:true,sms:true,push:false,call:false},
+  alertPrefs:{channels:{email:false,sms:false,push:false,call:false},
     categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
     leadTimes:{"180d":true,"90d":true,"30d":true,"7d":true,"1d":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"},
   client:{initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
@@ -1587,13 +1587,13 @@ function landingHTML(){
 
   h+='<section class="band"><div class="wrap block"><h2 class="serif sec">Aura prepares. You approve.</h2><ol class="steps">'
     + [["1 · Tell Aura once","Add a bill, a shopping need, a holiday plan, a date, or a form. Aura files it against the right person, account, and deadline."],
-       ["2 · Aura does the legwork","Checklists, drafts, call scripts, countdowns at 180 / 90 / 30 / 7 days — prepared before the date can hurt you."],
+       ["2 · Aura does the legwork","Checklists, drafts, call scripts, countdowns at 180 / 90 / 30 / 7 / 1 days for renewals, legal, capital, and documents, 30 / 7 / 1 days for bills and family dates, plus due-today and overdue — prepared before the date can hurt you."],
        ["3 · You stay in command","Aura prepares; you approve — pilot requests queue in this browser. Key actions are logged on this device. Your dashboard data exports anytime."]]
       .map(function(s){return '<li><h3>'+esc(s[0])+'</h3><p>'+esc(s[1])+'</p></li>';}).join("")
     +'</ol></div></section>';
 
   h+='<section class="wrap block"><h2 class="serif sec">Built for the moments life turns</h2>'
-    +'<p class="sub">Template packs load the right clocks in one tap — then Aura counts them down with alerts at 180, 90, 30, and 7 days.</p>'
+    +'<p class="sub">Template packs load the right clocks in one tap — then Aura counts them down with alerts at 180 / 90 / 30 / 7 / 1 days for renewals, legal, capital, and documents, and 30 / 7 / 1 days for bills and family dates, plus due-today and overdue.</p>'
     +'<div class="chips">'+["Homeowner","New baby","Caregiver","Layoff / exit","Retirement","Turning 65","Wealthy household"].map(function(t){
       return '<button type="button" class="chip" data-action="open-dash" data-tab="overview">'+esc(t)+'</button>';}).join("")+'</div>'
     +'<div class="grid3">'
@@ -1690,7 +1690,7 @@ function dashboardHTML(){
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
   var nh=nextHoliday();
   var h='<main class="wrap dash" id="main" tabindex="-1"><div class="dash-head"><div><h1 class="serif">'+(CLIENT_MODE?esc(CLIENT_INITIALS)+' — Good day. Aura is watching.':'Good day. Aura is watching.')+'</h1>'
-    +'<p>Alerts at 180 / 90 / 30 / 7 days. Aura prepares — you approve.</p></div>'
+    +'<p>Alerts at 180 / 90 / 30 / 7 / 1 days (bills and family dates at 30 / 7 / 1), plus due-today and overdue. Aura prepares — you approve.</p></div>'
     +'<label class="sr-only" for="dash-search">Search dates, paperwork, household, people</label>'
     +'<input id="dash-search" class="search" placeholder="Search dates, bills, shopping…" value="'+esc(state.search)+'"></div>'
     +(DEMO_MODE
@@ -2018,7 +2018,7 @@ var AURA_QUICK=[
  ["hold","Wait on hold for me","Social Security, IRS, insurance, airline, utility — give me the number and reason. I work the menu, sit on hold, and warm-transfer the human to you.","hold","Never on Hold"],
  ["meals","Plan our meals","Meal Prep is built for that: tell me people, budget, allergies, and favorites and I plan the week, write the shopping list, and tie it to your Instacart and DoorDash audit — repeat staples, bulk-instead flags, fees watched. I prepare the list; you approve before anything is ordered.","meals","Open Meal Prep"],
  ["brief","What needs me this week?","That’s my Weekly Brief: bills due, dates closing in, paperwork waiting on your approval, and anything I flagged. One list, plain language.","overview","See Aura’s Weekly Brief"],
- ["dates","Track an important date","Birthday, renewal, maturity, last day of senior year — tell me the date and I count it down with a checklist at 180 / 90 / 30 / 7 days.","dates","Open Date Radar"]
+ ["dates","Track an important date","Birthday, renewal, maturity, last day of senior year — tell me the date and I count it down with a checklist — renewals, legal, capital, and documents alert at 180 / 90 / 30 / 7 / 1 days, bills and family dates at 30 / 7 / 1 days, plus due-today and overdue.","dates","Open Date Radar"]
 ];
 
 /* Aura Knowledge Base v1 (2026-12-20) — full KB workspace/aura-kb.
@@ -4673,8 +4673,8 @@ function haStartAlertWatch(){
   _haNotifyTimer=setInterval(haMaybeNotify,15*60*1000);
 }
 /* ---------------- Alerts — time-sensitive, your channels, your lead times ---------------- */
-var ALERT_CHANNELS=[["email","Email","The full picture, in writing"],["sms","Text / SMS","Short and fast, for things that cannot wait"],["push","Push notification","On your phone, the moment it matters"],["call","Call from Aura","Aura calls you herself for the urgent ones"]];
-var ALERT_CATEGORIES=[["legal","Court & legal dates","Hearings, filing deadlines, document due dates"],["bills","Bills due","Before a bill charges or goes late"],["calendar","Calendar & family dates","Birthdays, appointments, school, travel"],["capital","Capital & timed money expiry","Surrender ends, maturities, conversion windows"],["documents","Documents & renewals","Passports, licenses, policies, warranties"],["callback","Never on Hold — callback ready","The moment a human is on the line for you"],["brief","Weekly Brief","Generated from the same alert list — never a separate alert"]];
+var ALERT_CHANNELS=[["email","Email — not connected yet","No verified alert-email sender is switched on"],["sms","Text / SMS — not live yet","Needs carrier (A2P) verification"],["push","Browser notifications — live while HeartAura is open","Only after you tap to allow them in this browser"],["call","Call from Aura — not live yet","Needs the outbound calling workflow connected and proven"]];
+var ALERT_CATEGORIES=[["legal","Court & legal dates","Hearings, filing deadlines, document due dates"],["bills","Bills due","Before a bill charges or goes late"],["calendar","Calendar & family dates","Birthdays, appointments, school, travel"],["capital","Capital & timed money expiry","Surrender ends, maturities, conversion windows"],["documents","Documents & renewals","Passports, licenses, policies, warranties"],["callback","Never on Hold — callback ready (not live yet)","No callback-ready alert fires until calling is connected and proven"],["brief","Weekly Brief","Generated from the same alert list — never a separate alert"]];
 function alertToggle(group,key,label,sub){
   var on=!!(state.alertPrefs[group]&&state.alertPrefs[group][key]);
   return '<button type="button" class="offer-card" style="text-align:left" data-action="alert-toggle" data-group="'+group+'" data-v="'+key+'" aria-pressed="'+on+'">'
@@ -4740,6 +4740,7 @@ function alertsHTML(){
    +(ui.alertMsg?'<p class="note" role="status">'+esc(ui.alertMsg)+'</p>':"")
    +alertsListHTML()
    +alertChannelsHTML()
+   +'<p class="muted" style="margin-top:.8rem"><strong>Callback-ready:</strong> not an alert bucket yet — Never on Hold requests are tracked in their queue, but no human-on-the-line alert fires until calling is connected and proven. Urgent override covers legal dates, due-today, and overdue only.</p>'
    +'<h3 class="serif" style="margin-top:1rem">What she watches</h3><div class="offer-grid">'
    +ALERT_CATEGORIES.filter(function(c){return c[0]!=="brief"&&c[0]!=="callback";}).map(function(c){return alertToggle("categories",c[0],c[1],c[2]);}).join("")+'</div>'
    +'<h3 class="serif" style="margin-top:1rem">How far ahead</h3><div class="offer-grid">'
@@ -6893,7 +6894,7 @@ document.addEventListener("click",function(e){
     }
     render(true); }
   else if(action==="alert-urgent"){ state.alertPrefs.urgentOverride=!state.alertPrefs.urgentOverride;
-    ui.alertMsg="Urgent override "+(state.alertPrefs.urgentOverride?"on — court dates and callback-ready break through quiet hours.":"off — nothing breaks quiet hours.");
+    ui.alertMsg="Urgent override "+(state.alertPrefs.urgentOverride?"on — legal dates, due-today, and overdue break through quiet hours.":"off — nothing breaks quiet hours.");
     logAudit("Alerts: urgent override "+(state.alertPrefs.urgentOverride?"on":"off")+"."); render(true); }
   else if(action==="alert-quiet-save"){ var qs=document.getElementById("alert-quiet-start"), qe=document.getElementById("alert-quiet-end");
     if(qs&&qs.value) state.alertPrefs.quietStart=qs.value;
@@ -8101,7 +8102,7 @@ function seedDemo(){
     {id:nid(),source:"doordash",store:"Example Taqueria",date:addDays(todayIso(),-9),items:[{name:"Chicken burrito",qty:2,priceCents:2598},{name:"Chips & salsa",qty:1,priceCents:695}],subtotalCents:3293,taxCents:263,tipCents:500,fees:{delivery:299,service:329,smallOrder:0,other:0},totalCents:4684},
     {id:nid(),source:"doordash",store:"Example Convenience",date:addDays(todayIso(),-4),items:[{name:"Whole milk 1 gal",qty:1,priceCents:529},{name:"Eggs 12 ct",qty:1,priceCents:529}],subtotalCents:1058,taxCents:85,tipCents:300,fees:{delivery:349,service:159,smallOrder:299,other:0},totalCents:2250}];
   ui.mealMsg="";
-  state.alertPrefs={channels:{email:true,sms:true,push:true,call:true},
+  state.alertPrefs={channels:{email:false,sms:false,push:false,call:false},
     categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
     leadTimes:{"180d":true,"90d":true,"30d":true,"7d":true,"1d":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"};
   ui.alertMsg="";
