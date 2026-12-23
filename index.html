@@ -719,7 +719,7 @@ var FEATURES=[
  {id:"meal-prep",name:"Meal Prep & Plans",tab:"meals",blurb:"Weekly dinner plan around people, budget, allergies, and favorites — shopping list written for you, tied to the Instacart/DoorDash audit, plus a simple optional chore chart.",cta:"Plan my week"},
  {id:"household",name:"Household Board",tab:"household",blurb:"Bills, shopping and pantry, home, cars, pets, school, and medical — the everyday running, handled.",cta:"Open household board"},
  {id:"weekly-brief",name:"Aura’s Weekly Brief",tab:"overview",blurb:"Every Sunday in plain language: bills due, dates landing, decisions waiting, what can wait.",cta:"See the brief"},
- {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, and renewals — in-app alerts on your lead times, plus browser notifications while HeartAura is open if you allow them. Email, SMS, and Call from Aura are not connected yet.",cta:"Set my alerts"},
+ {id:"alerts",name:"Alerts — Time-Sensitive",tab:"alerts",blurb:"Court dates, bills, family dates, capital expiry, and renewals — in-app alerts on your lead times, browser notifications while HeartAura is open if you allow them, and email alerts Aura sends through HighLevel. SMS and Call from Aura are not live yet.",cta:"Set my alerts"},
  {id:"finance",name:"Finance — In, Out, What's Left",tab:"finance",blurb:"Simple monthly money: income in, expenses out, what's left — type the numbers or upload a paystub, tax return, or bank statement.",cta:"Open Finance"},
  {id:"legal",name:"Legal Dates & Documents",tab:"legal",blurb:"Court dates, hearings, filing deadlines, and legal documents tracked for you and family — tracking only, no legal advice.",cta:"Open Legal"},
  {id:"password-vault",name:"Password Vault",tab:"passwords",blurb:"Prototype: passwords encrypted in this browser behind one master password — never in Advisor View or household export. Client accounts + encrypted sync come before client use.",cta:"Open Password Vault"},
@@ -4569,7 +4569,7 @@ function approvalsHTML(){
     +'<p class="muted">Aura prepares; approvals route to <strong>'+esc(prefs.primary)+'</strong> + <strong>'+esc(prefs.backup)+'</strong> so the client does not sit pressing approve. The client sees status only. Approving records the decision — execution is the next labeled step, nothing sends, pays, books, or calls from this screen alone.</p>'
     +'<p><strong>'+pending.length+' pending</strong> · '+dig.instantCount+' instant (high-risk/expiring) · '+dig.digestCount+' in the daily digest ('+esc(prefs.digestTime)+', quiet hours '+esc(prefs.quietStart)+'–'+esc(prefs.quietEnd)+')'
     +(dig.expiredCount?' · <strong>'+dig.expiredCount+' expired</strong>':'')+'</p>'
-    +'<p class="muted">Channels live today: in-app badge/banner, Weekly Brief, and browser notifications if you opt in while HeartAura is open. Email, SMS, and phone push are <strong>not connected</strong> until a verified sender is proven — nothing is marked sent.</p>'
+    +'<p class="muted">Channels live today: in-app badge/banner, Weekly Brief, browser notifications if you opt in while HeartAura is open, and email through HighLevel — Aura sends approval digests to your approvers per the routing and digest rules above, inside your approval gates and standing rules. SMS and phone push are <strong>not live yet</strong>.</p>'
     +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="approval-notify">Allow browser notifications</button>'
     +'<button type="button" class="btn-ghostw-sm" data-action="approval-audit-export">Export approval audit</button></div>'
     +(ui.approvalMsg?'<p role="status" class="msg">'+esc(ui.approvalMsg)+'</p>':'')
@@ -4921,9 +4921,10 @@ function legalHTML(){
    (updatedAt + tombstones). Same item + occurrence + window fires once:
    the record key dedupes browser notifications across reloads/browsers.
    The Weekly Brief is generated from this engine; it is never itself a
-   standalone alert. Email/SMS/call sending is NOT wired: no verified
-   sender exists yet, so those channels are preferences only and nothing
-   is ever marked sent. Browser notifications are the live channel, only
+   standalone alert. Email sending runs through HighLevel (Aura-side,
+   proven with a queued test email 2026-12-23); SMS/call are not live
+   yet and nothing is ever marked sent on those channels. Browser
+   notifications are a live channel, only
    after the owner taps to allow them, only while HeartAura is open. */
 /* HA-ALERTS-PURE-START */
 function haAlertDayNum(iso){ var p=String(iso||"").split("-"); if(p.length!==3) return null;
@@ -5083,7 +5084,7 @@ function haStartAlertWatch(){
   _haNotifyTimer=setInterval(haMaybeNotify,15*60*1000);
 }
 /* ---------------- Alerts — time-sensitive, your channels, your lead times ---------------- */
-var ALERT_CHANNELS=[["email","Email — not connected yet","No verified alert-email sender is switched on"],["sms","Text / SMS — not live yet","Needs carrier (A2P) verification"],["push","Browser notifications — live while HeartAura is open","Only after you tap to allow them in this browser"],["call","Call from Aura — not live yet","Needs the outbound calling workflow connected and proven"]];
+var ALERT_CHANNELS=[["email","Email via HighLevel — live","Aura sends alerts and approval digests through HighLevel, per your routing, digest, and approval rules"],["sms","Text / SMS — not live yet","Needs carrier (A2P) verification"],["push","Browser notifications — live while HeartAura is open","Only after you tap to allow them in this browser"],["call","Call from Aura — not live yet","Needs the outbound calling workflow connected and proven"]];
 var ALERT_CATEGORIES=[["legal","Court & legal dates","Hearings, filing deadlines, document due dates"],["bills","Bills due","Before a bill charges or goes late"],["calendar","Calendar & family dates","Birthdays, appointments, school, travel"],["capital","Capital & timed money expiry","Surrender ends, maturities, conversion windows"],["documents","Documents & renewals","Passports, licenses, policies, warranties"],["callback","Never on Hold — callback ready (not live yet)","No callback-ready alert fires until calling is connected and proven"],["brief","Weekly Brief","Generated from the same alert list — never a separate alert"]];
 function alertToggle(group,key,label,sub){
   var on=!!(state.alertPrefs[group]&&state.alertPrefs[group][key]);
@@ -5136,7 +5137,7 @@ function alertChannelsHTML(){
    +'<p style="margin-top:.6rem"><strong>Browser notifications — live, your tap only.</strong><br><span class="muted">'+esc(browserLine)+'</span></p>'
    +(!DEMO_MODE&&perm==="default"?'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="alert-notify-optin">Allow browser notifications</button></div>':"")
    +(!DEMO_MODE&&perm==="granted"?'<div class="btnrow2"><button type="button" class="btn-ghost" data-action="alert-notify-test">Send myself a test notification</button></div>':"")
-   +'<p style="margin-top:.8rem"><strong>Email alerts — not connected yet.</strong><br><span class="muted">No verified alert-email sender is switched on for your household, so HeartAura does not claim to email alerts. Connecting one is your decision — approve a sender (for example a HighLevel workflow with an email step, or Gmail sending) and Aura wires it to this same alert list. Nothing is marked sent until it truly sends.</span></p>'
+   +'<p style="margin-top:.8rem"><strong>Email alerts via HighLevel — live.</strong><br><span class="muted">HighLevel is the chosen sender, connected and proven with a test email that queued successfully. Aura sends alerts and approval digests through HighLevel per your routing and digest rules, inside your approval gates and standing rules — nothing sends without the approval those rules require.</span></p>'
    +'<p style="margin-top:.8rem"><strong>Text / SMS and Call from Aura — not live yet.</strong><br><span class="muted">SMS needs carrier (A2P) verification and calls need the outbound workflow connected and proven. Until then these stay preferences below, never promised sends.</span></p>'
    +'</section>';
 }
@@ -8118,7 +8119,7 @@ document.addEventListener("click",function(e){
   else if(action==="approval-rule-remove"){ state.approvalRules=approvalRulesList().filter(function(x){return x.id!==id;}); render(true); }
   else if(action==="approval-notify"){
     if(!("Notification" in window)) ui.approvalMsg="This browser does not support notifications.";
-    else Notification.requestPermission().then(function(pm){ ui.approvalMsg=pm==="granted"?"Browser notifications on while HeartAura is open. Email/SMS/push stay not connected until a verified sender exists.":"Browser notifications not allowed — in-app badge and Weekly Brief still carry approvals."; render(true); });
+    else Notification.requestPermission().then(function(pm){ ui.approvalMsg=pm==="granted"?"Browser notifications on while HeartAura is open. Email digests go through HighLevel; SMS/push are not live yet.":"Browser notifications not allowed — in-app badge and Weekly Brief still carry approvals."; render(true); });
     render(true); }
   else if(action==="approval-audit-export"){
     var apExp=JSON.stringify({exportedAt:new Date().toISOString(),approvals:approvalsList(),rules:approvalRulesList(),
