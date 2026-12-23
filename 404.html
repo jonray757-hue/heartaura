@@ -863,10 +863,10 @@ var SYNC_ACTIVE = !!(OWNER_MODE&&!CLIENT_MODE&&!CC_DEMO&&CC_HOST);
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[], alerts:[],
   alertPrefs:{channels:{email:true,sms:true,push:false,call:false},
     categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
-    leadTimes:{"7d":true,"1d":true,"1h":false},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"},
+    leadTimes:{"180d":true,"90d":true,"30d":true,"7d":true,"1d":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"},
   client:{initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
     advisorPermissions:{dates:false,paperwork:false,household:false,receipts:false,vault:false}}
 };
@@ -898,7 +898,7 @@ function repairIds(){
      and nid() must never reuse a loaded ID. Older saves can contain
      duplicate IDs from before this fix: keep the first record's ID and
      reassign later duplicates, keeping every record. */
-  var colls=["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
+  var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
   var lists=colls.map(function(k){return Array.isArray(state[k])?state[k]:[];});
   if(state.business&&Array.isArray(state.business.items)) lists.push(state.business.items);
   if(state.mealPlan){ if(Array.isArray(state.mealPlan.shopping)) lists.push(state.mealPlan.shopping);
@@ -936,7 +936,7 @@ function storageBannerHTML(){
    only. Public demo and client mode never activate any of this. The Password
    Vault is never part of this payload. */
 /* HA-SYNC-PURE-START */
-var HA_COLLECTIONS=["dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
+var HA_COLLECTIONS=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
 function haCanonical(v){
   if(Array.isArray(v)) return "["+v.map(haCanonical).join(",")+"]";
   if(v&&typeof v==="object") return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+haCanonical(v[k]);}).join(",")+"}";
@@ -1037,7 +1037,7 @@ function householdPayload(){
     holdCalls:state.holdCalls,holdHistory:state.holdHistory,auraCallRequests:state.auraCallRequests,
     business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,
     familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,
-    legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,
+    legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,
     priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit.slice(0,500),
@@ -1712,6 +1712,7 @@ function dashboardHTML(){
       if(t[0]==="legal"){var legalSoon=(state.legalItems||[]).filter(function(x){return x.status==="open"&&x.date&&daysUntil(x.date)<=7;}).length; if(legalSoon) badge='<span class="badge">'+legalSoon+' this week</span>';}
       if(t[0]==="meals"){var mealOpen=mealPlan().shopping.filter(function(x){return !x.done;}).length; if(mealOpen) badge='<span class="badge">'+mealOpen+' to buy</span>';}
       if(t[0]==="household"&&hhWeek.length) badge='<span class="badge">'+hhWeek.length+' this week</span>';
+      if(t[0]==="alerts"){var _al=haAlerts().summary; var _urg=_al.overdue+_al.today+_al.due7; if(_urg) badge='<span class="badge'+(_al.overdue?" red":"")+'">'+_urg+' need you</span>';}
       return '<button type="button"'+(state.tab===t[0]?' aria-current="page"':"")+' class="tab'+(state.tab===t[0]?" on":"")+'" data-action="tab" data-tab="'+t[0]+'">'+t[1]+badge+'</button>';
     }).join("")+'</div>';
   if(state.tab==="overview") h+=overviewHTML();
@@ -1746,7 +1747,7 @@ function ovMoreHTML(title,meta,body){
 }
 function overviewHTML(){
   var watching=sortedDates().filter(function(d){return d.status==="watching";});
-  var dueSoon=watching.filter(function(d){return daysUntil(d.dueDate)<=30;});
+  var _alerts=haAlerts(), dueSoon=watching.filter(function(d){return daysUntil(d.dueDate)<=30;});
   var valueAtStake=watching.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var leaksC=state.leaks.filter(function(l){return l.status==="active";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
@@ -1763,7 +1764,7 @@ function overviewHTML(){
   var shoppingOpen=hhOpen.filter(function(x){return x.area==="shopping";});
   var holidayOpen=hhOpen.filter(function(x){return x.area==="holidays";});
   var homeOpen=hhOpen.filter(function(x){return x.area==="home";});
-  var stats=[["Dates being watched",String(watching.length)],["Due within 30 days",String(dueSoon.length)],
+  var stats=[["Dates being watched",String(watching.length)],["Due within 30 days",String(_alerts.summary.due30)],
              ["Value at stake",valueAtStake?fmtMoney(valueAtStake):"—"],["Awaiting your approval",String(toApprove.length)]];
   var h='<div class="stack"><div class="stats">'
     + stats.map(function(s){return '<div class="stat"><b class="serif">'+esc(s[1])+'</b><p>'+esc(s[0])+'</p></div>';}).join("")
@@ -1777,7 +1778,7 @@ function overviewHTML(){
     h+='<p>Your brief writes itself from your radar, paperwork queue, and household board. Add your first bill, shopping need, holiday plan, date, or form, and Aura takes the watch from there.</p>';
   } else {
     var lines=[];
-    if(dueSoon.length) lines.push('<strong>'+dueSoon.length+'</strong> '+(dueSoon.length===1?"date lands":"dates land")+' within 30 days'+(valueAtStake?', with <strong>'+fmtMoney(valueAtStake)+'</strong> at stake across the radar':'')+'.');
+    if(_alerts.summary.active) lines.push('<strong>'+_alerts.summary.active+'</strong> active alert'+(_alerts.summary.active===1?"":"s")+(_alerts.summary.overdue?', <strong>'+_alerts.summary.overdue+' overdue</strong>':"")+(_alerts.summary.today?', '+_alerts.summary.today+' due today':"")+', '+_alerts.summary.due30+' due within 30 days'+(valueAtStake?' — <strong>'+fmtMoney(valueAtStake)+'</strong> at stake across the radar':"")+': '+esc(_alerts.active.slice(0,3).map(function(a){return a.title+" ("+haAlertWindowLabel(a).toLowerCase()+")";}).join("; ")) +'.');
     if(toApprove.length) lines.push('<strong>'+toApprove.length+'</strong> prepared '+(toApprove.length===1?"item waits":"items wait")+' for your approval in Paperwork Autopilot.');
     /* Q10: school / meal / audit belong in the Brief — they are the pilot's
        best material. Paperwork "inbox" (school forms land there) counts too. */
@@ -1824,6 +1825,7 @@ function overviewHTML(){
     if(legalOpen.length){var legalSoon2=legalOpen.filter(function(x){return x.date&&daysUntil(x.date)<=14;}); lines.push('<strong>Legal dates:</strong> '+legalOpen.length+' tracked'+(legalSoon2.length?', '+legalSoon2.length+' within 14 days: '+esc(legalSoon2.slice(0,3).map(function(x){return x.title;}).join(", ")):'')+'. Tracking only — no legal advice.');}
     if(missingDocs.length) lines.push('<strong>'+missingDocs.length+'</strong> vault '+(missingDocs.length===1?"document needs":"documents need")+' attention: '+esc(missingDocs.slice(0,3).map(function(d){return d.title;}).join(", ")) +'.');
     if(dueSoon.length===0&&toApprove.length===0&&hhWeek.length===0) lines.push('All quiet. Nothing needs a decision this week — Aura keeps watching.');
+    lines=lines.filter(function(l,i){return lines.indexOf(l)===i;});
     h+='<ul>'+lines.slice(0,5).map(function(l){return '<li>• '+l+'</li>';}).join("")+'</ul>';
     if(lines.length>5) h+='<details class="brief-more"><summary>+'+(lines.length-5)+' more in your brief</summary>'
       +'<ul>'+lines.slice(5).map(function(l){return '<li>• '+l+'</li>';}).join("")+'</ul></details>';
@@ -4499,49 +4501,262 @@ function legalHTML(){
 }
 
 
+
+/* ---------------- Real alert engine ----------------
+   Computes alerts from real tracked items on a lead-time ladder:
+   renewals/legal/capital/documents at 180/90/30/7/1 days, bills and
+   family/calendar at 30/7/1 days, plus due-today and overdue for all.
+   Acknowledge/snooze/done records live in state.alerts, so they persist
+   and merge through the encrypted shared save like every other record
+   (updatedAt + tombstones). Same item + occurrence + window fires once:
+   the record key dedupes browser notifications across reloads/browsers.
+   The Weekly Brief is generated from this engine; it is never itself a
+   standalone alert. Email/SMS/call sending is NOT wired: no verified
+   sender exists yet, so those channels are preferences only and nothing
+   is ever marked sent. Browser notifications are the live channel, only
+   after the owner taps to allow them, only while HeartAura is open. */
+/* HA-ALERTS-PURE-START */
+function haAlertDayNum(iso){ var p=String(iso||"").split("-"); if(p.length!==3) return null;
+  var n=Date.UTC(+p[0],+p[1]-1,+p[2])/86400000; return isFinite(n)?n:null; }
+function haAlertDays(today,iso){ var a=haAlertDayNum(today),b=haAlertDayNum(iso);
+  return (a==null||b==null)?null:b-a; }
+function haAlertAddDays(iso,n){ var d=new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n);
+  return d.toISOString().slice(0,10); }
+function haAlertAddMonths(iso,months){ var y=+iso.slice(0,4),m=+iso.slice(5,7)-1,d=+iso.slice(8,10);
+  var total=y*12+m+months,ty=Math.floor(total/12),tm=total-ty*12;
+  var last=new Date(Date.UTC(ty,tm+1,0)).getUTCDate();
+  var mm=String(tm+1).padStart(2,"0"),dd=String(Math.min(d,last)).padStart(2,"0");
+  return ty+"-"+mm+"-"+dd; }
+function haAlertRecMonths(rec){ return rec==="monthly"?1:rec==="bimonthly"?2:rec==="quarterly"?3:rec==="yearly"?12:0; }
+/* mode "next": first occurrence today-or-later (birthdays, family dates).
+   mode "current": the cycle currently due — latest occurrence on/before
+   today when the anchor is past, so an unpaid recurring bill reads
+   overdue for its current cycle, then rolls to the next cycle. */
+function haAlertOccurrence(anchor,recurrence,today,mode){
+  if(!anchor||haAlertDayNum(anchor)==null) return null;
+  if(!recurrence||recurrence==="once") return anchor;
+  if(anchor>=today) return anchor;
+  if(recurrence==="weekly"){
+    var diff=haAlertDays(anchor,today), k=Math.floor(diff/7);
+    var latest=haAlertAddDays(anchor,k*7);
+    return mode==="next" ? (latest===today?latest:haAlertAddDays(latest,7)) : latest;
+  }
+  var step=haAlertRecMonths(recurrence); if(!step) return anchor;
+  var kk=1, cand=haAlertAddMonths(anchor,step), latestM=anchor;
+  while(cand<=today&&kk<12000){ latestM=cand; kk++; cand=haAlertAddMonths(anchor,step*kk); }
+  return mode==="next" ? cand : latestM;
+}
+var HA_ALERT_LONG=[180,90,30,7,1], HA_ALERT_SHORT=[30,7,1];
+function haAlertWindowsFor(category){
+  return (category==="bills"||category==="calendar")?HA_ALERT_SHORT:HA_ALERT_LONG; }
+function haAlertLeadOn(prefs,w){
+  var lt=(prefs&&prefs.leadTimes)||{};
+  if(lt[w+"d"]!=null) return !!lt[w+"d"];
+  if(lt[String(w)]!=null) return !!lt[String(w)];
+  return true; }
+function haAlertWindowFor(category,days,prefs){
+  if(days<0) return "overdue";
+  if(days===0) return "today";
+  var wins=haAlertWindowsFor(category).filter(function(w){return haAlertLeadOn(prefs,w);});
+  for(var i=wins.length-1;i>=0;i--){ if(days<=wins[i]) return wins[i]; }
+  return null; }
+function haComputeAlerts(st,today){
+  st=st||{}; var prefs=st.alertPrefs||{}, cats=prefs.categories||{};
+  var raw=[];
+  function push(source,id,title,category,anchor,recurrence,mode,amount,tab){
+    if(!title||!anchor) return;
+    if(cats[category]===false) return;
+    var occ=haAlertOccurrence(anchor,recurrence,today,mode); if(!occ) return;
+    raw.push({source:source,sourceId:id,title:String(title),category:category,
+      occurrence:occ,amount:(amount==null?null:amount),tab:tab}); }
+  (st.legalItems||[]).forEach(function(x){ if(x.status==="open")
+    push("legal",x.id,x.title,"legal",x.date,x.recurrence,"current",null,"legal"); });
+  (st.household||[]).forEach(function(x){ if(x.status==="open"&&x.dueDate)
+    push("household",x.id,x.title,x.area==="bills"?"bills":"calendar",x.dueDate,x.recurrence,"current",x.amount,"household"); });
+  ((st.business&&st.business.items)||[]).forEach(function(x){ if(x.status==="open"&&x.dueDate)
+    push("business",x.id,x.title,"bills",x.dueDate,x.recurrence,"current",x.amount,"business"); });
+  (st.paperwork||[]).forEach(function(x){ if(x.status!=="done"&&x.dueDate)
+    push("paperwork",x.id,x.title,"documents",x.dueDate,x.recurrence,"current",x.amount,"paperwork"); });
+  (st.dates||[]).forEach(function(x){ if(x.status==="watching"&&!x.calendarEventId&&!x.legalItemId){
+    var cat=x.category==="legal"?"legal":x.category==="documents"?"documents"
+      :x.category==="family"?"calendar":"capital";
+    push("dates",x.id,x.title,cat,x.dueDate,x.recurrence,"current",x.valueAtStake,"dates"); } });
+  (st.leaks||[]).forEach(function(x){ if(x.status==="active"&&x.renewal)
+    push("leaks",x.id,(x.name||"Subscription")+" renewal","documents",x.renewal,x.recurrence,"current",null,"vault"); });
+  (st.calendarEvents||[]).forEach(function(x){ if(x.status!=="done"&&x.date)
+    push("calendar",x.id,x.title,"calendar",x.date,x.recurrence,"next",null,"calendar"); });
+  (st.holidayTasks||[]).forEach(function(x){ if(x.status==="open"&&x.dueDate)
+    push("holiday",x.id,x.title,"calendar",x.dueDate,null,"current",null,"holidays"); });
+  /* Dedupe: same item mirrored across sections (radar sync, brief) fires once. */
+  var seen={}, items=[];
+  raw.forEach(function(a){
+    var dk=a.title.toLowerCase().replace(/[^a-z0-9]/g,"")+"|"+a.occurrence;
+    if(seen[dk]) return; seen[dk]=true; items.push(a); });
+  var records={};
+  (st.alerts||[]).forEach(function(r){ if(r&&r.key) records[r.key]=r; });
+  var active=[],snoozed=[],handled=[],upcoming=[];
+  items.forEach(function(a){
+    a.days=haAlertDays(today,a.occurrence);
+    a.window=haAlertWindowFor(a.category,a.days,prefs);
+    if(a.window==null){ if(a.days>0&&a.days<=180) upcoming.push(a); return; }
+    a.key=a.source+":"+a.sourceId+":"+a.occurrence+":"+a.window;
+    var rec=records[a.key];
+    a.record=rec||null;
+    if(rec&&(rec.status==="ack"||rec.status==="done")){ a.state=rec.status; handled.push(a); return; }
+    if(rec&&rec.status==="snoozed"&&rec.snoozeUntil&&rec.snoozeUntil>today){
+      a.state="snoozed"; a.snoozeUntil=rec.snoozeUntil; snoozed.push(a); return; }
+    a.state="active"; active.push(a);
+  });
+  var byDays=function(x,y){ return x.days-y.days||String(x.title).localeCompare(String(y.title)); };
+  active.sort(byDays); snoozed.sort(byDays); handled.sort(byDays); upcoming.sort(byDays);
+  function count(fn){ return active.filter(fn).length; }
+  return {active:active,snoozed:snoozed,handled:handled,upcoming:upcoming,
+    summary:{active:active.length,
+      overdue:count(function(a){return a.days<0;}),
+      today:count(function(a){return a.days===0;}),
+      due7:count(function(a){return a.days>=0&&a.days<=7;}),
+      due30:count(function(a){return a.days<=30;}),
+      due180:count(function(a){return a.days<=180;})}};
+}
+/* HA-ALERTS-PURE-END */
+function haTodayLA(){
+  try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",
+    year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+  catch(_){ return todayIso(); } }
+function haAlerts(){ return haComputeAlerts(state,haTodayLA()); }
+function haAlertUpsert(alert,fields){
+  if(!Array.isArray(state.alerts)) state.alerts=[];
+  var rec=state.alerts.filter(function(r){return r.key===alert.key;})[0];
+  if(!rec){ rec={id:nid(),key:alert.key,source:alert.source,sourceId:alert.sourceId,
+      title:alert.title,occurrence:alert.occurrence,window:String(alert.window),status:"open"};
+    state.alerts.push(rec); }
+  Object.assign(rec,fields); rec.updatedAt=Date.now();
+  return rec; }
+function haAlertWindowLabel(a){
+  if(a.window==="overdue") return Math.abs(a.days)+" day"+(Math.abs(a.days)===1?"":"s")+" overdue";
+  if(a.window==="today") return "Due today";
+  return a.days===1?"Due tomorrow":"Due in "+a.days+" days"; }
+function haInQuietHours(){
+  var ap=state.alertPrefs||{}, start=ap.quietStart||"21:00", end=ap.quietEnd||"07:00";
+  var now; try{ now=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Los_Angeles",
+    hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()); }
+  catch(_){ var d=new Date(); now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+  return start<=end ? (now>=start&&now<end) : (now>=start||now<end); }
+var _haNotifyTimer=null;
+function haMaybeNotify(){
+  /* Live channel: browser notifications, owner opt-in only, while open.
+     Demo never notifies; locked household never notifies. */
+  if(DEMO_MODE||ui.syncLocked) return;
+  if(typeof Notification==="undefined"||Notification.permission!=="granted") return;
+  if(!(state.alertPrefs.channels&&state.alertPrefs.channels.push)) return;
+  var quiet=haInQuietHours(), urgentOk=!!state.alertPrefs.urgentOverride;
+  var fired=0;
+  haAlerts().active.forEach(function(a){
+    if(fired>=5) return;
+    if(a.record&&a.record.notifiedAt) return; /* same window fires once */
+    var urgent=a.category==="legal"||a.days<=0;
+    if(quiet&&!(urgentOk&&urgent)) return;
+    try{
+      var n=new Notification("HeartAura: "+a.title,{body:haAlertWindowLabel(a)+" — "+fmtDate(a.occurrence)
+        +(a.amount?" · $"+Number(a.amount).toLocaleString():"")+". Aura prepares — you approve.",
+        tag:"heartaura-"+a.key});
+      n.onclick=function(){ try{window.focus();}catch(_){} state.tab=a.tab||"alerts"; state.view="dashboard"; render(true); };
+    }catch(_){ return; }
+    haAlertUpsert(a,{status:"open",notifiedAt:new Date().toISOString()});
+    fired++;
+  });
+  if(fired) saveClient();
+}
+function haStartAlertWatch(){
+  if(_haNotifyTimer||DEMO_MODE) return;
+  setTimeout(haMaybeNotify,1500);
+  _haNotifyTimer=setInterval(haMaybeNotify,15*60*1000);
+}
 /* ---------------- Alerts — time-sensitive, your channels, your lead times ---------------- */
 var ALERT_CHANNELS=[["email","Email","The full picture, in writing"],["sms","Text / SMS","Short and fast, for things that cannot wait"],["push","Push notification","On your phone, the moment it matters"],["call","Call from Aura","Aura calls you herself for the urgent ones"]];
-var ALERT_CATEGORIES=[["legal","Court & legal dates","Hearings, filing deadlines, document due dates"],["bills","Bills due","Before a bill charges or goes late"],["calendar","Calendar & family dates","Birthdays, appointments, school, travel"],["capital","Capital & timed money expiry","Surrender ends, maturities, conversion windows"],["documents","Documents & renewals","Passports, licenses, policies, warranties"],["callback","Never on Hold — callback ready","The moment a human is on the line for you"],["brief","Weekly Brief","Your Sunday page: what lands, what can wait"]];
+var ALERT_CATEGORIES=[["legal","Court & legal dates","Hearings, filing deadlines, document due dates"],["bills","Bills due","Before a bill charges or goes late"],["calendar","Calendar & family dates","Birthdays, appointments, school, travel"],["capital","Capital & timed money expiry","Surrender ends, maturities, conversion windows"],["documents","Documents & renewals","Passports, licenses, policies, warranties"],["callback","Never on Hold — callback ready","The moment a human is on the line for you"],["brief","Weekly Brief","Generated from the same alert list — never a separate alert"]];
 function alertToggle(group,key,label,sub){
   var on=!!(state.alertPrefs[group]&&state.alertPrefs[group][key]);
   return '<button type="button" class="offer-card" style="text-align:left" data-action="alert-toggle" data-group="'+group+'" data-v="'+key+'" aria-pressed="'+on+'">'
    +'<h3 class="serif">'+esc(label)+' <span class="badge'+(on?"":" red")+'">'+(on?"On":"Off")+'</span></h3><p>'+esc(sub)+'</p></button>';
 }
-function alertsPreviewHTML(){
-  var rows=DEMO_MODE?[
-    ["Text / SMS · 7 days out","Court date next Tuesday — documents checklist is ready in Legal. (example)"],
-    ["Email · 1 day out","Electric bill due tomorrow. Amount and autopay status inside. (example)"],
-    ["Call from Aura · now","A human is on the line from your hold call — pick up to take the transfer. (example)"],
-    ["Email · Sunday 8:00 AM","Weekly Brief: 3 dates landing, 2 bills due, 1 decision waiting. (example)"]]
-   :[["Your next alerts","As Aura tracks dates, bills, and renewals, the alerts you chose above line up here — soonest first. Nothing sends until real sending is switched on for your household."]];
-  return '<section class="panel" style="margin-top:1rem" aria-label="Alert preview"><h2 class="serif">What an alert looks like</h2>'
-   +rows.map(function(r){return '<p style="margin-top:.6rem"><strong>'+esc(r[0])+'</strong><br><span class="muted">'+esc(r[1])+'</span></p>';}).join("")+'</section>';
+function haAlertRowHTML(a,actions){
+  var when=haAlertWindowLabel(a);
+  return '<li style="margin-top:.7rem"><strong>'+esc(a.title)+'</strong> '
+   +'<span class="badge'+(a.days<0?" red":"")+'">'+esc(when)+'</span><br>'
+   +'<span class="muted">'+esc(fmtDate(a.occurrence))
+   +(a.amount?" · $"+Number(a.amount).toLocaleString():"")
+   +' · '+esc(a.category)+'</span>'
+   +(actions&&!DEMO_MODE?'<div class="btnrow2" style="margin-top:.35rem">'
+     +'<button type="button" class="btn-gold-sm" data-action="alert-ack" data-v="'+esc(a.key)+'">Acknowledge</button>'
+     +'<button type="button" class="btn-ghost" data-action="alert-snooze" data-v="'+esc(a.key)+'">Snooze 1 day</button>'
+     +'<button type="button" class="btn-ghost" data-action="alert-done" data-v="'+esc(a.key)+'">Done</button>'
+     +'<button type="button" class="btn-ghost" data-action="tab" data-tab="'+esc(a.tab||"alerts")+'">Open</button></div>':"")
+   +'</li>';
+}
+function alertsListHTML(){
+  var r=haAlerts(), sm=r.summary;
+  var h='<section class="panel" style="margin-top:1rem" aria-label="Your alerts">'
+   +'<h3 class="serif">Your alerts'+(DEMO_MODE?" (example household)":"")+'</h3>'
+   +'<p class="muted">'+sm.active+' active · '+sm.overdue+' overdue · '+sm.today+' due today · '
+   +sm.due7+' due within 7 days · '+sm.due30+' due within 30 days.</p>';
+  if(r.active.length) h+='<ul style="list-style:none;padding:0;margin:0">'
+    +r.active.slice(0,30).map(function(a){return haAlertRowHTML(a,true);}).join("")+'</ul>'
+    +(r.active.length>30?'<p class="muted">+'+(r.active.length-30)+' more active alerts.</p>':"");
+  else h+='<p class="muted">Nothing needs you right now. Aura keeps watching your dates, bills, renewals, and legal dates.</p>';
+  if(r.snoozed.length) h+='<p class="muted" style="margin-top:.8rem"><strong>Snoozed:</strong> '
+    +r.snoozed.map(function(a){return esc(a.title)+" until "+esc(fmtDate(a.snoozeUntil));}).join("; ")+'.</p>';
+  if(r.handled.length) h+='<p class="muted" style="margin-top:.4rem"><strong>Acknowledged / done:</strong> '
+    +r.handled.slice(0,10).map(function(a){return esc(a.title);}).join("; ")
+    +(r.handled.length>10?" +"+(r.handled.length-10)+" more":"")+'.</p>';
+  if(r.upcoming.length) h+='<details style="margin-top:.8rem"><summary>Coming later ('+r.upcoming.length+' inside 180 days)</summary>'
+    +'<ul style="list-style:none;padding:0;margin:0">'
+    +r.upcoming.slice(0,20).map(function(a){return haAlertRowHTML(a,false);}).join("")+'</ul></details>';
+  return h+'</section>';
+}
+function alertChannelsHTML(){
+  var perm=(typeof Notification!=="undefined")?Notification.permission:"unsupported";
+  var browserLine=DEMO_MODE?"Example only — demo never sends notifications."
+    :perm==="granted"?"On in this browser — alerts pop up here while HeartAura is open."
+    :perm==="denied"?"Blocked in this browser's site settings — allow notifications there to turn them on."
+    :perm==="unsupported"?"This browser does not support notifications."
+    :"Off — tap to allow. Alerts then pop up in this browser while HeartAura is open.";
+  return '<section class="panel" style="margin-top:1rem" aria-label="Alert channels">'
+   +'<h3 class="serif">How Aura reaches you — what is live</h3>'
+   +'<p style="margin-top:.6rem"><strong>Browser notifications — live, your tap only.</strong><br><span class="muted">'+esc(browserLine)+'</span></p>'
+   +(!DEMO_MODE&&perm==="default"?'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="alert-notify-optin">Allow browser notifications</button></div>':"")
+   +(!DEMO_MODE&&perm==="granted"?'<div class="btnrow2"><button type="button" class="btn-ghost" data-action="alert-notify-test">Send myself a test notification</button></div>':"")
+   +'<p style="margin-top:.8rem"><strong>Email alerts — not connected yet.</strong><br><span class="muted">No verified alert-email sender is switched on for your household, so HeartAura does not claim to email alerts. Connecting one is your decision — approve a sender (for example a HighLevel workflow with an email step, or Gmail sending) and Aura wires it to this same alert list. Nothing is marked sent until it truly sends.</span></p>'
+   +'<p style="margin-top:.8rem"><strong>Text / SMS and Call from Aura — not live yet.</strong><br><span class="muted">SMS needs carrier (A2P) verification and calls need the outbound workflow connected and proven. Until then these stay preferences below, never promised sends.</span></p>'
+   +'</section>';
 }
 function alertsHTML(){
   var ap=state.alertPrefs;
+  if(!ap.leadTimes) ap.leadTimes={"180d":true,"90d":true,"30d":true,"7d":true,"1d":true};
   var h='<div class="split"><section aria-label="Alerts">'
    +'<p class="steps" style="color:var(--gold-bright)">Alerts · Time-sensitive</p>'
    +'<h2 class="serif">Aura taps your shoulder before it matters.</h2>'
-   +'<p class="muted">Pick how Aura reaches you, what she watches, and how far ahead she warns you. Urgent things can break through quiet hours — only if you say so.</p>'
+   +'<p class="muted">Real alerts from your tracked dates, bills, renewals, and legal dates. Renewals, legal, capital, and documents warn at 180 / 90 / 30 / 7 / 1 days; bills and family dates at 30 / 7 / 1 days; everything also flags due-today and overdue. Dates roll on Los Angeles time.</p>'
    +(ui.alertMsg?'<p class="note" role="status">'+esc(ui.alertMsg)+'</p>':"")
-   +'<h3 class="serif" style="margin-top:1rem">How Aura reaches you</h3><div class="offer-grid">'
-   +ALERT_CHANNELS.map(function(c){return alertToggle("channels",c[0],c[1],c[2]);}).join("")+'</div>'
+   +alertsListHTML()
+   +alertChannelsHTML()
    +'<h3 class="serif" style="margin-top:1rem">What she watches</h3><div class="offer-grid">'
-   +ALERT_CATEGORIES.map(function(c){return alertToggle("categories",c[0],c[1],c[2]);}).join("")+'</div>'
+   +ALERT_CATEGORIES.filter(function(c){return c[0]!=="brief"&&c[0]!=="callback";}).map(function(c){return alertToggle("categories",c[0],c[1],c[2]);}).join("")+'</div>'
    +'<h3 class="serif" style="margin-top:1rem">How far ahead</h3><div class="offer-grid">'
+   +alertToggle("leadTimes","180d","180 days out","Renewals, legal, capital — time to shop and plan")
+   +alertToggle("leadTimes","90d","90 days out","Gather paperwork, compare options")
+   +alertToggle("leadTimes","30d","30 days out","Decide and prepare")
    +alertToggle("leadTimes","7d","7 days out","Time to prepare, gather, decide")
    +alertToggle("leadTimes","1d","1 day out","Tomorrow it lands — ready?")
-   +alertToggle("leadTimes","1h","1 hour out","Last call, for appointments and callbacks")
    +'</div>'
    +'<section class="panel" style="margin-top:1rem" aria-label="Quiet hours"><h3 class="serif">Quiet hours</h3>'
-   +'<p class="muted">No routine alerts between these times.</p>'
+   +'<p class="muted">Browser notifications stay quiet between these times (Los Angeles). The alert list above always shows.</p>'
    +'<div class="btnrow2"><label>From <input type="time" id="alert-quiet-start" value="'+esc(ap.quietStart)+'"></label>'
    +'<label>Until <input type="time" id="alert-quiet-end" value="'+esc(ap.quietEnd)+'"></label>'
    +'<button type="button" class="btn-gold-sm" data-action="alert-quiet-save">Save quiet hours</button></div>'
-   +'<div class="btnrow2" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-action="alert-urgent" aria-pressed="'+!!ap.urgentOverride+'">Urgent override: '+(ap.urgentOverride?"On — court dates & callback-ready break through":"Off — nothing breaks quiet hours")+'</button></div>'
-   +'<p class="muted" style="margin-top:.7rem">Weekly Brief: '+esc(ap.briefDay)+' '+esc(ap.briefTime)+' — change it in Ask Aura anytime.</p></section>'
-   +alertsPreviewHTML()
-   +'<p class="muted" style="margin-top:1rem">Preferences save on this device today. Real sending — email, SMS, and push through HighLevel, calls from Aura — switches on with HeartAura accounts (Phase 2). Aura never sends an alert you did not choose.</p>'
+   +'<div class="btnrow2" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-action="alert-urgent" aria-pressed="'+!!ap.urgentOverride+'">Urgent override: '+(ap.urgentOverride?"On — legal dates, due-today and overdue break through":"Off — nothing breaks quiet hours")+'</button></div>'
+   +'<p class="muted" style="margin-top:.7rem">Weekly Brief: '+esc(ap.briefDay)+' '+esc(ap.briefTime)+' — generated from this same alert list, so nothing double-fires.</p></section>'
+   +'<p class="muted" style="margin-top:1rem">Acknowledged, snoozed, and done alerts save with your household and agree across browsers once your shared save is on. Aura never sends an alert you did not choose, and never marks one sent unless it was.</p>'
    +'</section></div>';
   return h;
 }
@@ -6204,6 +6419,7 @@ function advisorHTML(){
     +(perms.receipts?'<li><strong>'+state.receipts.length+'</strong> receipts tracked</li>':'')
     +(perms.paperwork?'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>':'')
     +(perms.vault?'<li><strong>'+missing.length+'</strong> vault '+(missing.length===1?"document":"documents")+' to complete'+(missing.length?': '+esc(missing.slice(0,3).map(function(d){return d.title;}).join("; ")):'')+'</li>':'')
+    +(perms.dates?'<li><strong>'+haAlerts().summary.due30+'</strong> alerts due within 30 days (read-only count)</li>':'')
     +'<li><strong>'+state.people.length+'</strong> people and entities in the life graph</li></ul>'
     +(awaiting.length?'<p class="muted" style="margin-top:1rem;font-weight:700">Paperwork in motion</p><ul class="doclist">'
       + awaiting.map(function(p){
@@ -6647,6 +6863,35 @@ document.addEventListener("click",function(e){
     if(state.alertPrefs[ag]){ state.alertPrefs[ag][ak]=!state.alertPrefs[ag][ak];
       ui.alertMsg="Alert preference saved"+(OWNER_MODE?" on this device.":" (demo)."); logAudit("Alerts: "+ag+" "+ak+" "+(state.alertPrefs[ag][ak]?"on":"off")+"."); }
     render(true); }
+  else if(action==="alert-ack"||action==="alert-snooze"||action==="alert-done"){
+    var _k=el.getAttribute("data-v");
+    var _a=haAlerts().active.filter(function(x){return x.key===_k;})[0];
+    if(_a&&!DEMO_MODE){
+      if(action==="alert-ack"){ haAlertUpsert(_a,{status:"ack",ackAt:new Date().toISOString()});
+        ui.alertMsg="Acknowledged: "+_a.title+". It will alert again at the next lead time."; }
+      else if(action==="alert-done"){ haAlertUpsert(_a,{status:"done",doneAt:new Date().toISOString()});
+        ui.alertMsg="Done for this cycle: "+_a.title+"."; }
+      else { var _until=haAlertAddDays(haTodayLA(),1);
+        haAlertUpsert(_a,{status:"snoozed",snoozeUntil:_until});
+        ui.alertMsg="Snoozed until tomorrow: "+_a.title+"."; }
+      logAudit("Alerts: "+action.replace("alert-","")+" "+_a.title+".");
+    }
+    render(true); }
+  else if(action==="alert-notify-optin"){
+    if(typeof Notification!=="undefined"&&!DEMO_MODE){
+      Notification.requestPermission().then(function(perm){
+        ui.alertMsg=perm==="granted"?"Browser notifications on — alerts will pop up here while HeartAura is open."
+          :"Browser notifications not allowed — the alert list above still works.";
+        if(perm==="granted"){ state.alertPrefs.channels.push=true; haMaybeNotify(); }
+        render(true); });
+    }
+    render(true); }
+  else if(action==="alert-notify-test"){
+    if(typeof Notification!=="undefined"&&Notification.permission==="granted"&&!DEMO_MODE){
+      try{ new Notification("HeartAura test",{body:"Browser alerts are on. Aura prepares — you approve.",tag:"heartaura-test"}); }catch(_){}
+      ui.alertMsg="Test notification sent to this browser.";
+    }
+    render(true); }
   else if(action==="alert-urgent"){ state.alertPrefs.urgentOverride=!state.alertPrefs.urgentOverride;
     ui.alertMsg="Urgent override "+(state.alertPrefs.urgentOverride?"on — court dates and callback-ready break through quiet hours.":"off — nothing breaks quiet hours.");
     logAudit("Alerts: urgent override "+(state.alertPrefs.urgentOverride?"on":"off")+"."); render(true); }
@@ -6753,7 +6998,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),passwordVaultIncluded:false,client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -7858,7 +8103,7 @@ function seedDemo(){
   ui.mealMsg="";
   state.alertPrefs={channels:{email:true,sms:true,push:true,call:true},
     categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
-    leadTimes:{"7d":true,"1d":true,"1h":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"};
+    leadTimes:{"180d":true,"90d":true,"30d":true,"7d":true,"1d":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"};
   ui.alertMsg="";
   logAudit("Demo household loaded — example bills, shopping, holidays, receipts, paperwork, dates, people, vault, and money leaks. Edit or remove anything; Reset demo restores it.");
   /* Clear any in-progress edits pointing at the previous demo copy. */
@@ -7875,7 +8120,7 @@ function seedDemo(){
   ui.customForm={name:"",date:""}; ui.holdEditing=null; ui.holdMsg=""; ui.auraCallOpen=false; ui.auraCallEditing=null; ui.auraCallMsg=""; ui.auraCallForm={topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false};
 }
 if(DEMO_MODE) seedDemo();
-else { var _loaded=loadClient(); loadCalAddOpen();
+else { haStartAlertWatch(); var _loaded=loadClient(); loadCalAddOpen();
   if(_loaded){
     /* Refresh recurring radar dates and Life Graph on every load, not
        only when something is edited. */
