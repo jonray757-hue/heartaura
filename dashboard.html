@@ -887,7 +887,7 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", pantryEditing:null, pantryForm:{}, approvalMsg:"", approvalSelected:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", pantryEditing:null, pantryForm:{}, ledgerQuery:"", ledgerAnswer:"", ledgerPreview:null, ledgerImportText:"", approvalMsg:"", approvalSelected:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
@@ -901,7 +901,7 @@ function repairIds(){
   var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders","approvals","approvalRules"];
   var lists=colls.map(function(k){return Array.isArray(state[k])?state[k]:[];});
   if(state.business&&Array.isArray(state.business.items)) lists.push(state.business.items);
-  if(state.mealPlan){ ["shopping","chores","pantry","rewards"].forEach(function(k){ if(Array.isArray(state.mealPlan[k])) lists.push(state.mealPlan[k]); }); }
+  if(state.mealPlan){ ["shopping","chores","pantry","rewards","ledger"].forEach(function(k){ if(Array.isArray(state.mealPlan[k])) lists.push(state.mealPlan[k]); }); }
   lists.forEach(function(list){ list.forEach(function(x){
     if(x&&typeof x.id==="number"&&isFinite(x.id)&&x.id>_id) _id=Math.floor(x.id); }); });
   lists.forEach(function(list){ var seen={};
@@ -959,7 +959,7 @@ function haStripVolatile(doc){
   var c=JSON.parse(JSON.stringify(doc||{})); delete c.ts; delete c.exportedAt;
   HA_COLLECTIONS.concat(["customHolidays"]).forEach(function(k){ (c[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); });
   if(c.business&&Array.isArray(c.business.items)) c.business.items.forEach(function(r){delete r.updatedAt;});
-  if(c.mealPlan){ ["shopping","chores","pantry","rewards"].forEach(function(k){ (c.mealPlan[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); }); }
+  if(c.mealPlan){ ["shopping","chores","pantry","rewards","ledger"].forEach(function(k){ (c.mealPlan[k]||[]).forEach(function(r){ if(r&&typeof r==="object") delete r.updatedAt; }); }); }
   return c;
 }
 function haRecTs(r){ var t=r&&(r.updatedAt||r.ts); var n=typeof t==="number"?t:Date.parse(t||""); return isNaN(n)?0:n; }
@@ -994,7 +994,7 @@ function haMergeDocs(local,remote){
     items:haMergeCollection(lb,rb,tomb.businessItems||{},function(r){return r.id;})};
   if(local.mealPlan||remote.mealPlan){
     out.mealPlan=Object.assign({},remote.mealPlan||{},local.mealPlan||{});
-    ["shopping","chores","pantry","rewards"].forEach(function(k){
+    ["shopping","chores","pantry","rewards","ledger"].forEach(function(k){
       out.mealPlan[k]=haMergeCollection((local.mealPlan&&local.mealPlan[k])||[],(remote.mealPlan&&remote.mealPlan[k])||[],
         tomb["mealPlan."+k]||{},function(r){return r.id;});
     });
@@ -1035,6 +1035,13 @@ function validateHouseholdImport(d){
     if(clean[k]!=null&&(typeof clean[k]!=="object"||Array.isArray(clean[k]))) throw new Error(k+" is invalid");
   });
   if(clean.business&&clean.business.items!=null&&!Array.isArray(clean.business.items)) throw new Error("business items must be a list");
+  if(clean.mealPlan&&clean.mealPlan.ledger!=null){
+    if(!Array.isArray(clean.mealPlan.ledger)) throw new Error("purchase ledger must be a list");
+    clean.mealPlan.ledger=clean.mealPlan.ledger.map(function(r){
+      var e=(typeof haLedgerClean==="function")?haLedgerClean(r):null;
+      if(!e) throw new Error("purchase ledger contains an entry without a valid item and date");
+      e.id=r.id; if(r.updatedAt!=null) e.updatedAt=r.updatedAt; return e; });
+  }
   var known=HA_COLLECTIONS.concat(["customHolidays","client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs","ts","v","exportedAt","passwordVault","passwordVaultIncluded","auditLog"]);
   if(!known.some(function(k){return clean[k]!=null;})) throw new Error("choose a HeartAura export file");
   if(Array.isArray(clean.auditLog)&&!Array.isArray(clean.audit)) clean.audit=clean.auditLog;
@@ -1114,7 +1121,7 @@ function syncStampChanges(payload){
   HA_COLLECTIONS.forEach(function(k){ diff(k,payload[k],_syncPrev[k],function(r){return r.id;}); });
   diff("customHolidays",payload.customHolidays,_syncPrev.customHolidays,function(r){return r.key;});
   diff("businessItems",payload.business&&payload.business.items,_syncPrev.business&&_syncPrev.business.items,function(r){return r.id;});
-  ["shopping","chores","pantry","rewards"].forEach(function(k){
+  ["shopping","chores","pantry","rewards","ledger"].forEach(function(k){
     diff("mealPlan."+k,payload.mealPlan&&payload.mealPlan[k],_syncPrev.mealPlan&&_syncPrev.mealPlan[k],function(r){return r.id;});
   });
   payload.__deleted=_syncDeleted;
@@ -2221,6 +2228,11 @@ var AURA_KB=[
 if(DEMO_MODE||CLIENT_MODE) AURA_KB=AURA_KB.filter(function(e){return e[1].indexOf("G0ARHX")===-1});
 function auraReply(text){
   var t=(text||"").toLowerCase();
+  var lq=t.match(/when did i (?:last )?buy\s+(.+?)[?.!]*$/)||t.match(/last time i bought\s+(.+?)[?.!]*$/)
+    ||t.match(/when was the last time i bought\s+(.+?)[?.!]*$/);
+  if(lq){ var litem=lq[1].replace(/^(any|some|the)\s+/,"").trim();
+    var mp=(typeof mealPlan==="function")?mealPlan():{ledger:[],pantry:[]};
+    return {text:haLedgerAnswer(mp.ledger||[],litem,mp.pantry||[]).text,tab:"meals",cta:"Open purchase ledger"}; }
   for(var j=0;j<AURA_KB.length;j++){ if(AURA_KB[j][0].some(function(k){return t.indexOf(k)>-1})) return {text:AURA_KB[j][1],tab:AURA_KB[j][2],cta:AURA_KB[j][3]}; }
   for(var i=0;i<AURA_QUICK.length;i++){
     var q=AURA_QUICK[i];
@@ -5339,11 +5351,12 @@ var MEAL_RECIPES=[
  {name:"Greek chicken pitas",mins:25,tags:["kid","quick"],cost:21,avoid:["chicken","gluten","dairy"],prep:"Marinate chicken on prep day",items:[["Chicken breast","1.5 lb","Meat"],["Pita bread","1 pack","Bakery"],["Cucumber & tomatoes","1 set","Produce"],["Tzatziki","1 tub","Deli"]]},
  {name:"Herb-crusted cod & couscous",mins:30,tags:["splurge"],cost:28,avoid:["fish","cod","seafood","gluten"],prep:"Weekend-night recipe, still 30 minutes",items:[["Cod fillets","1.5 lb","Meat"],["Couscous","1 box","Pantry"],["Green beans","1 lb","Produce"],["Lemon & herbs","1 set","Produce"]]},
  {name:"Steak, baked potatoes & salad",mins:35,tags:["splurge"],cost:34,avoid:["beef","steak","dairy"],prep:"Salt steaks an hour ahead",items:[["Steaks","4","Meat"],["Russet potatoes","4","Produce"],["Salad kit","1 bag","Produce"],["Sour cream","1 tub","Dairy"]]}];
-function blankMealPlan(){ return {prefs:{people:"",budget:"",allergies:"",likes:"",dislikes:"",cookNights:"5",prepDay:"Sunday"},week:[],shopping:[],chores:[],pantry:[],rewards:[],shopPrefs:{},generatedAt:""}; }
+function blankMealPlan(){ return {prefs:{people:"",budget:"",allergies:"",likes:"",dislikes:"",cookNights:"5",prepDay:"Sunday"},week:[],shopping:[],chores:[],pantry:[],rewards:[],ledger:[],shopPrefs:{},generatedAt:""}; }
 function mealPlan(){ if(!state.mealPlan||typeof state.mealPlan!=="object") state.mealPlan=blankMealPlan();
   var m=state.mealPlan; m.prefs=Object.assign(blankMealPlan().prefs,m.prefs||{});
   if(!Array.isArray(m.week))m.week=[]; if(!Array.isArray(m.shopping))m.shopping=[]; if(!Array.isArray(m.chores))m.chores=[];
   if(!Array.isArray(m.pantry))m.pantry=[]; if(!Array.isArray(m.rewards))m.rewards=[];
+  if(!Array.isArray(m.ledger))m.ledger=[];
   if(!m.shopPrefs||typeof m.shopPrefs!=="object")m.shopPrefs={};
   /* Shopping-list staples migrate into the pantry checklist (deduped by
      name, same record id so two browsers migrating agree); the shopping
@@ -5668,6 +5681,13 @@ function pantryHTML(m){
         +(x.lastBought?' · last '+esc(x.lastBought):'')
         +(nd?' · next ~'+esc(nd):'')+')</span>'
         +(due?' <strong>due</strong>':'')
+        +(function(){ var lr=haLedgerRollup(m.ledger||[],x.name,x.cadenceDays);
+           return '<div class="muted">Ledger: '+(lr.unknown?lr.unknownText
+             :'last '+esc(lr.last.date)+(lr.last.store?' at '+esc(lr.last.store):'')
+              +(lr.last.price!=null?', $'+Number(lr.last.price).toFixed(2):'')
+              +', qty '+esc(lr.last.qty||"1")+' · '+lr.count+' purchase'+(lr.count===1?'':'s')
+              +(lr.avgInterval?' · every ~'+lr.avgInterval+'d':'')
+              +(lr.nextDue?' · next ~'+esc(lr.nextDue):''))+'</div>'; })()
         +(vegan&&haAnimalProduct(x.name)?' <strong>check vegan prefs</strong>':'')
         +(x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</div>'
         +'<div style="display:flex;gap:.35rem;flex-wrap:wrap;flex-shrink:0">'
@@ -5755,6 +5775,185 @@ function pantryHTML(m){
    +'</section></div>';
   return h;
 }
+/* Purchase ledger: dated purchase history per item. Answers come only from
+   dated entries — no dated receipt means "unknown", never a guessed date.
+   Owner/client ledger lives in mealPlan.ledger (encrypted shared save for
+   owner, local for client); demo shows labeled examples; Advisor sees none. */
+/* HA-LEDGER-PURE-START */
+function haLedgerKey(item){
+  return String(item||"").toLowerCase().replace(/\(example\)/g," ")
+    .replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean).map(function(w){
+      if(/ies$/.test(w)&&w.length>3) return w.slice(0,-3)+"y";
+      if(/(ches|shes|sses|xes)$/.test(w)) return w.slice(0,-2);
+      if(/s$/.test(w)&&!/ss$/.test(w)&&w.length>2) return w.slice(0,-1);
+      return w; }).join(" ");
+}
+function haLedgerValidDate(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d||""))) return false;
+  var dt=new Date(d+"T00:00:00Z");
+  return !isNaN(dt)&&dt.toISOString().slice(0,10)===d;
+}
+function haLedgerAddDays(d,n){
+  var dt=new Date(d+"T00:00:00Z"); dt.setUTCDate(dt.getUTCDate()+n);
+  return dt.toISOString().slice(0,10);
+}
+function haLedgerClean(r){
+  if(!r||typeof r!=="object") return null;
+  var item=String(r.item||"").trim().slice(0,120);
+  if(!item||!haLedgerValidDate(r.date)) return null;
+  var price=(r.price===""||r.price==null)?null:Number(r.price);
+  if(price!=null&&(!isFinite(price)||price<0||price>100000)) return null;
+  var ch=String(r.channel||"in-store");
+  if(["in-store","Instacart","DoorDash"].indexOf(ch)<0) ch="in-store";
+  return {id:r.id,item:item,key:haLedgerKey(item),date:r.date,
+    store:String(r.store||"").trim().slice(0,80),channel:ch,
+    price:price==null?null:Math.round(price*100)/100,
+    qty:String(r.qty||"1").trim().slice(0,40)||"1",
+    source:String(r.source||"Manual").trim().slice(0,40),
+    note:String(r.note||"").trim().slice(0,200)};
+}
+function haLedgerMatch(entryKey,queryKey){
+  if(!entryKey||!queryKey) return false;
+  if(entryKey===queryKey||entryKey.indexOf(queryKey)>-1||queryKey.indexOf(entryKey)>-1) return true;
+  var qt=queryKey.split(" "), et=entryKey.split(" ");
+  return qt.every(function(t){ return et.some(function(e){
+    return e===t||e.indexOf(t)>-1||t.indexOf(e)>-1; }); });
+}
+function haLedgerEntriesFor(entries,query){
+  var qk=haLedgerKey(query);
+  return (entries||[]).map(haLedgerClean).filter(function(e){
+    return e&&haLedgerMatch(e.key,qk); })
+    .sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; });
+}
+function haLedgerRollup(entries,query,cadenceDays){
+  var rows=haLedgerEntriesFor(entries,query);
+  if(!rows.length) return {count:0,last:null,avgInterval:null,nextDue:"",
+    unknown:true,unknownText:"unknown — no dated receipt yet"};
+  var gaps=[];
+  for(var i=1;i<rows.length;i++){
+    var g=Math.round((new Date(rows[i].date+"T00:00:00Z")-
+      new Date(rows[i-1].date+"T00:00:00Z"))/86400000);
+    if(g>0) gaps.push(g);
+  }
+  var avg=gaps.length?Math.round(gaps.reduce(function(a,b){return a+b;},0)/gaps.length):null;
+  var last=rows[rows.length-1];
+  var step=avg||Number(cadenceDays)||null;
+  return {count:rows.length,last:last,avgInterval:avg,unknown:false,
+    nextDue:step?haLedgerAddDays(last.date,step):""};
+}
+function haLedgerAnswer(entries,query,pantry){
+  var q=String(query||"").trim();
+  var cad=null;
+  (pantry||[]).forEach(function(x){
+    if(haLedgerMatch(haLedgerKey(x.name),haLedgerKey(q))) cad=x.cadenceDays; });
+  var r=haLedgerRollup(entries,q,cad);
+  if(r.unknown) return {found:false,rollup:r,text:
+    "For "+(q||"that")+", the last purchase date is unknown — no dated receipt yet in your purchase ledger. "+
+    "Summary lists without item dates cannot answer this, and Aura will not guess a date or price. "+
+    "Add it by hand or paste dated lines (date,item,store,price,qty,channel) in Meal Prep ▸ Purchase ledger, "+
+    "or mark it Bought on the pantry checklist and the ledger starts from today."};
+  var l=r.last;
+  return {found:true,rollup:r,text:
+    "Last bought "+l.item+" on "+l.date+(l.store?" at "+l.store:"")+
+    " ("+l.channel+")"+(l.price!=null?", $"+l.price.toFixed(2):", price not recorded")+
+    ", qty "+l.qty+". "+r.count+" dated purchase"+(r.count===1?"":"s")+" in the ledger"+
+    (r.avgInterval?", about every "+r.avgInterval+" days":"")+
+    (r.nextDue?"; next due around "+r.nextDue:"")+"."};
+}
+function haLedgerSplitLine(line){
+  var delim=line.indexOf("\t")>-1?"\t":",", out=[], cur="", quoted=false;
+  for(var i=0;i<line.length;i++){ var c=line[i];
+    if(quoted){ if(c==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else quoted=false; }
+      else cur+=c; }
+    else if(c==='"') quoted=true;
+    else if(c===delim){ out.push(cur.trim()); cur=""; }
+    else cur+=c;
+  }
+  out.push(cur.trim()); return out;
+}
+function haLedgerDedupeKey(e){
+  return [e.date,e.key,String(e.store||"").toLowerCase(),
+    e.price==null?"":e.price,e.qty].join("|");
+}
+function haLedgerParseImport(text,existing){
+  var rows=[],errors=[],dupes=0,seen={};
+  (existing||[]).map(haLedgerClean).filter(Boolean).forEach(function(e){
+    seen[haLedgerDedupeKey(e)]=true; });
+  String(text||"").split(/\r?\n/).forEach(function(line,idx){
+    if(!line.trim()) return;
+    var f=haLedgerSplitLine(line);
+    if(idx===0&&/^date$/i.test(f[0]||"")) return; /* header */
+    if(f.length<2){ errors.push("Line "+(idx+1)+": needs at least date,item"); return; }
+    var e=haLedgerClean({date:f[0],item:f[1],store:f[2]||"",
+      price:(f[3]||"").replace(/[$,]/g,""),qty:f[4]||"1",
+      channel:f[5]||"in-store",source:"Import"});
+    if(!e){ errors.push("Line "+(idx+1)+": check the date (YYYY-MM-DD), item, and price"); return; }
+    var k=haLedgerDedupeKey(e);
+    if(seen[k]){ dupes++; return; }
+    seen[k]=true; rows.push(e);
+  });
+  return {rows:rows,errors:errors,dupes:dupes};
+}
+/* HA-LEDGER-PURE-END */
+function ledgerHTML(m){
+  var rows=(m.ledger||[]).slice().sort(function(a,b){
+    return String(b.date).localeCompare(String(a.date)); });
+  var h='<section class="panel" aria-label="Purchase ledger" style="margin-top:1rem">'
+   +'<h2 class="serif">Purchase ledger'+(rows.length?' · '+rows.length+' dated purchase'+(rows.length===1?'':'s'):'')+'</h2>'
+   +'<p class="muted">Every dated purchase Aura can prove — item, date, store, price, quantity, channel. '
+   +'Ask “when did I last buy…?” here or in Ask Aura. With no dated receipt the answer stays '
+   +'<strong>unknown — no dated receipt yet</strong>; Aura never invents a date or price from an undated summary. '
+   +'Marking a pantry staple <strong>Bought</strong> adds today’s entry automatically.</p>'
+   +'<form class="f" data-form="ledger-search"><div style="display:flex;gap:.5rem;flex-wrap:wrap">'
+   +'<input id="ledger-q" class="inp" style="flex:1;min-width:14rem" placeholder="When did I last buy…? (berries, tofu, oats)" value="'+esc(ui.ledgerQuery||"")+'" aria-label="When did I last buy">'
+   +'<button type="submit" class="btn-navy">Ask the ledger</button></div></form>';
+  if(ui.ledgerAnswer) h+='<p role="status" class="msg">'+esc(ui.ledgerAnswer)+'</p>';
+  if(!rows.length) h+='<p class="muted">No dated purchases yet. Add one below, paste dated receipt lines, or mark a staple Bought — the ledger fills in from real purchases only.</p>';
+  else h+='<ul class="listbox">'+rows.slice(0,30).map(function(e){
+      return '<li style="padding:.4rem 0"><div style="display:flex;justify-content:space-between;gap:.75rem;align-items:center">'
+       +'<span><strong>'+esc(e.item)+'</strong> · '+esc(e.date)
+       +(e.store?' · '+esc(e.store):'')+' · '+esc(e.channel||"in-store")
+       +(e.price!=null?' · $'+Number(e.price).toFixed(2):' · price not recorded')
+       +' · qty '+esc(e.qty||"1")+' <span class="muted">('+esc(e.source||"Manual")+')</span>'
+       +(e.note?'<div class="muted">'+esc(e.note)+'</div>':'')+'</span>'
+       +'<button type="button" class="btn-ghost" data-action="ledger-remove" data-id="'+e.id+'" aria-label="Remove ledger entry '+esc(e.item)+' '+esc(e.date)+'">Remove</button>'
+       +'</div></li>'; }).join("")+'</ul>'
+   +(rows.length>30?'<p class="muted">Showing the 30 most recent of '+rows.length+' entries — search above covers all of them.</p>':'');
+  h+='<h3 class="serif" style="margin-top:1rem">Add a dated purchase</h3>'
+   +'<form class="f" data-form="ledger-add"><div class="f2">'
+   +'<div><label class="lab" for="ledger-item">Item</label><input id="ledger-item" class="inp" placeholder="Frozen blueberries"></div>'
+   +'<div><label class="lab" for="ledger-date">Date bought</label><input id="ledger-date" class="inp" type="date" value="'+esc(todayIso())+'"></div></div>'
+   +'<div class="f2"><div><label class="lab" for="ledger-store">Store</label><input id="ledger-store" class="inp" placeholder="Your grocery store"></div>'
+   +'<div><label class="lab" for="ledger-channel">Channel</label><select id="ledger-channel" class="inp">'
+   +PANTRY_CHANNELS.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select></div></div>'
+   +'<div class="f2"><div><label class="lab" for="ledger-price">Price ($, if known)</label><input id="ledger-price" class="inp" type="number" min="0" step="0.01" placeholder="Leave blank if unknown"></div>'
+   +'<div><label class="lab" for="ledger-qty">Quantity</label><input id="ledger-qty" class="inp" placeholder="1"></div></div>'
+   +'<button type="submit" class="btn-navy">Add to ledger</button></form>'
+   +'<h3 class="serif" style="margin-top:1rem">Import dated purchases</h3>'
+   +'<p class="muted">Paste one purchase per line: <strong>date,item,store,price,qty,channel</strong> '
+   +'(tabs work too; price/qty/channel optional; header row optional). Example: 2026-12-01,Oats,Example Market,4.50,1,in-store. '
+   +'Preview first — duplicates and bad lines are flagged, nothing saves until you confirm.</p>'
+   +'<form class="f" data-form="ledger-import"><label class="lab" for="ledger-import-text">Dated purchase lines</label>'
+   +'<textarea id="ledger-import-text" class="inp" rows="5" placeholder="2026-12-01,Oats,Example Market,4.50,1,in-store">'+esc(ui.ledgerImportText||"")+'</textarea>'
+   +'<button type="submit" class="btn-navy">Preview import</button></form>';
+  var pv=ui.ledgerPreview;
+  if(pv){
+    h+='<div role="status" style="margin-top:.6rem"><p><strong>Preview:</strong> '+pv.rows.length
+     +' new dated purchase'+(pv.rows.length===1?'':'s')
+     +(pv.dupes?', '+pv.dupes+' duplicate'+(pv.dupes===1?'':'s')+' skipped':'')
+     +(pv.errors.length?', '+pv.errors.length+' line(s) need fixing':'')+'.</p>';
+    if(pv.rows.length) h+='<ul>'+pv.rows.slice(0,20).map(function(e){
+      return '<li>• '+esc(e.date)+' — '+esc(e.item)+(e.store?' at '+esc(e.store):'')
+        +(e.price!=null?', $'+Number(e.price).toFixed(2):'')+', qty '+esc(e.qty)+'</li>'; }).join("")+'</ul>';
+    if(pv.errors.length) h+='<ul>'+pv.errors.map(function(x){
+      return '<li>• '+esc(x)+'</li>'; }).join("")+'</ul>';
+    if(pv.rows.length) h+='<div style="display:flex;gap:.5rem;flex-wrap:wrap">'
+     +'<button type="button" class="btn-gold-sm" data-action="ledger-import-confirm">Save '+pv.rows.length+' to ledger</button>'
+     +'<button type="button" class="btn-ghost" data-action="ledger-import-cancel">Cancel import</button></div>';
+    h+='</div>';
+  }
+  return h+'</section>';
+}
 function mealsHTML(){
   var m=mealPlan(), p=m.prefs;
   var openShop=m.shopping.filter(function(x){return !x.done;}).length;
@@ -5820,7 +6019,7 @@ function mealsHTML(){
    +'<div><label class="lab" for="meal-chore-who">Who</label><input id="meal-chore-who" class="inp" placeholder="Name"></div></div>'
    +'<div><label class="lab" for="meal-chore-days">Days</label><input id="meal-chore-days" class="inp" placeholder="Mon / Wed / Fri"></div>'
    +'<button type="submit" class="btn-navy">Add chore</button></form>'
-   +'</section></div>'+pantryHTML(m)+'</section>';
+   +'</section></div>'+pantryHTML(m)+ledgerHTML(m)+'</section>';
   return h;
 }
 function householdHTML(){
@@ -8073,9 +8272,27 @@ document.addEventListener("click",function(e){
   else if(action==="pantry-status"){ var mpst=mealPlan();
     mpst.pantry.forEach(function(x){ if(x.id===id) x.status=el.getAttribute("data-v"); }); render(true); }
   else if(action==="pantry-bought"){ var mpb=mealPlan();
-    mpb.pantry.forEach(function(x){ if(x.id===id){ x.status="have"; x.lastBought=todayIso(); } });
+    mpb.pantry.forEach(function(x){ if(x.id===id){ x.status="have"; x.lastBought=todayIso();
+      var dup=(mpb.ledger||[]).some(function(e){ return e.date===todayIso()
+        &&haLedgerKey(e.item)===haLedgerKey(x.name)&&e.source==="Marked bought"; });
+      if(!dup) mpb.ledger.push({id:nid(),item:x.name,key:haLedgerKey(x.name),date:todayIso(),
+        store:x.store||"",channel:x.channel||"in-store",price:null,qty:x.qty||"1",
+        source:"Marked bought",note:""}); } });
     mpb.shopping.forEach(function(x){ if(x.id===id) x.done=true; });
-    ui.mealMsg="Marked bought — timing clock restarted."; render(true); }
+    ui.mealMsg="Marked bought — timing clock restarted and today added to the purchase ledger."; render(true); }
+  else if(action==="ledger-remove"){ var mlr=mealPlan();
+    mlr.ledger=mlr.ledger.filter(function(x){return x.id!==id;});
+    ui.mealMsg="Ledger entry removed."; render(true); }
+  else if(action==="ledger-import-confirm"){ var mli=mealPlan(), pv=ui.ledgerPreview;
+    if(pv&&pv.rows.length){ pv.rows.forEach(function(e){
+        mli.ledger.push(Object.assign({id:nid()},e)); });
+      logAudit("Purchase ledger import: "+pv.rows.length+" dated purchase(s) added"
+        +(pv.dupes?", "+pv.dupes+" duplicate(s) skipped":"")+".");
+      ui.mealMsg=pv.rows.length+" dated purchase(s) saved to the ledger"
+        +(pv.dupes?" ("+pv.dupes+" duplicates skipped)":"")+"."; }
+    ui.ledgerPreview=null; ui.ledgerImportText=""; render(true); }
+  else if(action==="ledger-import-cancel"){ ui.ledgerPreview=null;
+    ui.mealMsg="Import cancelled — nothing saved."; render(true); }
   else if(action==="pantry-edit"){ var mpe=mealPlan(), row=mpe.pantry.filter(function(x){return x.id===id;})[0];
     if(row){ ui.pantryEditing=id; ui.pantryForm=Object.assign({},row); ui.mealMsg="Editing "+row.name+" — save below the checklist."; } render(true); }
   else if(action==="pantry-remove"){ var mpr=mealPlan(), prow=mpr.pantry.filter(function(x){return x.id===id;})[0];
@@ -8271,6 +8488,25 @@ document.addEventListener("submit",function(e){
     if(!item){ ui.mealMsg="Name the item first — coffee, paper towels, milk."; render(true); return; }
     msa.shopping.push({id:nid(),item:item,qty:val("meal-shop-qty").trim()||"1",cat:"Added by you",done:false,manual:true,source:"You"});
     ui.mealMsg=item+" added — Aura keeps it when the plan changes."; render(true); }
+  else if(kind==="ledger-search"){ var mls=mealPlan();
+    ui.ledgerQuery=val("ledger-q").trim();
+    ui.ledgerAnswer=ui.ledgerQuery?haLedgerAnswer(mls.ledger||[],ui.ledgerQuery,mls.pantry||[]).text
+      :"Name an item — berries, tofu, oats — and Aura checks the dated ledger.";
+    render(true); }
+  else if(kind==="ledger-add"){ var mla=mealPlan();
+    var le=haLedgerClean({item:val("ledger-item"),date:val("ledger-date"),
+      store:val("ledger-store"),channel:val("ledger-channel"),
+      price:val("ledger-price"),qty:val("ledger-qty")||"1",source:"Manual"});
+    if(!le){ ui.mealMsg="Ledger entry needs an item and a real date — price can stay blank if unknown."; render(true); return; }
+    if((mla.ledger||[]).some(function(e){ return haLedgerDedupeKey(e)===haLedgerDedupeKey(le); })){
+      ui.mealMsg="That exact dated purchase is already in the ledger — not doubled."; render(true); return; }
+    mla.ledger.push(Object.assign({id:nid()},le));
+    ui.mealMsg=le.item+" on "+le.date+" added to the purchase ledger."; render(true); }
+  else if(kind==="ledger-import"){ var mlim=mealPlan();
+    ui.ledgerImportText=val("ledger-import-text");
+    ui.ledgerPreview=haLedgerParseImport(ui.ledgerImportText,mlim.ledger||[]);
+    ui.mealMsg="Import preview ready — check it, then save. Nothing is in the ledger yet.";
+    render(true); }
   else if(kind==="pantry-add"){ var mpa=mealPlan(), pname=val("pantry-name").trim();
     if(!pname){ ui.mealMsg="Name the staple first — avocado, tofu, oats."; render(true); return; }
     var prec={name:pname,category:val("pantry-cat")||haPantryCatGuess(pname,""),
@@ -8962,6 +9198,10 @@ function seedDemo(){
     {id:nid(),name:"Oats (example)",category:"Pantry",status:"have",qty:"1 bag",store:"Example Market",channel:"in-store",cadenceDays:30,lastBought:addDays(todayIso(),-12),notes:"Example staple"},
     {id:nid(),name:"Paper towels (example)",category:"Household",status:"have",qty:"6 rolls",store:"Example Market",channel:"DoorDash",cadenceDays:45,lastBought:addDays(todayIso(),-20),notes:"Example staple"}];
   state.mealPlan.rewards=[{id:nid(),store:"Example Market",points:620,pointsToReward:130,rewardValue:5,expiry:""}];
+  state.mealPlan.ledger=[
+    {id:nid(),item:"Avocado (example)",key:"avocado",date:addDays(todayIso(),-15),store:"Example Market",channel:"in-store",price:5.96,qty:"4",source:"Example",note:"Example dated purchase"},
+    {id:nid(),item:"Avocado (example)",key:"avocado",date:addDays(todayIso(),-8),store:"Example Market",channel:"in-store",price:6.36,qty:"4",source:"Example",note:"Example dated purchase"},
+    {id:nid(),item:"Tofu (example)",key:"tofu",date:addDays(todayIso(),-9),store:"Example Market",channel:"Instacart",price:4.98,qty:"2 packs",source:"Example",note:"Example dated purchase"}];
   state.approvalPrefs={primary:"Advisor (example)",backup:"Backup approver (example)",clientSelf:"Client (example)",digestTime:"08:00",quietStart:"21:00",quietEnd:"07:00",routing:{}};
   state.approvalRules=[{id:nid(),name:"Weekly groceries (example)",type:"pay",maxAmount:150,trusted:"Example Market",frequencyCap:4,expires:"",status:"active",createdAt:new Date().toISOString()}];
   state.approvals=[
