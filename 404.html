@@ -863,12 +863,12 @@ var SYNC_ACTIVE = !!(OWNER_MODE&&!CLIENT_MODE&&!CC_DEMO&&CC_HOST);
 var state = {
   view:"landing", tab:"overview", search:"",
   dates:[], paperwork:[], household:[], people:[], documents:[], leaks:[],
-  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[], alerts:[],
+  receipts:[], holidayTasks:[], holdCalls:[], holdHistory:[], audit:[], waitlist:[], mealPlan:null, shoppingOrders:[], priceSemanticsBySource:{}, business:{name:"",items:[]}, connections:{}, imports:[], customProviders:[], familyMembers:[], calendarEvents:[], calendarConnections:[], auraCallRequests:[], legalItems:[], financeItems:[], alerts:[], approvals:[], approvalRules:[], approvalPrefs:{},
   alertPrefs:{channels:{email:false,sms:false,push:false,call:false},
     categories:{legal:true,bills:true,calendar:true,capital:true,documents:true,callback:true,brief:true},
     leadTimes:{"180d":true,"90d":true,"30d":true,"7d":true,"1d":true},quietStart:"21:00",quietEnd:"07:00",urgentOverride:true,briefDay:"Sunday",briefTime:"08:00"},
   client:{initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
-    advisorPermissions:{dates:false,paperwork:false,household:false,receipts:false,vault:false}}
+    advisorPermissions:{dates:false,paperwork:false,household:false,receipts:false,vault:false,approvals:false}}
 };
 var ui = {
   auditAnswers:[null,null,null,null,null,null], plan:"household", waitMsg:"",
@@ -887,7 +887,7 @@ var ui = {
   receiptDrafts:[], receiptMsg:"", receiptErr:null, holdErr:null, errFocus:null, lastUpdates:[], catFilter:"all", monthFilter:"all", scanning:0,
   bizEditing:null, bizMsg:"", bizForm:{name:"",title:"",kind:"invoice",dueDate:"",amount:"",details:""},
   legalEditing:null, legalMsg:"", alertMsg:"", legalShieldOpen:false, financeEditing:null, financeMsg:"", financeForm:{kind:"income",name:"",amount:"",frequency:"monthly"}, finDoc:null, legalForm:{person:"",type:"court",title:"",date:"",time:"",location:"",caseLabel:"",reminder:"7",notes:""},
-  clientMsg:"", mealMsg:"", pantryEditing:null, pantryForm:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
+  clientMsg:"", mealMsg:"", pantryEditing:null, pantryForm:{}, approvalMsg:"", approvalSelected:{}, syncStatus:"", syncLocked:false, syncChecking:false, syncLockErr:"", syncMigration:false, syncGuardChecked:false, syncGuardCancelled:false, syncMsg:"", connModal:null, connMsg:"", importPreview:null, importSource:"bank", providerForm:{name:"",kind:"utility"}, calFilter:"all", calSourceFilter:"all", calAddOpen:{date:true,member:true}, calMonth:T.slice(0,7), calDay:null, calExpanded:null, calEditing:null, calMsg:"", openCal:null, calConnOpen:false, calConnForm:{personId:"",provider:"google",label:"",calendarName:"",color:"#c9a227",permission:"view"}, auraCallOpen:false, auraCallMsg:"", auraCallEditing:null, auraCallForm:{topic:"getting-started",details:"",phone:"",when:"now",pickTime:"",name:"",consent:false}, importPerson:"", connPerson:"", calForm:{title:"",personId:"",kind:"birthday",date:"",recurrence:"yearly",birthYear:"",notes:""}, memberEditing:null, memberForm:{name:"",role:"kid"}, auraChat:[{from:"aura",text:"Hi, I’m Aura — your built-in assistant. Same Aura who calls for you and waits on hold. Ask me to set up your household, read an upload, or queue a call."}], auraUploads:[], holdEditing:null, holdMsg:"", holdForm:{preset:"ssa",company:"Social Security Administration",number:"1-800-772-1213",reason:"",department:"",accountLast4:"",callbackName:"",callbackPhone:"",window:"",maxHold:"60",consentCall:false,consentTransfer:false,consentIdentity:false},
   wiz:{name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}}
 };
 function sensitivePatternHit(s){ return /\b\d{3}-\d{2}-\d{4}\b/.test(String(s||""))||/\b(?:\d[ -]?){15,16}\b/.test(String(s||"")); }
@@ -898,7 +898,7 @@ function repairIds(){
      and nid() must never reuse a loaded ID. Older saves can contain
      duplicate IDs from before this fix: keep the first record's ID and
      reassign later duplicates, keeping every record. */
-  var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
+  var colls=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders","approvals","approvalRules"];
   var lists=colls.map(function(k){return Array.isArray(state[k])?state[k]:[];});
   if(state.business&&Array.isArray(state.business.items)) lists.push(state.business.items);
   if(state.mealPlan){ ["shopping","chores","pantry","rewards"].forEach(function(k){ if(Array.isArray(state.mealPlan[k])) lists.push(state.mealPlan[k]); }); }
@@ -949,7 +949,7 @@ function storageBannerHTML(){
    only. Public demo and client mode never activate any of this. The Password
    Vault is never part of this payload. */
 /* HA-SYNC-PURE-START */
-var HA_COLLECTIONS=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders"];
+var HA_COLLECTIONS=["alerts","dates","paperwork","household","people","documents","leaks","receipts","holidayTasks","holdCalls","holdHistory","audit","imports","customProviders","familyMembers","calendarEvents","calendarConnections","auraCallRequests","legalItems","financeItems","shoppingOrders","approvals","approvalRules"];
 function haCanonical(v){
   if(Array.isArray(v)) return "["+v.map(haCanonical).join(",")+"]";
   if(v&&typeof v==="object") return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+haCanonical(v[k]);}).join(",")+"}";
@@ -1031,11 +1031,11 @@ function validateHouseholdImport(d){
     if(clean[k]!=null&&!Array.isArray(clean[k])) throw new Error(k+" must be a list");
     (clean[k]||[]).forEach(function(r){ if(!r||typeof r!=="object"||Array.isArray(r)) throw new Error(k+" contains an invalid record"); });
   });
-  ["client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted"].forEach(function(k){
+  ["client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs"].forEach(function(k){
     if(clean[k]!=null&&(typeof clean[k]!=="object"||Array.isArray(clean[k]))) throw new Error(k+" is invalid");
   });
   if(clean.business&&clean.business.items!=null&&!Array.isArray(clean.business.items)) throw new Error("business items must be a list");
-  var known=HA_COLLECTIONS.concat(["customHolidays","client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","ts","v","exportedAt","passwordVault","passwordVaultIncluded","auditLog"]);
+  var known=HA_COLLECTIONS.concat(["customHolidays","client","connections","mealPlan","priceSemanticsBySource","alertPrefs","business","__deleted","approvalPrefs","ts","v","exportedAt","passwordVault","passwordVaultIncluded","auditLog"]);
   if(!known.some(function(k){return clean[k]!=null;})) throw new Error("choose a HeartAura export file");
   if(Array.isArray(clean.auditLog)&&!Array.isArray(clean.audit)) clean.audit=clean.auditLog;
   delete clean.passwordVault; /* vault moves only via its encrypted backup */
@@ -1079,7 +1079,7 @@ function householdPayload(){
     business:state.business,connections:state.connections,imports:state.imports,customProviders:state.customProviders,
     familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,
     legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,
-    priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,
+    priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,approvals:state.approvals,approvalRules:state.approvalRules,approvalPrefs:state.approvalPrefs,
     receipts:state.receipts.map(function(r){var c=Object.assign({},r);delete c.imageUrl;return c;}),
     holidayTasks:state.holidayTasks,customHolidays:ui.customHolidays,audit:state.audit.slice(0,500),
     __deleted:_syncDeleted};
@@ -1090,6 +1090,7 @@ function applyHouseholdDoc(d){
   if(d.mealPlan&&typeof d.mealPlan==="object") state.mealPlan=d.mealPlan;
   if(d.priceSemanticsBySource&&typeof d.priceSemanticsBySource==="object") state.priceSemanticsBySource=d.priceSemanticsBySource;
   if(d.alertPrefs&&typeof d.alertPrefs==="object") state.alertPrefs=Object.assign(state.alertPrefs,d.alertPrefs);
+  if(d.approvalPrefs&&typeof d.approvalPrefs==="object") state.approvalPrefs=d.approvalPrefs;
   if(d.business&&typeof d.business==="object"&&Array.isArray(d.business.items)) state.business={name:d.business.name||"",items:d.business.items};
   if(Array.isArray(d.customHolidays)) ui.customHolidays=d.customHolidays;
   if(d.client&&typeof d.client==="object") state.client=Object.assign(state.client,d.client);
@@ -1762,7 +1763,7 @@ function dateControls(d){
     +'</div>';
 }
 function dashboardHTML(){
-  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["meals","Meal Prep"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["passwords","Password Vault"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
+  var tabs=[["overview","Overview"],["aura","Ask Aura"],["calldesk","Aura Call Desk"],["hold","Never on Hold"],["connections","Connections"],["calendar","Calendar"],["holidays","Holidays"],["receipts","Receipts"],["dates","Date Radar"],["paperwork","Paperwork"],["household","Household"],["meals","Meal Prep"],["business","Business Suit"],["people","Life Graph"],["vault","Vault & Leaks"],["passwords","Password Vault"],["approvals","Approvals"],["advisor","Advisor View"],["alerts","Alerts"],["finance","Finance"],["legal","Legal"]];
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
   var hhWeek=state.household.filter(function(x){return x.status==="open"&&x.dueDate&&daysUntil(x.dueDate)<=7;});
@@ -1782,6 +1783,7 @@ function dashboardHTML(){
       var badge="";
       if(t[0]==="receipts"&&priceAlerts.length) badge='<span class="badge red">'+priceAlerts.length+' price change'+(priceAlerts.length===1?"":"s")+'</span>';
       if(t[0]==="paperwork"&&toApprove.length) badge='<span class="badge">'+toApprove.length+' to approve</span>';
+      if(t[0]==="approvals"){var apPend=(state.approvals||[]).filter(function(a){return a.status==="pending";}).length; if(apPend) badge='<span class="badge">'+apPend+' pending</span>';}
       if(t[0]==="holidays") badge='<span class="badge">'+daysUntil(nh.date)+'d to '+esc(nh.name)+'</span>';
       if(t[0]==="hold"){var holdActive=state.holdCalls.filter(function(x){return ["queued","dialing","ivr","on-hold","human"].indexOf(x.status)>-1;}).length; if(holdActive) badge='<span class="badge">'+holdActive+' active</span>';}
       if(t[0]==="connections"){var connOn=Object.keys(state.connections||{}).filter(function(k){return state.connections[k]&&state.connections[k].status==="connected";}).length; if(connOn) badge='<span class="badge">'+connOn+' marked</span>';}
@@ -1810,6 +1812,7 @@ function dashboardHTML(){
   else if(state.tab==="hold") h+=holdHTML();
   else if(state.tab==="calldesk") h+='<section class="card"><h2>Aura Call Desk</h2><p>Screenshot a contact, direct Aura, approve — no call without your approval.</p>'
       +auraCallHistoryHTML()+'<iframe title="Aura Call Desk" src="call-desk.html" style="width:100%;height:900px;border:0;border-radius:14px"></iframe></section>';
+  else if(state.tab==="approvals") h+=approvalsHTML();
   else if(state.tab==="advisor") h+=advisorHTML();
   else if(state.tab==="alerts") h+=alertsHTML();
   else if(state.tab==="finance") h+=financeHTML();
@@ -1828,6 +1831,7 @@ function overviewHTML(){
   var _alerts=haAlerts(), dueSoon=watching.filter(function(d){return daysUntil(d.dueDate)<=30;});
   var valueAtStake=watching.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
   var toApprove=state.paperwork.filter(function(p){return p.status==="prepared";});
+  var apPending=(state.approvals||[]).filter(function(a){return a.status==="pending";});
   var leaksC=state.leaks.filter(function(l){return l.status==="active";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
   var savedC=state.leaks.filter(function(l){return l.status==="cancelled";}).reduce(function(s,l){return s+(l.monthlyCostCents!=null?l.monthlyCostCents:l.monthlyCost*100);},0);
   var priceAlerts=state.receipts.filter(function(r){return r.priceAlert;});
@@ -1843,7 +1847,7 @@ function overviewHTML(){
   var holidayOpen=hhOpen.filter(function(x){return x.area==="holidays";});
   var homeOpen=hhOpen.filter(function(x){return x.area==="home";});
   var stats=[["Dates being watched",String(watching.length)],["Due within 30 days",String(_alerts.summary.due30)],
-             ["Value at stake",valueAtStake?fmtMoney(valueAtStake):"—"],["Awaiting your approval",String(toApprove.length)]];
+             ["Value at stake",valueAtStake?fmtMoney(valueAtStake):"—"],["Awaiting your approval",String(toApprove.length+apPending.length)]];
   var h='<div class="stack"><div class="stats">'
     + stats.map(function(s){return '<div class="stat"><b class="serif">'+esc(s[1])+'</b><p>'+esc(s[0])+'</p></div>';}).join("")
     +'</div>';
@@ -1857,6 +1861,7 @@ function overviewHTML(){
   } else {
     var lines=[];
     if(_alerts.summary.active) lines.push('<strong>'+_alerts.summary.active+'</strong> active alert'+(_alerts.summary.active===1?"":"s")+(_alerts.summary.overdue?', <strong>'+_alerts.summary.overdue+' overdue</strong>':"")+(_alerts.summary.today?', '+_alerts.summary.today+' due today':"")+', '+_alerts.summary.due30+' due within 30 days'+(valueAtStake?' — <strong>'+fmtMoney(valueAtStake)+'</strong> at stake across the radar':"")+': '+esc(_alerts.active.slice(0,3).map(function(a){return a.title+" ("+haAlertWindowLabel(a).toLowerCase()+")";}).join("; ")) +'.');
+    if(apPending.length) lines.push('<strong>'+apPending.length+'</strong> approval'+(apPending.length===1?"":"s")+' pushed to your approvers in the Approval Center — client sees status only.');
     if(toApprove.length) lines.push('<strong>'+toApprove.length+'</strong> prepared '+(toApprove.length===1?"item waits":"items wait")+' for your approval in Paperwork Autopilot.');
     /* Q10: school / meal / audit belong in the Brief — they are the pilot's
        best material. Paperwork "inbox" (school forms land there) counts too. */
@@ -4331,6 +4336,237 @@ function datesHTML(){
     +'</form></section></div>';
   return h;
 }
+/* ---------------- Approval Center ----------------
+   Aura prepares, approvers decide, execution is a separate labeled step.
+   Approvals are pushed to the advisor (primary) + backup approver so the
+   client does not sit pressing approve; standing rules auto-approve only
+   low-risk matches inside limits. Hard gates never auto-approve. */
+/* HA-APPROVAL-PURE-START */
+var HA_APPROVAL_TYPES=["send","pay","book","call","change","connect","share","other"];
+function haApprovalHardGate(a){
+  if(!a) return "missing";
+  var t=String(a.type||""), d=((a.title||"")+" "+(a.detail||"")).toLowerCase();
+  if(a.hardGate) return a.hardGate;
+  if(t==="connect"||/sign[- ]?in|password|credential|pin\b|ssn|account number/.test(d)) return "sign-in / credentials";
+  if(/delete|deletion|remove permanently|erase/.test(d)) return "deletion";
+  if(t==="share"||/share (his|her|their|your|personal)|personal information/.test(d)) return "sharing personal information";
+  if(/legal advice|tax advice|medical advice|investment advice|attorney|court filing/.test(d)) return "legal/tax/medical/investment";
+  if(t==="call"&&!a.exactCallApproved) return "call (exact-call approval required)";
+  return "";
+}
+function haRuleMatches(rule,a,nowIso,usedThisPeriod){
+  if(!rule||rule.status!=="active"||!a) return {ok:false,reason:"rule not active"};
+  if(rule.expires&&rule.expires<nowIso.slice(0,10)) return {ok:false,reason:"rule expired"};
+  if(haApprovalHardGate(a)) return {ok:false,reason:"hard gate: "+haApprovalHardGate(a)};
+  if(a.risk!=="low") return {ok:false,reason:"only low-risk items auto-approve"};
+  if(rule.type&&rule.type!=="any"&&rule.type!==a.type) return {ok:false,reason:"category mismatch"};
+  var amt=Number(a.amount)||0;
+  if(rule.maxAmount!=null&&rule.maxAmount!==""&&amt>Number(rule.maxAmount)) return {ok:false,reason:"above rule limit"};
+  if(rule.trusted&&String(rule.trusted).trim()){
+    var list=String(rule.trusted).split(",").map(function(x){return x.trim().toLowerCase();}).filter(Boolean);
+    var rec=String(a.recipient||"").toLowerCase();
+    if(!list.some(function(x){return rec.indexOf(x)>-1;})) return {ok:false,reason:"recipient/store not trusted under rule"};
+  }
+  if(rule.frequencyCap!=null&&rule.frequencyCap!==""&&(usedThisPeriod||0)>=Number(rule.frequencyCap))
+    return {ok:false,reason:"frequency cap reached"};
+  return {ok:true,reason:"matched rule"};
+}
+function haFindApprovalRule(rules,a,nowIso,approvals){
+  var month=nowIso.slice(0,7);
+  for(var i=0;i<(rules||[]).length;i++){
+    var r=rules[i];
+    var used=(approvals||[]).filter(function(x){return x.ruleId===r.id&&x.status==="auto-approved"&&String(x.decidedAt||"").slice(0,7)===month;}).length;
+    var m=haRuleMatches(r,a,nowIso,used);
+    if(m.ok) return {rule:r,reason:m.reason};
+  }
+  return null;
+}
+function haRouteApproval(a,prefs){
+  prefs=prefs||{};
+  var routing=prefs.routing||{};
+  var route=routing[a.type]||"primary-backup";
+  var primary=prefs.primary||"Advisor (primary approver)";
+  var backup=prefs.backup||"Backup approver";
+  var client=prefs.clientSelf||"Client";
+  if(route==="client") return {route:route,approvers:[client],clientSees:"status"};
+  if(route==="primary") return {route:route,approvers:[primary],clientSees:"status"};
+  if(route==="backup") return {route:route,approvers:[backup],clientSees:"status"};
+  return {route:"primary-backup",approvers:[primary,backup],clientSees:"status"};
+}
+function haApprovalDigest(items,nowIso){
+  var instant=[],digest=[],expired=[];
+  (items||[]).filter(function(a){return a.status==="pending";}).forEach(function(a){
+    if(a.expires&&a.expires<nowIso.slice(0,10)) expired.push(a);
+    else if(a.risk==="high"||(a.expires&&a.expires<=nowIso.slice(0,10))) instant.push(a);
+    else digest.push(a);
+  });
+  return {instant:instant,digest:digest,expired:expired,
+    instantCount:instant.length,digestCount:digest.length,expiredCount:expired.length};
+}
+function haBatchSummary(items){
+  var total=0,high=0;
+  (items||[]).forEach(function(a){ total+=Number(a.amount)||0; if(a.risk==="high")high++; });
+  return {count:(items||[]).length,total:Math.round(total*100)/100,highRisk:high};
+}
+/* HA-APPROVAL-PURE-END */
+function approvalPrefs(){
+  if(!state.approvalPrefs||typeof state.approvalPrefs!=="object") state.approvalPrefs={};
+  var p=state.approvalPrefs;
+  if(p.primary==null)p.primary="Advisor (primary approver)";
+  if(p.backup==null)p.backup="Backup approver";
+  if(p.clientSelf==null)p.clientSelf="Client";
+  if(p.digestTime==null)p.digestTime="08:00";
+  if(p.quietStart==null)p.quietStart="21:00";
+  if(p.quietEnd==null)p.quietEnd="07:00";
+  if(!p.routing||typeof p.routing!=="object")p.routing={};
+  return p;
+}
+function approvalsList(){ if(!Array.isArray(state.approvals))state.approvals=[]; return state.approvals; }
+function approvalRulesList(){ if(!Array.isArray(state.approvalRules))state.approvalRules=[]; return state.approvalRules; }
+function haQueueApproval(input){
+  var list=approvalsList();
+  if(input.sourceId){
+    var ex=list.filter(function(a){return a.sourceId===input.sourceId&&a.status==="pending";})[0];
+    if(ex) return ex;
+  }
+  var now=new Date().toISOString();
+  var a={id:nid(),type:input.type||"other",title:input.title||"Approval needed",
+    detail:input.detail||"",amount:input.amount!=null?Number(input.amount):null,
+    recipient:input.recipient||"",risk:input.risk||"low",
+    requestedBy:input.requestedBy||"Aura",createdAt:now,expires:input.expires||"",
+    source:input.source||"Approval Center",sourceId:input.sourceId||"",
+    hardGate:input.hardGate||"",exactCallApproved:!!input.exactCallApproved,
+    status:"pending",decidedAt:"",decidedBy:"",ruleId:null,execution:"not started"};
+  var found=haFindApprovalRule(approvalRulesList(),a,now,list);
+  if(found){
+    a.status="auto-approved"; a.decidedAt=now; a.decidedBy="Standing rule";
+    a.ruleId=found.rule.id; a.ruleName=found.rule.name||"";
+    a.execution="awaiting execution step";
+    logAudit("Auto-approved under rule \""+(found.rule.name||found.rule.id)+"\": "+a.title);
+  }else{
+    var r=haRouteApproval(a,approvalPrefs());
+    a.routedTo=r.approvers.join(" + ");
+    logAudit("Approval pushed to "+a.routedTo+": "+a.title+" ("+a.risk+" risk). Client sees status only.");
+  }
+  list.unshift(a);
+  return a;
+}
+function haDecideApproval(a,decision,by){
+  if(!a||a.status!=="pending") return false;
+  a.status=decision; a.decidedAt=new Date().toISOString(); a.decidedBy=by||"Approver";
+  a.execution=decision==="approved"?"awaiting execution step":"not executed";
+  logAudit("Approval "+decision+" by "+a.decidedBy+": "+a.title+(a.amount!=null?" ($"+a.amount+")":""));
+  if(a.source==="Paperwork"&&a.sourceId){
+    var p=state.paperwork.filter(function(x){return String(x.id)===String(a.sourceId).replace("paper:","");})[0];
+    if(p&&decision==="approved") p.status="approved";
+  }
+  return true;
+}
+function approvalsHTML(){
+  var prefs=approvalPrefs(), list=approvalsList(), rules=approvalRulesList();
+  var pending=list.filter(function(a){return a.status==="pending";});
+  var dig=haApprovalDigest(list,new Date().toISOString());
+  var sel=pending.filter(function(a){return ui.approvalSelected&&ui.approvalSelected[a.id];});
+  var bs=haBatchSummary(sel);
+  var h='<div class="stack"><section class="panel" aria-label="Approval Center">'
+    +'<h2 class="serif">Approval Center — pushed to your approvers</h2>'
+    +'<p class="muted">Aura prepares; approvals route to <strong>'+esc(prefs.primary)+'</strong> + <strong>'+esc(prefs.backup)+'</strong> so the client does not sit pressing approve. The client sees status only. Approving records the decision — execution is the next labeled step, nothing sends, pays, books, or calls from this screen alone.</p>'
+    +'<p><strong>'+pending.length+' pending</strong> · '+dig.instantCount+' instant (high-risk/expiring) · '+dig.digestCount+' in the daily digest ('+esc(prefs.digestTime)+', quiet hours '+esc(prefs.quietStart)+'–'+esc(prefs.quietEnd)+')'
+    +(dig.expiredCount?' · <strong>'+dig.expiredCount+' expired</strong>':'')+'</p>'
+    +'<p class="muted">Channels live today: in-app badge/banner, Weekly Brief, and browser notifications if you opt in while HeartAura is open. Email, SMS, and phone push are <strong>not connected</strong> until a verified sender is proven — nothing is marked sent.</p>'
+    +'<div class="btnrow2"><button type="button" class="btn-gold-sm" data-action="approval-notify">Allow browser notifications</button>'
+    +'<button type="button" class="btn-ghostw-sm" data-action="approval-audit-export">Export approval audit</button></div>'
+    +(ui.approvalMsg?'<p role="status" class="msg">'+esc(ui.approvalMsg)+'</p>':'')
+    +'</section>';
+  h+='<section class="panel" aria-label="Approval queue"><h3 class="serif">Queue</h3>';
+  if(!pending.length) h+='<p class="muted">Nothing waiting. Prepared paperwork, shopping orders, calls, connections, and changes Aura prepares will land here and route to your approvers.</p>';
+  else{
+    h+='<p class="muted">Batch: '+bs.count+' selected · $'+bs.total.toFixed(2)+' total'+(bs.highRisk?' · '+bs.highRisk+' high-risk (confirm those one by one)':'')+'</p>'
+      +'<div class="btnrow2"><button type="button" class="btn-navy" data-action="approval-batch" data-v="approved">Approve selected</button>'
+      +'<button type="button" class="btn-ghost" data-action="approval-batch" data-v="denied">Deny selected</button></div>';
+    h+=pending.map(function(a){
+      var gate=haApprovalHardGate(a), r=haRouteApproval(a,prefs);
+      return '<article class="paper"><div class="paper-head"><div>'
+        +'<label><input type="checkbox" data-approval-select="'+a.id+'" '+(ui.approvalSelected&&ui.approvalSelected[a.id]?"checked":"")+'> <strong>'+esc(a.title)+'</strong></label>'
+        +'<p class="muted">'+esc(a.type)+' · '+esc(a.risk)+' risk'+(a.amount!=null?' · $'+Number(a.amount).toFixed(2):'')
+        +(a.recipient?' · '+esc(a.recipient):'')+' · from '+esc(a.source)+' · requested by '+esc(a.requestedBy)
+        +(a.expires?' · expires '+esc(a.expires):'')+'</p>'
+        +(a.detail?'<p class="muted">'+esc(a.detail)+'</p>':'')
+        +'<p class="muted">Routed to: '+esc(a.routedTo||r.approvers.join(" + "))+' · client sees status only'
+        +(gate?' · <strong>Hard gate: '+esc(gate)+' — never auto-approves</strong>':'')+'</p></div>'
+        +'<span class="status prep">Pending</span></div>'
+        +'<div class="rowbtns"><button type="button" class="btn-navy" data-action="approval-decide" data-id="'+a.id+'" data-v="approved">Approve</button>'
+        +'<button type="button" class="btn-ghost" data-action="approval-decide" data-id="'+a.id+'" data-v="denied">Deny</button>'
+        +'<button type="button" class="btn-ghost" data-action="approval-remove" data-id="'+a.id+'">Remove</button></div></article>';
+    }).join("");
+  }
+  var decided=list.filter(function(a){return a.status!=="pending";}).slice(0,12);
+  if(decided.length) h+='<h4>Recent decisions</h4><ul class="auditlog">'+decided.map(function(a){
+    return '<li><b>'+esc(a.status)+'</b> — '+esc(a.title)
+      +(a.ruleName?' (auto-approved under rule "'+esc(a.ruleName)+'")':'')
+      +(a.decidedBy?' by '+esc(a.decidedBy):'')+' · execution: '+esc(a.execution||"not started")
+      +(a.status==="auto-approved"?' <button type="button" class="btn-ghost" data-action="approval-undo" data-id="'+a.id+'">Undo before execution</button>':'')
+      +'</li>';}).join("")+'</ul>';
+  h+='</section>';
+  h+='<div class="split"><section class="panel" aria-label="Prepare an approval"><h3 class="serif">Prepare an approval</h3>'
+    +'<form class="f" data-form="approval-add">'
+    +'<div><label class="lab" for="ap-title">Title</label><input id="ap-title" class="inp" required placeholder="Order weekly groceries"></div>'
+    +'<div class="f2"><div><label class="lab" for="ap-type">Type</label><select id="ap-type" class="inp">'
+    +HA_APPROVAL_TYPES.map(function(t){return '<option value="'+t+'">'+t+'</option>';}).join("")+'</select></div>'
+    +'<div><label class="lab" for="ap-risk">Risk</label><select id="ap-risk" class="inp"><option>low</option><option>medium</option><option>high</option></select></div></div>'
+    +'<div class="f2"><div><label class="lab" for="ap-amount">Amount ($)</label><input id="ap-amount" type="number" min="0" step="0.01" class="inp"></div>'
+    +'<div><label class="lab" for="ap-recipient">Recipient / store</label><input id="ap-recipient" class="inp"></div></div>'
+    +'<div class="f2"><div><label class="lab" for="ap-source">Source section</label><input id="ap-source" class="inp" value="Approval Center"></div>'
+    +'<div><label class="lab" for="ap-expires">Expires</label><input id="ap-expires" type="date" class="inp"></div></div>'
+    +'<div><label class="lab" for="ap-detail">Detail</label><textarea id="ap-detail" class="inp" rows="2"></textarea></div>'
+    +'<button type="submit" class="btn-navy">Push to approvers</button></form></section>';
+  h+='<section class="panel" aria-label="Standing pre-approvals"><h3 class="serif">Standing pre-approvals</h3>'
+    +'<p class="muted">Low-risk matches inside your limits auto-approve with an audit entry, so nobody keeps pressing approve. Pause or revoke anytime. Hard gates never auto-approve: sign-ins/credentials, payments above the limit, deletions, sharing personal information, legal/tax/medical/investment, and calls without exact-call approval.</p>';
+  h+=rules.length?rules.map(function(r){
+    return '<article class="paper"><div class="paper-head"><div><strong>'+esc(r.name)+'</strong>'
+      +'<p class="muted">'+esc(r.type)+' · up to '+(r.maxAmount!=null&&r.maxAmount!==""?'$'+Number(r.maxAmount).toFixed(2):"no amount limit")
+      +(r.trusted?' · trusted: '+esc(r.trusted):'')+(r.frequencyCap?' · cap '+esc(r.frequencyCap)+'/month':'')
+      +(r.expires?' · expires '+esc(r.expires):'')+'</p></div><span class="status">'+esc(r.status)+'</span></div>'
+      +'<div class="rowbtns">'
+      +(r.status==="active"?'<button type="button" class="btn-ghost" data-action="approval-rule-status" data-id="'+r.id+'" data-v="paused">Pause</button>'
+        :'<button type="button" class="btn-ghost" data-action="approval-rule-status" data-id="'+r.id+'" data-v="active">Resume</button>')
+      +'<button type="button" class="btn-ghost" data-action="approval-rule-status" data-id="'+r.id+'" data-v="revoked">Revoke</button>'
+      +'<button type="button" class="btn-ghost" data-action="approval-rule-remove" data-id="'+r.id+'">Remove</button></div></article>';
+  }).join(""):'<p class="muted">No standing rules yet. Add one below — for example weekly groceries under a limit at trusted stores.</p>';
+  h+='<form class="f" data-form="approval-rule-add" style="margin-top:.75rem">'
+    +'<div><label class="lab" for="apr-name">Rule name</label><input id="apr-name" class="inp" required placeholder="Weekly groceries"></div>'
+    +'<div class="f2"><div><label class="lab" for="apr-type">Category</label><select id="apr-type" class="inp"><option value="any">any</option>'
+    +HA_APPROVAL_TYPES.map(function(t){return '<option value="'+t+'">'+t+'</option>';}).join("")+'</select></div>'
+    +'<div><label class="lab" for="apr-max">Max amount ($)</label><input id="apr-max" type="number" min="0" step="0.01" class="inp"></div></div>'
+    +'<div><label class="lab" for="apr-trusted">Trusted recipients / stores (comma list)</label><input id="apr-trusted" class="inp" placeholder="Example Market, Example Pharmacy"></div>'
+    +'<div class="f2"><div><label class="lab" for="apr-cap">Frequency cap / month</label><input id="apr-cap" type="number" min="1" class="inp"></div>'
+    +'<div><label class="lab" for="apr-expires">Rule expires</label><input id="apr-expires" type="date" class="inp"></div></div>'
+    +'<button type="submit" class="btn-navy">Add standing rule</button></form></section></div>';
+  h+='<section class="panel" aria-label="Approver routing"><h3 class="serif">Who approvals push to</h3>'
+    +'<form class="f" data-form="approval-prefs">'
+    +'<div class="f2"><div><label class="lab" for="app-primary">Primary approver (advisor)</label><input id="app-primary" class="inp" value="'+esc(prefs.primary)+'"></div>'
+    +'<div><label class="lab" for="app-backup">Backup approver</label><input id="app-backup" class="inp" value="'+esc(prefs.backup)+'"></div></div>'
+    +'<div class="f2"><div><label class="lab" for="app-client">Client (status only)</label><input id="app-client" class="inp" value="'+esc(prefs.clientSelf)+'"></div>'
+    +'<div><label class="lab" for="app-digest">Daily digest time</label><input id="app-digest" type="time" class="inp" value="'+esc(prefs.digestTime)+'"></div></div>'
+    +'<div class="f2"><div><label class="lab" for="app-quiet-start">Quiet hours start</label><input id="app-quiet-start" type="time" class="inp" value="'+esc(prefs.quietStart)+'"></div>'
+    +'<div><label class="lab" for="app-quiet-end">Quiet hours end</label><input id="app-quiet-end" type="time" class="inp" value="'+esc(prefs.quietEnd)+'"></div></div>'
+    +HA_APPROVAL_TYPES.map(function(t){
+      var cur=(prefs.routing||{})[t]||"primary-backup";
+      return '<div><label class="lab" for="app-route-'+t+'">Route '+t+' to</label><select id="app-route-'+t+'" class="inp">'
+        +[["primary-backup","Primary + backup"],["primary","Primary only"],["backup","Backup only"],["client","Client self"]].map(function(o){
+          return '<option value="'+o[0]+'"'+(cur===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>';
+    }).join("")
+    +'<button type="submit" class="btn-navy">Save routing</button></form></section>';
+  h+='<section class="panel" aria-label="Client build playbook"><h3 class="serif">Client-build playbook</h3>'
+    +'<ol><li>Name the primary approver, backup approver, and client.</li>'
+    +'<li>Route each category (send/pay/book/call/change/connect/share) — default primary + backup, client sees status.</li>'
+    +'<li>Set standing-rule limits: max amount, trusted recipients/stores, monthly cap, expiry. Start narrow; widen only from the audit log.</li>'
+    +'<li>Pick digest time and quiet hours. High-risk and expiring items push instantly in-app; low-risk batches into the digest.</li>'
+    +'<li>Confirm channels honestly: in-app + Weekly Brief + browser notifications today; email/SMS/push only after a verified sender exists.</li>'
+    +'<li>Review hard gates with the client: sign-ins, deletions, sharing, advice, and calls always need a human decision.</li>'
+    +'<li>Run the loop: Aura prepares → route → batch → approver decides → execution step → audit → client digest.</li></ol></section>';
+  return h+'</div>';
+}
 function paperworkHTML(){
   var q=state.search.trim().toLowerCase();
   var statusLabel={inbox:"In inbox",prepared:"Prepared — approve?",approved:"Approved",done:"Done"};
@@ -6801,7 +7037,7 @@ function advisorHTML(){
   var awaiting=perms.paperwork?state.paperwork.filter(function(p){return p.status==="prepared"||p.status==="inbox";}):[];
   var missing=perms.vault?state.documents.filter(function(d){return d.status!=="have";}):[];
   var total=capital.reduce(function(s,d){return s+(d.valueAtStake||0);},0);
-  var anyShared=perms.dates||perms.paperwork||perms.household||perms.receipts||perms.vault;
+  var anyShared=perms.dates||perms.paperwork||perms.household||perms.receipts||perms.vault||perms.approvals;
   return '<div class="stack"><section class="panel"><h3 class="serif">Advisor permissions'+(CLIENT_INITIALS?' — '+esc(CLIENT_INITIALS):'')+'</h3>'+advisorPermsHTML()+'</section>'
     +'<section class="advisor-hero"><h2 class="serif">Advisor, CPA &amp; attorney view</h2>'
     +'<p>The read-only picture your professionals see when you share Heartaura with them: timed money, open paperwork, and document gaps — so the right person acts before a date costs you. This preview is read-only and shows only the sections switched on above. The Password Vault is never included.</p>'
@@ -6822,6 +7058,7 @@ function advisorHTML(){
     +(perms.paperwork?'<li><strong>'+awaiting.length+'</strong> paperwork '+(awaiting.length===1?"item":"items")+' in motion'+(awaiting.length?': '+esc(awaiting.slice(0,3).map(function(p){return p.title;}).join("; ")):'')+'</li>':'')
     +(perms.vault?'<li><strong>'+missing.length+'</strong> vault '+(missing.length===1?"document":"documents")+' to complete'+(missing.length?': '+esc(missing.slice(0,3).map(function(d){return d.title;}).join("; ")):'')+'</li>':'')
     +(perms.dates?'<li><strong>'+haAlerts().summary.due30+'</strong> alerts due within 30 days (read-only count)</li>':'')
+    +(perms.approvals?'<li><strong>'+(state.approvals||[]).filter(function(a){return a.status==="pending";}).length+'</strong> approvals pending (read-only summary)</li>':'')
     +'<li><strong>'+state.people.length+'</strong> people and entities in the life graph</li></ul>'
     +(awaiting.length?'<p class="muted" style="margin-top:1rem;font-weight:700">Paperwork in motion</p><ul class="doclist">'
       + awaiting.map(function(p){
@@ -7086,7 +7323,7 @@ function executeDelete(c){
     state.dates=[];state.paperwork=[];state.household=[];state.people=[];state.documents=[];state.leaks=[];
     state.receipts=[];state.holidayTasks=[];state.holdCalls=[];state.holdHistory=[];state.audit=[];state.business={name:"",items:[]};state.connections={};state.imports=[];state.customProviders=[];state.familyMembers=[];state.calendarEvents=[];state.calendarConnections=[];state.auraCallRequests=[];state.legalItems=[];state.financeItems=[];state.mealPlan=null;state.shoppingOrders=[];state.priceSemanticsBySource={};ui.mealMsg="";ui.financeEditing=null;ui.financeMsg="";ui.finDoc=null;ui.legalEditing=null;ui.legalMsg="";ui.legalShieldOpen=false;ui.auraCallOpen=false;ui.auraCallEditing=null;ui.auraCallMsg="";ui.customHolidays=[];ui.importPreview=null;ui.connModal=null;
     state.client={initials:CLIENT_INITIALS||"",householdName:"",setupStep:1,setupDone:false,
-      advisorPermissions:{dates:false,paperwork:false,household:false,receipts:false,vault:false}};
+      advisorPermissions:{dates:false,paperwork:false,household:false,receipts:false,vault:false,approvals:false}};
     ui.wiz={name:"",spouse:"",advisor:"",bill:"",billDate:"",dateTitle:"",dateDue:"",starters:{holiday:true,shopping:true,paperwork:true}};
     try{localStorage.removeItem(STORAGE_KEY); if(CAL_ADD_KEY) localStorage.removeItem(CAL_ADD_KEY);}catch(_){}
     ui.clientMsg="Household data deleted on this device. Blank dashboard ready."; return;
@@ -7220,6 +7457,7 @@ document.addEventListener("keydown",function(e){
         else if(!_box.contains(document.activeElement)){ e.preventDefault(); _first.focus(); } } }
   }
 });
+document.addEventListener("change",function(e){ var cb=e.target.closest("[data-approval-select]"); if(cb){ ui.approvalSelected=ui.approvalSelected||{}; ui.approvalSelected[Number(cb.getAttribute("data-approval-select"))]=cb.checked; render(true); } });
 document.addEventListener("click",function(e){
   var el=e.target.closest("[data-action]");
   if(!el) return;
@@ -7406,7 +7644,7 @@ document.addEventListener("click",function(e){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),passwordVaultIncluded:false,client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
-      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,business:state.business},null,2)],{type:"application/json"});
+      auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,approvals:state.approvals,approvalRules:state.approvalRules,approvalPrefs:state.approvalPrefs,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
     a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -7450,7 +7688,7 @@ document.addEventListener("click",function(e){
   else if(action==="paper-prepare"){
     var p=state.paperwork.filter(function(x){return x.id===id;})[0];
     if(p){ ui.preparingId=id; render(true);
-      setTimeout(function(){ preparePaperwork(p); ui.preparingId=null; render(true); },600); }
+      setTimeout(function(){ preparePaperwork(p); haQueueApproval({type:"change",title:"Approve paperwork: "+p.title,detail:p.nextStep||p.details||"",amount:p.amount,recipient:"",risk:(p.amount&&p.amount>=500)?"medium":"low",source:"Paperwork",sourceId:"paper:"+p.id,expires:p.dueDate||""}); ui.preparingId=null; render(true); },600); }
   }
   else if(action==="paper-status"){
     var pp=state.paperwork.filter(function(x){return x.id===id;})[0];
@@ -7756,7 +7994,7 @@ document.addEventListener("click",function(e){
       else { mpt.shopping.push({id:x.id,item:x.name,qty:x.qty||"1",cat:x.category,store:x.store||"",channel:x.channel||"in-store",done:false,manual:true,source:"Pantry"}); addedN++; }
     }); }); });
     ui.mealMsg="Shopping list built from the pantry — "+grp.count+" item(s) by store ("+addedN+" new). Review, copy it into your store app, and approve the order yourself.";
-    logAudit("Shopping list built from pantry checklist."); render(true); }
+    logAudit("Shopping list built from pantry checklist."); haQueueApproval({type:"pay",title:"Approve shopping order ("+grp.count+" items)",detail:"Shopping list built from pantry, grouped by store. Approving records the decision; ordering is the execution step.",amount:mpt.prefs.budget?Number(mpt.prefs.budget):null,recipient:grp.stores.map(function(x){return x.store;}).join(", "),risk:"low",source:"Meal Prep",sourceId:"shopping:"+todayIso()+":"+grp.count}); render(true); }
   else if(action==="pantry-copy"){ var ptxt=haShoppingGroupsText(mealPlan().pantry,todayIso());
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ptxt).then(function(){ui.mealMsg="Shopping list by store copied.";render(true);},function(){window.prompt("Copy your shopping list:",ptxt);}); }
     else window.prompt("Copy your shopping list:",ptxt); }
@@ -7764,6 +8002,35 @@ document.addEventListener("click",function(e){
     mpc.shopping=mpc.shopping.filter(function(x){return !x.done;});
     ui.mealMsg=(before-mpc.shopping.length)+" checked item(s) cleared from the shopping list. Pantry staples stay tracked.";
     render(true); }
+  else if(action==="approval-decide"){ var apa=approvalsList().filter(function(x){return x.id===id;})[0];
+    if(apa&&haDecideApproval(apa,el.getAttribute("data-v"),approvalPrefs().primary)) ui.approvalMsg="Decision recorded. Execution is the next step — nothing was sent, paid, booked, or called from here.";
+    render(true); }
+  else if(action==="approval-batch"){ var apSel=approvalsList().filter(function(x){return x.status==="pending"&&ui.approvalSelected[x.id];});
+    var apDec=el.getAttribute("data-v"), apDone=0, apHeld=0;
+    apSel.forEach(function(x){ if(x.risk==="high"&&apDec==="approved"){apHeld++;return;}
+      if(haDecideApproval(x,apDec,approvalPrefs().primary)) apDone++; });
+    ui.approvalSelected={};
+    ui.approvalMsg=apDone+" approval(s) "+apDec+" in one tap."+(apHeld?" "+apHeld+" high-risk item(s) held — confirm those one by one.":"");
+    render(true); }
+  else if(action==="approval-undo"){ var apu=approvalsList().filter(function(x){return x.id===id;})[0];
+    if(apu&&apu.status==="auto-approved"){ apu.status="pending"; apu.decidedAt=""; apu.decidedBy=""; apu.execution="not started";
+      logAudit("Auto-approval undone before execution: "+apu.title); ui.approvalMsg="Undone — back in the queue for a human decision."; }
+    render(true); }
+  else if(action==="approval-remove"){ state.approvals=approvalsList().filter(function(x){return x.id!==id;}); render(true); }
+  else if(action==="approval-rule-status"){ var apr=approvalRulesList().filter(function(x){return x.id===id;})[0];
+    if(apr){ apr.status=el.getAttribute("data-v"); logAudit("Standing rule "+apr.status+": "+apr.name); } render(true); }
+  else if(action==="approval-rule-remove"){ state.approvalRules=approvalRulesList().filter(function(x){return x.id!==id;}); render(true); }
+  else if(action==="approval-notify"){
+    if(!("Notification" in window)) ui.approvalMsg="This browser does not support notifications.";
+    else Notification.requestPermission().then(function(pm){ ui.approvalMsg=pm==="granted"?"Browser notifications on while HeartAura is open. Email/SMS/push stay not connected until a verified sender exists.":"Browser notifications not allowed — in-app badge and Weekly Brief still carry approvals."; render(true); });
+    render(true); }
+  else if(action==="approval-audit-export"){
+    var apExp=JSON.stringify({exportedAt:new Date().toISOString(),approvals:approvalsList(),rules:approvalRulesList(),
+      audit:state.audit.filter(function(x){return /approv/i.test(x.message);})},null,2);
+    var apBlob=new Blob([apExp],{type:"application/json"}), apUrl=URL.createObjectURL(apBlob);
+    var apA=document.createElement("a"); apA.href=apUrl; apA.download="heartaura-approval-audit.json"; apA.click();
+    setTimeout(function(){URL.revokeObjectURL(apUrl);},2000);
+    ui.approvalMsg="Approval audit exported."; render(true); }
   else if(action==="meal-copy"){ var mtxt=mealShoppingText();
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(mtxt).then(function(){ui.mealMsg="Shopping list copied — paste it into Instacart or DoorDash and approve the order yourself.";render(true);},function(){window.prompt("Copy your shopping list:",mtxt);}); }
     else window.prompt("Copy your shopping list:",mtxt); }
@@ -7791,6 +8058,32 @@ document.addEventListener("submit",function(e){
     var r=auraReply(msg); ui.auraChat.push({from:"aura",text:r.text,tab:r.tab,cta:r.cta});
     render(true);
   }
+  else if(kind==="approval-add"){
+    var apAmt=val("ap-amount");
+    var apNew=haQueueApproval({type:val("ap-type"),title:val("ap-title").trim(),detail:val("ap-detail"),
+      amount:apAmt===""?null:Number(apAmt),recipient:val("ap-recipient"),risk:val("ap-risk"),
+      source:val("ap-source")||"Approval Center",expires:val("ap-expires")});
+    ui.approvalMsg=apNew.status==="auto-approved"?"Auto-approved under standing rule \""+(apNew.ruleName||"")+"\" — audit entry written, undo available before execution."
+      :"Pushed to "+apNew.routedTo+". Client sees status only.";
+    render(true); }
+  else if(kind==="approval-rule-add"){
+    var aprMax=val("apr-max"), aprCap=val("apr-cap");
+    approvalRulesList().unshift({id:nid(),name:val("apr-name").trim(),type:val("apr-type"),
+      maxAmount:aprMax===""?null:Number(aprMax),trusted:val("apr-trusted"),
+      frequencyCap:aprCap===""?null:Number(aprCap),expires:val("apr-expires"),status:"active",
+      createdAt:new Date().toISOString()});
+    logAudit("Standing pre-approval rule added: "+val("apr-name").trim());
+    ui.approvalMsg="Standing rule active. Low-risk matches inside its limits will auto-approve with an audit entry.";
+    render(true); }
+  else if(kind==="approval-prefs"){
+    var app=approvalPrefs();
+    app.primary=val("app-primary")||app.primary; app.backup=val("app-backup")||app.backup;
+    app.clientSelf=val("app-client")||app.clientSelf; app.digestTime=val("app-digest")||app.digestTime;
+    app.quietStart=val("app-quiet-start")||app.quietStart; app.quietEnd=val("app-quiet-end")||app.quietEnd;
+    HA_APPROVAL_TYPES.forEach(function(t){ app.routing[t]=val("app-route-"+t)||"primary-backup"; });
+    logAudit("Approval routing updated: primary "+app.primary+", backup "+app.backup+".");
+    ui.approvalMsg="Routing saved. New approvals push to "+app.primary+" + "+app.backup+" unless a category says otherwise.";
+    render(true); }
   else if(kind==="waitlist"){
     /* Founding waitlist capture runs on the HighLevel funnel page
        (join.harrisassurancegroup.com/heartaura-waitlist), same as the other join forms.
@@ -8572,6 +8865,11 @@ function seedDemo(){
     {id:nid(),name:"Oats (example)",category:"Pantry",status:"have",qty:"1 bag",store:"Example Market",channel:"in-store",cadenceDays:30,lastBought:addDays(todayIso(),-12),notes:"Example staple"},
     {id:nid(),name:"Paper towels (example)",category:"Household",status:"have",qty:"6 rolls",store:"Example Market",channel:"DoorDash",cadenceDays:45,lastBought:addDays(todayIso(),-20),notes:"Example staple"}];
   state.mealPlan.rewards=[{id:nid(),store:"Example Market",points:620,pointsToReward:130,rewardValue:5,expiry:""}];
+  state.approvalPrefs={primary:"Advisor (example)",backup:"Backup approver (example)",clientSelf:"Client (example)",digestTime:"08:00",quietStart:"21:00",quietEnd:"07:00",routing:{}};
+  state.approvalRules=[{id:nid(),name:"Weekly groceries (example)",type:"pay",maxAmount:150,trusted:"Example Market",frequencyCap:4,expires:"",status:"active",createdAt:new Date().toISOString()}];
+  state.approvals=[
+    {id:nid(),type:"pay",title:"Order weekly groceries (example)",detail:"Example approval routed to advisor + backup.",amount:86.4,recipient:"Example Market",risk:"low",requestedBy:"Aura",createdAt:new Date().toISOString(),expires:"",source:"Meal Prep",sourceId:"",status:"pending",decidedAt:"",decidedBy:"",ruleId:null,execution:"not started",routedTo:"Advisor (example) + Backup approver (example)"},
+    {id:nid(),type:"share",title:"Share documents with a professional (example)",detail:"Hard gate example — never auto-approves.",amount:null,recipient:"Example professional",risk:"high",requestedBy:"Aura",createdAt:new Date().toISOString(),expires:"",source:"Paperwork",sourceId:"",status:"pending",decidedAt:"",decidedBy:"",ruleId:null,execution:"not started",routedTo:"Advisor (example) + Backup approver (example)"}];
   state.mealPlan.shopPrefs={tripCost:6,smallTripsPerMonth:8,deliveryFee:4.99,ordersPerMonth:4,membershipName:"Example membership",membershipMonthly:9.99};
   state.shoppingOrders=[
     {id:nid(),source:"instacart",store:"Example Market",date:addDays(todayIso(),-42),items:[{name:"Whole milk 1 gal",qty:1,priceCents:429},{name:"Eggs 12 ct",qty:1,priceCents:389},{name:"Paper towels 6 rolls",qty:1,priceCents:899},{name:"Coffee beans 12 oz",qty:1,priceCents:1099},{name:"Chicken thighs",qty:1,priceCents:1240}],subtotalCents:4056,taxCents:120,tipCents:500,fees:{delivery:399,service:240,smallOrder:0,other:0},totalCents:5315},
