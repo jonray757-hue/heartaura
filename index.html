@@ -7591,11 +7591,12 @@ async function pwHandleAction(action,el){
   if(action==="pw-export-backup"){
     var stored=pwReadStored();
     if(!stored.record){ ui.pwErr=stored.error||"No vault to export yet."; render(true); return true; }
-    if(!window.confirm("Export the encrypted vault backup? It contains ciphertext only, but anyone with the file can try to guess your master password offline. Store it like a bank statement.")) return true;
-    pwDownload("heartaura-password-vault-backup.json",JSON.stringify(stored.record,null,2));
-    logAudit("Password Vault encrypted backup exported.");
-    ui.pwMsg="Encrypted backup exported. You still need your master password to open it.";
-    render(true); return true;
+    askConfirm("Export the encrypted vault backup?","It contains ciphertext only, but anyone with the file can try to guess your master password offline. Store it like a bank statement.","Export backup",function(){
+      pwDownload("heartaura-password-vault-backup.json",JSON.stringify(stored.record,null,2));
+      logAudit("Password Vault encrypted backup exported.");
+      ui.pwMsg="Encrypted backup exported. You still need your master password to open it.";
+      render(true); });
+    return true;
   }
   if(action==="pw-delete-vault"){
     if(val("pw-delete-confirm")!=="DELETE"){
@@ -7777,9 +7778,12 @@ document.addEventListener("change",function(e){
     try{
       var record=pwValidateRecord(JSON.parse(String(reader.result||"")));
       var existing=pwReadStored();
-      if(existing.exists&&!window.confirm(
-        "Replace the encrypted vault in this browser with this backup? The current vault will be overwritten. Export it first if you need a copy."))
-        { ui.pwMsg="Import cancelled — nothing changed."; render(true); return; }
+      if(existing.exists){ askConfirm("Replace the encrypted vault in this browser with this backup?",
+        "The current vault will be overwritten. Export it first if you need a copy.","Replace vault",function(){
+        pwWriteRecord(record); pwLock("import",false);
+        logAudit("Password Vault encrypted backup imported.");
+        ui.pwMsg="Encrypted backup imported and locked. Unlock with its master password."; ui.pwErr=""; render(true); });
+        return; }
       pwWriteRecord(record);
       pwLock("import",false);
       logAudit("Password Vault encrypted backup imported.");
@@ -7993,18 +7997,19 @@ function render(keepScroll){
     +'<button type="button" class="pill '+(state.view==="dashboard"?"dash-on":"dash-off")+'" data-action="view" data-v="dashboard"'+(state.view==="dashboard"?' aria-current="page"':"")+'>Dashboard</button>'
     +'</nav></div></header>';
   var confirmHtml="";
-  if(ui.confirmDelete){
+  var _cf=ui.confirmDelete||ui.confirmAction;
+  if(_cf){
     confirmHtml='<div class="confirm-overlay"><div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">'
-      +'<h2 class="serif" id="confirm-title">'+esc(ui.confirmDelete.title)+'</h2>'
-      +'<p id="confirm-desc">'+esc(ui.confirmDelete.desc)+'</p>'
-      +'<div class="confirm-btns"><button type="button" class="btn-danger" data-action="confirm-delete">'+esc(ui.confirmDelete.confirmLabel)+'</button>'
+      +'<h2 class="serif" id="confirm-title">'+esc(_cf.title)+'</h2>'
+      +'<p id="confirm-desc">'+esc(_cf.desc)+'</p>'
+      +'<div class="confirm-btns"><button type="button" class="btn-danger" data-action="confirm-delete">'+esc(_cf.confirmLabel)+'</button>'
       +'<button type="button" class="btn-ghost" id="confirm-cancel" data-action="confirm-cancel">Cancel</button></div>'
       +'</div></div>';
   }
   document.getElementById("app").innerHTML=header+storageBannerHTML()+(state.view==="landing"?landingHTML():dashboardHTML())+connModalHTML()+confirmHtml;
   var _ef=ui.errFocus; ui.errFocus=null;
   if(_ef&&document.getElementById(_ef)){ document.getElementById(_ef).focus(); }
-  else if(ui.confirmDelete){ var cb=document.getElementById("confirm-cancel"); if(cb) cb.focus(); }
+  else if(ui.confirmDelete||ui.confirmAction){ var cb=document.getElementById("confirm-cancel"); if(cb) cb.focus(); }
   else if(ui.connModal&&!_modalWasOpen){ var mb=document.querySelector(".conn-modal-box [data-action=\"conn-close\"]"); if(mb) mb.focus(); }
   else if(_fk){
     var _t=null;
@@ -8084,6 +8089,13 @@ function askDelete(kind,id,title,desc,confirmLabel,key){
     desc:desc||"This removes it from your dashboard. This can't be undone.",
     confirmLabel:confirmLabel||"Remove"};
   render(true);
+}
+/* In-app confirm for actions that used window.confirm: embedded frames can
+   suppress native confirm() so the click silently did nothing (budget Remove, 2026-12-23). Never use native confirm dialogs for deletes. */
+var _pendingConfirm=null;
+function askConfirm(title,desc,confirmLabel,fn){
+  ui.confirmAction={title:title,desc:desc||"",confirmLabel:confirmLabel||"Confirm"};
+  _pendingConfirm=fn; render(true);
 }
 function executeDelete(c){
   var id=c.id;
@@ -8205,6 +8217,16 @@ function executeDelete(c){
     logAudit("Calendar disconnected: "+(dcc?dcc.calendarName:"calendar")+"."); ui.calMsg="Calendar disconnected. Dates already on the Family Calendar stay until you remove them.";
   } else if(c.kind==="pw-entry"){
     pwDeleteEntry(id);
+  } else if(c.kind==="debt"){
+    var drm2=debtList().filter(function(x){return x.id===id;})[0];
+    state.debts=debtList().filter(function(x){return x.id!==id;});
+    if(ui.debtEditing&&ui.debtEditing.id===id){ ui.debtEditing=null; ui.debtForm={}; }
+    logAudit("Debt removed: "+(drm2?drm2.name:id)); ui.debtMsg=(drm2?drm2.name:"Debt")+" removed.";
+  } else if(c.kind==="budget"){
+    var brm3=budgetList().filter(function(x){return x.id===id;})[0];
+    state.budgetItems=budgetList().filter(function(x){return x.id!==id;});
+    if(ui.budgetEditing&&ui.budgetEditing.id===id){ ui.budgetEditing=null; ui.budgetForm={}; }
+    logAudit("Budget item removed: "+(brm3?brm3.name:id)); ui.debtMsg=(brm3?brm3.name:"Budget item")+" removed from budget.";
   } else if(c.kind==="leak"){
     state.leaks=state.leaks.filter(function(x){return x.id!==id;});
     if(ui.leakEditing&&ui.leakEditing.id===id){ ui.leakEditing=null; ui.leakForm={name:"",cost:"",kind:"subscription",renewal:""}; }
@@ -8213,7 +8235,7 @@ function executeDelete(c){
 }
 document.addEventListener("keydown",function(e){
   if(e.target&&e.target.id==="ha-sync-pw"&&e.key==="Enter"){ e.preventDefault(); syncUnlockFromForm(); return; }
-  if(e.key==="Escape"&&ui.confirmDelete){ ui.confirmDelete=null; render(true); }
+  if(e.key==="Escape"&&(ui.confirmDelete||ui.confirmAction)){ ui.confirmDelete=null; ui.confirmAction=null; _pendingConfirm=null; render(true); }
   else if(e.key==="Escape"&&ui.connModal){ ui.connModal=null; render(true);
     var _tile=document.querySelector('[data-action="conn-open"]'); if(_tile) _tile.focus(); }
   else if(e.key==="Tab"&&ui.connModal){
@@ -8237,10 +8259,11 @@ document.addEventListener("click",function(e){
     pwLock("nav",false);
   if(action==="storage-start-fresh"){ _storageBlocked=false; _storageWarning="";
     logAudit("Started fresh after unreadable saved data; raw backup kept in this browser."); render(true); }
-  else if(action==="confirm-cancel"){ ui.confirmDelete=null; render(true); }
+  else if(action==="confirm-cancel"){ ui.confirmDelete=null; ui.confirmAction=null; _pendingConfirm=null; render(true); }
   else if(action==="confirm-delete"){
     if(ui.confirmDelete) executeDelete(ui.confirmDelete);
-    ui.confirmDelete=null; render(true);
+    else if(_pendingConfirm){ var _pf=_pendingConfirm; _pendingConfirm=null; ui.confirmAction=null; _pf(); return; }
+    ui.confirmDelete=null; ui.confirmAction=null; render(true);
   }
   else if(action==="copy-invite"){
     var link=clientInviteLink();
@@ -8408,13 +8431,13 @@ document.addEventListener("click",function(e){
   else if(action==="sync-guard-review"){ ui.syncGuardCancelled=false; render(true); }
   else if(action==="sync-retry"){ syncSaveRemote(true); }
   else if(action==="export"){
-    if(!window.confirm("This file contains your household’s exact numbers and phone numbers. Store it like a bank statement — never email it unencrypted. Receipt photos and the Password Vault are NOT included — export the vault’s encrypted backup separately from Password Vault. Export now?")) return;
+    askConfirm("Export your household data?","This file contains your household’s exact numbers and phone numbers. Store it like a bank statement — never email it unencrypted. Receipt photos and the Password Vault are NOT included — export the vault’s encrypted backup separately from Password Vault.","Export now",function(){
     var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),passwordVaultIncluded:false,client:state.client,customHolidays:ui.customHolidays,dates:state.dates,paperwork:state.paperwork,
       household:state.household,holidayTasks:state.holidayTasks,people:state.people,documents:state.documents,
       leaks:state.leaks,holdCalls:state.holdCalls,holdHistory:state.holdHistory,receipts:state.receipts.map(function(r){var c=Object.assign({},r); delete c.imageUrl; return c;}),
       auditLog:state.audit,connections:state.connections,imports:state.imports,customProviders:state.customProviders,familyMembers:state.familyMembers,calendarEvents:state.calendarEvents,calendarConnections:state.calendarConnections,auraCallRequests:state.auraCallRequests,legalItems:state.legalItems,financeItems:state.financeItems,debts:state.debts,budgetItems:state.budgetItems,budgetPrefs:state.budgetPrefs,alerts:state.alerts,mealPlan:state.mealPlan,shoppingOrders:state.shoppingOrders,priceSemanticsBySource:state.priceSemanticsBySource,alertPrefs:state.alertPrefs,approvals:state.approvals,approvalRules:state.approvalRules,approvalPrefs:state.approvalPrefs,business:state.business},null,2)],{type:"application/json"});
     var url=URL.createObjectURL(blob); var a=document.createElement("a");
-    a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url);
+    a.href=url; a.download=CLIENT_INITIALS?("heartaura-"+CLIENT_INITIALS.toLowerCase()+"-export.json"):"heartaura-export.json"; a.click(); URL.revokeObjectURL(url); render(true); });
   }
   else if(action==="add-pack"){
     var pack=TEMPLATE_PACKS[Number(el.getAttribute("data-i"))];
@@ -8506,15 +8529,13 @@ document.addEventListener("click",function(e){
       state.view="dashboard"; state.tab="finance"; render(true); focusForm("debt-name"); } }
   else if(action==="debt-cancel"){ ui.debtEditing=null; ui.debtForm={}; render(true); }
   else if(action==="debt-remove"){ var drm=debtList().filter(function(x){return x.id===id;})[0];
-    if(drm&&window.confirm("Remove "+drm.name+" from debt tracking?")){ state.debts=debtList().filter(function(x){return x.id!==id;});
-      logAudit("Debt removed: "+drm.name); ui.debtMsg=drm.name+" removed."; render(true); } }
+    if(drm) askDelete("debt",id,"Remove "+drm.name+" from debt tracking?","This removes it from Debt tracking. Totals update right away.","Remove debt"); }
   else if(action==="budget-edit"){ var bue=budgetList().filter(function(x){return x.id===id;})[0];
     if(bue){ ui.budgetEditing=bue; ui.budgetForm={name:bue.name,amount:String(bue.amount),category:bue.category,source:bue.source||""};
       state.view="dashboard"; state.tab="finance"; render(true); focusForm("bud-name"); } }
   else if(action==="budget-cancel"){ ui.budgetEditing=null; ui.budgetForm={}; render(true); }
   else if(action==="budget-remove"){ var brm2=budgetList().filter(function(x){return x.id===id;})[0];
-    if(brm2&&window.confirm("Remove "+brm2.name+" from the monthly budget?")){ state.budgetItems=budgetList().filter(function(x){return x.id!==id;});
-      logAudit("Budget item removed: "+brm2.name); ui.debtMsg=brm2.name+" removed from budget."; render(true); } }
+    if(brm2) askDelete("budget",id,"Remove "+brm2.name+" from the monthly budget?","This removes it from the monthly budget. Totals update right away.","Remove budget item"); }
   else if(action==="stmt-cancel"){ ui.statementPreview=null; render(true); }
   else if(action==="stmt-confirm"){ var spv=ui.statementPreview;
     if(spv&&spv.found){ var sname=(val("stmt-name")||spv.name).trim()||spv.name;
@@ -9121,11 +9142,15 @@ document.addEventListener("submit",function(e){
     var _rec=reconcileReceiptV2({items:d.items.filter(function(i){return i.name.trim();}).map(function(i){return {priceCents:inputToCents(i.amount)||0};}),
       fees:{},taxCents:inputToCents(d.tax)||0,tipCents:inputToCents(d.tip)||0,totalCents:inputToCents(d.total)});
     if(d.items.some(function(i){return i.name.trim()&&inputToCents(i.amount)!=null;})&&!_rec.ok){
-      if(_rec.level==="override-required"&&!window.confirm(_rec.message)) { ui.receiptMsg=_rec.message; render(true); return; }
+      if(_rec.level==="override-required"&&!ui._receiptOverrideOk){ askConfirm("Save this receipt anyway?",_rec.message,"Save anyway",function(){
+        ui._receiptOverrideOk=true; var f=document.querySelector('form[data-form="receipt-draft"]'); if(f&&f.requestSubmit) f.requestSubmit(); else render(true); });
+        return; }
       if(_rec.level==="warn") ui.receiptMsg=_rec.message; }
-    if(d.editingId==null&&findDuplicateReceipt({merchant:d.merchant.trim(),receiptDate:d.receiptDate||"",totalCents:inputToCents(d.total),paymentLast4:d.paymentLast4},state.receipts)
-       &&!window.confirm("This looks like a receipt you already saved (same store, date, and total). Save it again?")){
-      ui.receiptMsg="Not saved — it matches a receipt already in your vault."; render(true); return; }
+    if(d.editingId==null&&!ui._receiptDupOk&&findDuplicateReceipt({merchant:d.merchant.trim(),receiptDate:d.receiptDate||"",totalCents:inputToCents(d.total),paymentLast4:d.paymentLast4},state.receipts)){
+      askConfirm("Save this receipt again?","This looks like a receipt you already saved (same store, date, and total).","Save again",function(){
+        ui._receiptDupOk=true; var f=document.querySelector('form[data-form="receipt-draft"]'); if(f&&f.requestSubmit) f.requestSubmit(); else render(true); });
+      return; }
+    ui._receiptOverrideOk=false; ui._receiptDupOk=false;
     var fields={merchant:d.merchant.trim(),receiptDate:d.receiptDate||null,
       totalCents:inputToCents(d.total),subtotalCents:inputToCents(d.subtotal),
       taxCents:inputToCents(d.tax),tipCents:inputToCents(d.tip),currency:"USD",category:d.category,
@@ -9408,7 +9433,7 @@ document.addEventListener("change",function(e){
     reader.onload=function(){ try{
       var d=validateHouseholdImport(JSON.parse(reader.result));
       var _counts=["dates","paperwork","household","people","receipts","financeItems"].map(function(k){return k+": "+(Array.isArray(d[k])?d[k].length:0);}).join(", ");
-      if(!window.confirm("Replace current dashboard data with this file ("+_counts+")? Export first if you need a copy of what is here now.")){ ui.clientMsg="Import cancelled — nothing changed."; render(true); return; }
+      askConfirm("Replace current dashboard data with this file?","Counts: "+_counts+". Export first if you need a copy of what is here now.","Replace data",function(){
       if(Array.isArray(d.audit)) d.audit=d.audit.map(function(a){return Object.assign({},a,{message:"[imported] "+(a.message||"")});});
       /* Imports respect removed-item tombstones: an older export cannot
          resurrect a staple deleted since (deliberate newer re-adds win). */
@@ -9422,7 +9447,7 @@ document.addEventListener("change",function(e){
       (state.calendarEvents||[]).forEach(syncCalendarToRadar);
       (state.legalItems||[]).forEach(syncLegalToRadar);
       syncLifeGraphFromFamily();
-      ui.clientMsg="Import complete."+((d.passwordVault||d.passwordVaultIncluded)?" Password Vault data in that file was ignored — use the vault’s encrypted backup import instead.":""); logAudit("Household data imported."); render(true);
+      ui.clientMsg="Import complete."+((d.passwordVault||d.passwordVaultIncluded)?" Password Vault data in that file was ignored — use the vault’s encrypted backup import instead.":""); logAudit("Household data imported."); render(true); });
     }catch(err){ ui.clientMsg="Import rejected — "+(err&&err.message?err.message:"choose a HeartAura export file."); render(true); } };
     reader.readAsText(_impFile);
   }
